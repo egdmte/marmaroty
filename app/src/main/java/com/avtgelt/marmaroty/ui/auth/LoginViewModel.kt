@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.data.FirebaseAuthManager
 import com.google.android.gms.auth.api.signin.GoogleSignIn
@@ -32,13 +33,13 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             if (account != null && account.idToken != null) {
                 firebaseAuthWithGoogle(account.idToken!!)
             } else {
-                _loginState.value = LoginState.Error("Google hesabından token alınamadı.")
+                _loginState.value = LoginState.Error(getApplication<Application>().getString(R.string.login_error_no_token))
             }
         } catch (e: ApiException) {
             when (e.statusCode) {
-                12501 -> _loginState.value = LoginState.Error("Google girişi iptal edildi.")
-                12500 -> _loginState.value = LoginState.Error("Google Play Services güncel değil.")
-                else -> _loginState.value = LoginState.Error("Google girişi başarısız: ${e.localizedMessage}")
+                12501 -> _loginState.value = LoginState.Error(getApplication<Application>().getString(R.string.login_error_cancelled))
+                12500 -> _loginState.value = LoginState.Error(getApplication<Application>().getString(R.string.login_error_play_services_outdated))
+                else -> _loginState.value = LoginState.Error(getApplication<Application>().getString(R.string.login_error_generic_format, e.localizedMessage ?: e.toString()))
             }
         }
     }
@@ -50,7 +51,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             _loginState.value = if (user != null) {
                 LoginState.Success(user)
             } else {
-                LoginState.Error("Firebase kimlik doğrulaması başarısız oldu.")
+                LoginState.Error(getApplication<Application>().getString(R.string.login_error_firebase_auth_failed))
             }
         }
     }
@@ -60,7 +61,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     fun signInWithAvarId(email: String, password: String) {
         // REMOVED: Insecure password bridging through Firebase was removed.
         // Avar ID login now happens via WebLoginActivity instead.
-        _loginState.value = LoginState.Error("Lütfen Avar ID ile Giriş Yap butonunu kullanın.")
+        _loginState.value = LoginState.Error(getApplication<Application>().getString(R.string.login_error_use_avarid_button))
     }
 }
 

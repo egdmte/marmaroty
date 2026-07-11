@@ -179,7 +179,11 @@ class ChatManagementActivity : BaseActivity() {
                 
                 val hours = totalDurationMillis / 3600000
                 val minutes = (totalDurationMillis % 3600000) / 60000
-                val durationStr = if (hours > 0) "${hours}s ${minutes}dk" else "${minutes}dk"
+                val durationStr = if (hours > 0) {
+                    getString(R.string.chat_sync_duration_hours_minutes_format, hours, minutes)
+                } else {
+                    getString(R.string.chat_sync_duration_minutes_format, minutes)
+                }
                 
                 val totalMinutes = totalDurationMillis / 60000
                 val co2SavedKg = totalMinutes * 0.15
@@ -195,8 +199,8 @@ class ChatManagementActivity : BaseActivity() {
                 val body = JSONObject().apply {
                     put("external_user_id", currentUser.uid)
                     put("notify", manual)
-                    put("title", "Marmarotay Güncellemesi")
-                    put("body", "Yolculuk verileriniz senkronize edildi.")
+                    put("title", getString(R.string.chat_sync_update_title))
+                    put("body", getString(R.string.chat_sync_update_body))
                     
                     val payload = JSONObject().apply {
                         val metrics = JSONObject().apply {

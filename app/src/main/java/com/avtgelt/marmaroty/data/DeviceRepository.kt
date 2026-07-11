@@ -1,6 +1,7 @@
 package com.avtgelt.marmaroty.data
 
 import android.content.Context
+import com.avtgelt.marmaroty.R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -73,7 +74,7 @@ class DeviceRepository(private val context: Context) {
             ua.contains("chrome") -> "Chrome"
             ua.contains("firefox") -> "Firefox"
             ua.contains("safari") -> "Safari"
-            else -> "Bilinmeyen tarayıcı"
+            else -> context.getString(R.string.device_unknown_browser)
         }
         val os = when {
             ua.contains("android") -> "Android"

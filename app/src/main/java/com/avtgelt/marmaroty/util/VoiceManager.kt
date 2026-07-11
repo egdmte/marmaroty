@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
+import com.avtgelt.marmaroty.R
 import java.util.LinkedList
 import java.util.Locale
 import java.util.Queue
@@ -111,7 +112,7 @@ class VoiceManager(private val context: Context) {
             handler.post {
                 android.widget.Toast.makeText(
                     context,
-                    "Sanırsak burası biraz sessiz. Bu hattın seslendirmesi henüz eklenmedi. Uygulamayı kullanmanda bir sorun oluşturmasa da sesli yönergeler alamayacaksın, lütfen güncellemeler için beklemede kal.",
+                    context.getString(R.string.voice_missing_line_warning),
                     android.widget.Toast.LENGTH_LONG
                 ).show()
             }

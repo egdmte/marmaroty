@@ -35,12 +35,12 @@ class PrivacyVaultSetupActivity : AppCompatActivity() {
             val conf = etConfirm.text.toString()
 
             if (pass.length < 6) {
-                Toast.makeText(this, "Şifre en az 6 karakter olmalıdır.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.vault_error_password_too_short), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             if (pass != conf) {
-                Toast.makeText(this, "Şifreler eşleşmiyor.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.vault_error_password_mismatch), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -80,7 +80,7 @@ class PrivacyVaultSetupActivity : AppCompatActivity() {
                     .await()
 
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@PrivacyVaultSetupActivity, "Gizlilik Kasası başarıyla oluşturuldu!", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@PrivacyVaultSetupActivity, getString(R.string.vault_created_success), Toast.LENGTH_LONG).show()
                     finish()
                 }
 
@@ -89,7 +89,7 @@ class PrivacyVaultSetupActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) {
                     btn.isEnabled = true
                     loading.visibility = View.GONE
-                    Toast.makeText(this@PrivacyVaultSetupActivity, "Kasa oluşturulurken bir hata oluştu.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@PrivacyVaultSetupActivity, getString(R.string.vault_creation_error), Toast.LENGTH_SHORT).show()
                 }
             }
         }

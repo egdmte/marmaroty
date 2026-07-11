@@ -222,6 +222,7 @@
 
     <!-- Device Item -->
     <string name="device_this_device">This Device</string>
+    <string name="device_sign_out">Sign out</string>
     <string name="device_last_seen_placeholder">Last seen: Today</string>
 
     <!-- Feedback -->
@@ -403,6 +404,16 @@
     <string name="subscription_feature_themes">• Unlock all themes</string>
     <string name="subscription_feature_support">• Support development</string>
     <string name="subscription_yearly_hint">Pay yearly, spend less monthly.</string>
+    <string name="subscription_back_menu">Main Menu</string>
+    <string name="subscription_headline">Make your journey better.</string>
+    <string name="subscription_other_plans">Other plans</string>
+    <string name="subscription_buy">Buy</string>
+    <string name="subscription_start_trial">Start trial</string>
+    <string name="subscription_legal_note">You\'ll be redirected to the Google Play Store purchase screen. Terms of Use and Privacy Policy apply. Use the same Google account on other devices to access this membership.</string>
+    <string name="subscription_offer_badge_monthly">Best value</string>
+    <string name="subscription_offer_badge_yearly">Yearly</string>
+    <string name="subscription_offer_badge_onetime">One-time</string>
+    <string name="subscription_offer_eyebrow_first_members">For first members</string>
     <string name="subscription_benefit_mutual">Mutual usage (2 people)</string>
 
     <string name="perm_req_location_title">Location Permission Required</string>
@@ -531,6 +542,11 @@
     <string name="content_desc_logo">Marmarotay Logo</string>
 
     <string name="security_tampered_title">Security Warning</string>
+    <string name="sec_debugger_body">Debugger detected.</string>
+    <string name="sec_adb_body">USB debugging is enabled.</string>
+    <string name="sec_mock_body">Mock location detected.</string>
+    <string name="sec_root_body">Device is rooted.</string>
+    <string name="sec_installer_body">Unofficial installer.</string>
     <string name="security_tampered_body">This app will not run on a tampered device. Please delete this application.</string>
     <string name="security_denylist_body">This phone is trying to hide its tampered status. Disable Denylist and try again.</string>
     <string name="security_playservices_body">No Google Play Services found. You cannot use your Avar account for security reasons.</string>
@@ -587,4 +603,41 @@
     <string name="settings_login_required">You must be logged in to access this setting.</string>
     <string name="msg_welcome_welcome">Welcome!</string>
     <string name="msg_sync_with_google">Sync with Google</string>
+
+    <!-- Localization fixes: previously hardcoded Turkish text -->
+    <string name="subscription_period_monthly">monthly</string>
+    <string name="subscription_period_yearly">yearly</string>
+    <string name="subscription_trial_free_month">1 month free</string>
+    <string name="subscription_then_price_format">then %1$s %2$s</string>
+    <string name="subscription_current_plan_format">Your current plan: %1$s</string>
+    <string name="device_unknown_browser">Unknown browser</string>
+    <string name="report_type_crowded">Crowded</string>
+    <string name="report_type_normal">Normal</string>
+    <string name="report_type_empty">Calm</string>
+    <string name="report_type_elevator_broken">Elevator Out of Order</string>
+    <string name="report_type_escalator_broken">Escalator Out of Order</string>
+    <string name="report_type_security">Security/Police</string>
+    <string name="report_type_cleaning">Cleaning</string>
+    <string name="report_type_musician">Musician</string>
+    <string name="login_error_no_token">Couldn\'t get a token from your Google account.</string>
+    <string name="login_error_cancelled">Google sign-in was cancelled.</string>
+    <string name="login_error_play_services_outdated">Google Play Services is out of date.</string>
+    <string name="login_error_generic_format">Google sign-in failed: %1$s</string>
+    <string name="login_error_firebase_auth_failed">Firebase authentication failed.</string>
+    <string name="login_error_use_avarid_button">Please use the \"Log in with Avar ID\" button.</string>
+    <string name="vault_error_password_too_short">Password must be at least 6 characters.</string>
+    <string name="vault_error_password_mismatch">Passwords don\'t match.</string>
+    <string name="vault_created_success">Privacy Vault created successfully!</string>
+    <string name="vault_creation_error">An error occurred while creating the vault.</string>
+    <string name="account_sync_coming_back_soon">This feature will be back soon.</string>
+    <string name="station_status_most_reported_format">Most reported right now: %1$s (%2$d people)</string>
+    <string name="notif_channel_journey_start">Journey Start</string>
+    <string name="notif_journey_ready_title">🚆 Journey Ready!</string>
+    <string name="notif_journey_ready_body_format">Tap to start your %1$s → %2$s route.</string>
+    <string name="notif_channel_general">General Notifications</string>
+    <string name="chat_sync_update_title">Marmarotay Update</string>
+    <string name="chat_sync_update_body">Your journey data has been synced.</string>
+    <string name="chat_sync_duration_hours_minutes_format">%1$dh %2$dm</string>
+    <string name="chat_sync_duration_minutes_format">%1$dm</string>
+    <string name="voice_missing_line_warning">Looks like it\'s a little quiet here. Voice guidance for this line hasn\'t been added yet. It won\'t cause any issues using the app, but you won\'t get spoken directions on this line yet — stay tuned for updates.</string>
 </resources>

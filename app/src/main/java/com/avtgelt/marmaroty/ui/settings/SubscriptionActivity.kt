@@ -96,10 +96,10 @@ class SubscriptionActivity : AppCompatActivity() {
 
         val resolved = mutableListOf<ResolvedOffer>()
 
-        resolveSubsOffer(monthlyCandidates, badge = getString(R.string.subscription_offer_badge_monthly), periodLabel = "aylık")?.let {
+        resolveSubsOffer(monthlyCandidates, badge = getString(R.string.subscription_offer_badge_monthly), periodLabel = getString(R.string.subscription_period_monthly))?.let {
             resolved.add(it)
         }
-        resolveSubsOffer(yearlyCandidates, badge = getString(R.string.subscription_offer_badge_yearly), periodLabel = "yıllık")?.let {
+        resolveSubsOffer(yearlyCandidates, badge = getString(R.string.subscription_offer_badge_yearly), periodLabel = getString(R.string.subscription_period_yearly))?.let {
             resolved.add(it)
         }
         oneTime?.let { resolveOneTimeOffer(it) }?.let { resolved.add(it) }
@@ -135,8 +135,8 @@ class SubscriptionActivity : AppCompatActivity() {
                 return ResolvedOffer(
                     badge = badge,
                     isFirstMemberFraming = true,
-                    primaryPriceText = "1 ay ücretsiz",
-                    secondaryPriceText = basePhase?.let { "ardından $periodLabel ${it.formattedPrice}" },
+                    primaryPriceText = getString(R.string.subscription_trial_free_month),
+                    secondaryPriceText = basePhase?.let { getString(R.string.subscription_then_price_format, it.formattedPrice, periodLabel) },
                     isTrialEligible = true,
                     productDetails = pd,
                     offerToken = trialOffer.offerToken
@@ -203,13 +203,13 @@ class SubscriptionActivity : AppCompatActivity() {
             val result = billingRepository.getSubscriptionStatus()
             if (result is BillingRepository.BillingResult.Success && accessGrantingStates.contains(result.state)) {
                 val planLabel = when (result.plan) {
-                    "aylik" -> "Aylık"
-                    "yillik" -> "Yıllık"
+                    "aylik" -> getString(R.string.subscription_period_monthly)
+                    "yillik" -> getString(R.string.subscription_period_yearly)
                     else -> result.plan
                 }
                 Toast.makeText(
                     this@SubscriptionActivity,
-                    "Mevcut planınız: $planLabel",
+                    getString(R.string.subscription_current_plan_format, planLabel),
                     Toast.LENGTH_SHORT
                 ).show()
             }

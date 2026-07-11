@@ -78,7 +78,8 @@ class StationStatusBottomSheet : BottomSheetDialogFragment() {
                     if (maxReport != null) {
                         // Find enum to get readable title
                         val type = ReportType.values().find { it.name == maxReport.key }
-                        tvStatus.text = "Şu an en çok bildirilen: ${type?.title ?: maxReport.key} (${maxReport.value} kişi)"
+                        val label = type?.localizedTitle(requireContext()) ?: maxReport.key
+                        tvStatus.text = getString(R.string.station_status_most_reported_format, label, maxReport.value)
                     }
                 }
             }

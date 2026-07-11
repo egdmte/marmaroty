@@ -60,7 +60,7 @@ class AccountActivity : BaseActivity() {
             alpha = 0.4f
             isEnabled = false
             setOnClickListener {
-                Toast.makeText(this@AccountActivity, "Bu özellik yakında tekrar aktif olacak.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@AccountActivity, getString(R.string.account_sync_coming_back_soon), Toast.LENGTH_SHORT).show()
             }
         }
 

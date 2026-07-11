@@ -163,6 +163,7 @@ Bindiğin durağı otomatik tanı</string>
 
     <!-- Device Item -->
     <string name="device_this_device">Bu Cihaz</string>
+    <string name="device_sign_out">Çıkış yap</string>
     <string name="device_last_seen_placeholder">Son etkinlik: Bugün</string>
 
     <string name="privacy_policy_text">
@@ -229,6 +230,11 @@ Bindiğin durağı otomatik tanı</string>
     <string name="emergency_sms_no_location">Dikkat, ben Marmarotay tarafından gönderilen otomatik bir mesajım. Bir düşme tespit ettim ve bu telefonun sahibi 30 saniye içinde yanıt vermedi. Belirli sorunlardan dolayı sizinle konum paylaşamıyorum. Lütfen bu numarayı takip ederek acil hizmet gönderin.</string>
 
     <string name="security_tampered_title">Güvenlik Uyarısı</string>
+    <string name="sec_debugger_body">Debugger tespit edildi.</string>
+    <string name="sec_adb_body">USB Hata Ayıklama açık.</string>
+    <string name="sec_mock_body">Sahte konum tespit edildi.</string>
+    <string name="sec_root_body">Cihaz rootlu.</string>
+    <string name="sec_installer_body">Resmi olmayan yükleyici.</string>
     <string name="security_tampered_body">Bu uygulama kurcalanmış bir cihazda çalışmaz. Lütfen bu uygulamayı silin.</string>
     <string name="security_denylist_body">Bu telefon kurcalanmış durumunu gizlemeye çalışıyor. Lütfen Denylist\'i devre dışı bırakın ve tekrar deneyin.</string>
     <string name="security_playservices_body">Google Play Hizmetleri bulunamadı. Güvenlik nedeniyle Avar hesabınızı kullanamazsınız.</string>
@@ -463,6 +469,16 @@ Bindiğin durağı otomatik tanı</string>
     <string name="subscription_feature_support">7/24 Destek</string>
     <string name="subscription_feature_themes">Özel temalar</string>
     <string name="subscription_yearly_hint">Yıllık alımda indirim!</string>
+    <string name="subscription_back_menu">Ana Menü</string>
+    <string name="subscription_headline">Yolculuğunu güzelleştir.</string>
+    <string name="subscription_other_plans">Diğer planlar</string>
+    <string name="subscription_buy">Satın al</string>
+    <string name="subscription_start_trial">Denemeyi başlat</string>
+    <string name="subscription_legal_note">Google Play Store\'un satın alma ekranına yönlendirileceksin. Kullanım Koşulları ve Gizlilik Politikası geçerlidir. Farklı cihazlarda bu üyeliği kullanabilmek için aynı Google e-postasını kullan.</string>
+    <string name="subscription_offer_badge_monthly">En kârlısı</string>
+    <string name="subscription_offer_badge_yearly">Yıllık</string>
+    <string name="subscription_offer_badge_onetime">Tekrarlanmayan</string>
+    <string name="subscription_offer_eyebrow_first_members">İlk üyeler için</string>
     <string name="sync_conflict_desc">Hangi veriyi saklamak istersiniz?</string>
     <string name="sync_conflict_keep_cloud">Bulut</string>
     <string name="sync_conflict_keep_device">Cihaz</string>
@@ -554,4 +570,47 @@ Bindiğin durağı otomatik tanı</string>
     <string name="settings_login_required">Bu ayara erişmek için giriş yapmalısınız.</string>
     <string name="msg_welcome_welcome">Hoş geldiniz!</string>
     <string name="msg_sync_with_google">Google ile eşitle</string>
+
+    <!-- Localization fixes: previously missing Turkish translations -->
+    <string name="exit">Çıkış</string>
+    <string name="download_info">Verilerimi İndir (JSON)</string>
+    <string name="feedback_thanks">Geri bildiriminiz için teşekkürler!</string>
+    <string name="msg_feedback_fail">Geri bildirim gönderilemedi.</string>
+    <string name="msg_data_send_error">Veri gönderim hatası.</string>
+    <string name="msg_profile_update_error">Hata: %1$s</string>
+    <string name="subscription_period_monthly">aylık</string>
+    <string name="subscription_period_yearly">yıllık</string>
+    <string name="subscription_trial_free_month">1 ay ücretsiz</string>
+    <string name="subscription_then_price_format">ardından %2$s %1$s</string>
+    <string name="subscription_current_plan_format">Mevcut planınız: %1$s</string>
+    <string name="device_unknown_browser">Bilinmeyen tarayıcı</string>
+    <string name="report_type_crowded">Kalabalık</string>
+    <string name="report_type_normal">Normal</string>
+    <string name="report_type_empty">Sakin</string>
+    <string name="report_type_elevator_broken">Asansör Arızalı</string>
+    <string name="report_type_escalator_broken">Merdiven Arızalı</string>
+    <string name="report_type_security">Güvenlik/Polis</string>
+    <string name="report_type_cleaning">Temizlik</string>
+    <string name="report_type_musician">Müzisyen</string>
+    <string name="login_error_no_token">Google hesabından token alınamadı.</string>
+    <string name="login_error_cancelled">Google girişi iptal edildi.</string>
+    <string name="login_error_play_services_outdated">Google Play Services güncel değil.</string>
+    <string name="login_error_generic_format">Google girişi başarısız: %1$s</string>
+    <string name="login_error_firebase_auth_failed">Firebase kimlik doğrulaması başarısız oldu.</string>
+    <string name="login_error_use_avarid_button">Lütfen Avar ID ile Giriş Yap butonunu kullanın.</string>
+    <string name="vault_error_password_too_short">Şifre en az 6 karakter olmalıdır.</string>
+    <string name="vault_error_password_mismatch">Şifreler eşleşmiyor.</string>
+    <string name="vault_created_success">Gizlilik Kasası başarıyla oluşturuldu!</string>
+    <string name="vault_creation_error">Kasa oluşturulurken bir hata oluştu.</string>
+    <string name="account_sync_coming_back_soon">Bu özellik yakında tekrar aktif olacak.</string>
+    <string name="station_status_most_reported_format">Şu an en çok bildirilen: %1$s (%2$d kişi)</string>
+    <string name="notif_channel_journey_start">Yolculuk Başlatma</string>
+    <string name="notif_journey_ready_title">🚆 Yolculuk Hazır!</string>
+    <string name="notif_journey_ready_body_format">%1$s → %2$s rotanı başlatmak için dokun.</string>
+    <string name="notif_channel_general">Genel Bildirimler</string>
+    <string name="chat_sync_update_title">Marmarotay Güncellemesi</string>
+    <string name="chat_sync_update_body">Yolculuk verileriniz senkronize edildi.</string>
+    <string name="chat_sync_duration_hours_minutes_format">%1$ds %2$ddk</string>
+    <string name="chat_sync_duration_minutes_format">%1$ddk</string>
+    <string name="voice_missing_line_warning">Sanırsak burası biraz sessiz. Bu hattın seslendirmesi henüz eklenmedi. Uygulamayı kullanmanda bir sorun oluşturmasa da sesli yönergeler alamayacaksın, lütfen güncellemeler için beklemede kal.</string>
 </resources>
