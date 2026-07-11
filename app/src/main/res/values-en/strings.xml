@@ -206,6 +206,11 @@
     <string name="setting_intermediate_notify">Notify at Intermediate Stops</string>
     <string name="setting_alarm_mode">Alarm Mode (Full Screen)</string>
     <string name="setting_alarm_distance">Alarm Distance</string>
+    <string name="alarm_distance_meters_format">%1$d meters</string>
+    <string name="alarm_distance_desc_200">Get alerted the moment your carriage reaches the platform. Verified through testing.</string>
+    <string name="alarm_distance_desc_500">Get alerted when the train is close to the station.</string>
+    <string name="alarm_distance_desc_700">Get alerted when you\'re halfway there. Handy if you\'re carrying something heavy and need time to get ready.\n\n(At 700 meters, some stations may trigger the alert while you\'re still in motion.)</string>
+    <string name="btn_select">Select</string>
     <string name="header_general">General</string>
     <string name="setting_keep_screen_on">Keep Screen On</string>
     <string name="setting_dark_mode">Dark Mode</string>

@@ -148,6 +148,11 @@ Bindiğin durağı otomatik tanı</string>
     <string name="setting_intermediate_notify">Ara Duraklarda Bildirim</string>
     <string name="setting_alarm_mode">Alarm Modu (Tam Ekran)</string>
     <string name="setting_alarm_distance">Alarm Mesafesi</string>
+    <string name="alarm_distance_meters_format">%1$d metre</string>
+    <string name="alarm_distance_desc_200">Bulunduğunuz vagon durağa girdiği an uyarı alın. Test edilerek doğrulandı.</string>
+    <string name="alarm_distance_desc_500">Tren durağa yakın olduğunda uyarı alın.</string>
+    <string name="alarm_distance_desc_700">Yolun yarısındayken uyarı alın. Ağır eşya taşıyorsanız hazırlanmanız için kolaylık sağlar.\n\n(700 metre, bazı duraklarda hareket ettiğiniz an sinyal verilmesine neden olabilir)</string>
+    <string name="btn_select">Seç</string>
     <string name="header_general">Genel</string>
     <string name="setting_keep_screen_on">Ekranı Açık Tut</string>
     <string name="setting_dark_mode">Karanlık Mod</string>

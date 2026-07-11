@@ -289,7 +289,7 @@ class SettingsActivity : BaseActivity() {
         }
 
         layoutAlarmDistance.setOnClickListener {
-            showDistanceDialog(editor)
+            startActivity(Intent(this, AlarmDistanceActivity::class.java))
         }
 
         btnAbout.setOnClickListener {
@@ -385,30 +385,10 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
-    private fun showDistanceDialog(editor: SharedPreferences.Editor) {
-        val options = arrayOf("200m", "500m", "750m", "1000m")
-        val values = arrayOf(200, 500, 750, 1000)
-
-        val currentVal = prefs.getInt("pref_alarm_distance", 200)
-        var selectedIndex = values.indexOf(currentVal)
-        if (selectedIndex == -1) selectedIndex = 0
-
-        AlertDialog.Builder(this)
-            .setTitle(R.string.setting_alarm_distance)
-            .setSingleChoiceItems(options, selectedIndex) { dialog, which ->
-                val selectedDistance = values[which]
-                editor.putInt("pref_alarm_distance", selectedDistance)
-                editor.putLong("prefs_timestamp", System.currentTimeMillis())
-                editor.apply()
-                updateDistanceText(selectedDistance)
-                dialog.dismiss()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    private fun updateDistanceText(distance: Int) {
-        txtAlarmDistanceSub.text = "${distance}m"
+    override fun onResume() {
+        super.onResume()
+        // Alarm distance may have changed in AlarmDistanceActivity since we were last visible
+        txtAlarmDistanceSub.text = "${prefs.getInt("pref_alarm_distance", 200)}m"
     }
 
     private fun updateTheme(isDarkMode: Boolean) {
