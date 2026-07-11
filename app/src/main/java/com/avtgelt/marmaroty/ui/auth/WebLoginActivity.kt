@@ -115,11 +115,15 @@ class WebLoginActivity : AppCompatActivity() {
         webView.settings.domStorageEnabled = true
         webView.addJavascriptInterface(AndroidAuthBridge(), "AndroidAuth")
 
+        // The app itself is forced into dark mode everywhere, but this WebView
+        // loads our own website (avartech.net) which is a light-mode design -
+        // explicitly opt this WebView OUT of forced/algorithmic dark so it
+        // doesn't get its colors auto-inverted and broken.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-            WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, true)
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, false)
         } else if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
             @Suppress("DEPRECATION")
-            WebSettingsCompat.setForceDark(webView.settings, WebSettingsCompat.FORCE_DARK_ON)
+            WebSettingsCompat.setForceDark(webView.settings, WebSettingsCompat.FORCE_DARK_OFF)
         }
 
         webView.webViewClient = object : WebViewClient() {

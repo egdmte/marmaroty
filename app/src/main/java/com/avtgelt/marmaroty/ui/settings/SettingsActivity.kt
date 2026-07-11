@@ -10,7 +10,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatDelegate
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.data.DeviceRepository
@@ -92,7 +91,6 @@ class SettingsActivity : BaseActivity() {
         val switchSound = findViewById<MaterialSwitch>(R.id.switchSound)
         val switchVibration = findViewById<MaterialSwitch>(R.id.switchVibration)
         val switchKeepScreenOn = findViewById<MaterialSwitch>(R.id.switchKeepScreenOn)
-        val switchDarkMode = findViewById<MaterialSwitch>(R.id.switchDarkMode)
 
         val switchAnalytics = findViewById<MaterialSwitch>(R.id.switchAnalytics)
         val switchShakeToReport = findViewById<MaterialSwitch>(R.id.switchShakeToReport)
@@ -300,15 +298,6 @@ class SettingsActivity : BaseActivity() {
                 .show()
         }
 
-        switchDarkMode.isChecked = prefs.getBoolean("pref_dark_mode", false)
-        updateTheme(switchDarkMode.isChecked)
-
-        switchDarkMode.setOnCheckedChangeListener { _, isChecked ->
-            editor.putBoolean("pref_dark_mode", isChecked)
-            editor.putLong("prefs_timestamp", System.currentTimeMillis())
-            editor.apply()
-            updateTheme(isChecked)
-        }
     }
 
     private fun handleChatSyncClick() {
@@ -389,13 +378,5 @@ class SettingsActivity : BaseActivity() {
         super.onResume()
         // Alarm distance may have changed in AlarmDistanceActivity since we were last visible
         txtAlarmDistanceSub.text = "${prefs.getInt("pref_alarm_distance", 200)}m"
-    }
-
-    private fun updateTheme(isDarkMode: Boolean) {
-        if (isDarkMode) {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-        } else {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-        }
     }
 }

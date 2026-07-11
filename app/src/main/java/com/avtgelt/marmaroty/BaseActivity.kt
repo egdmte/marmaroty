@@ -35,13 +35,13 @@ open class BaseActivity : AppCompatActivity() {
         // Apply theme before super.onCreate()
         val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
 
-        // Apply Dark Mode
-        val isDarkMode = prefs.getBoolean("pref_dark_mode", false)
-        if (isDarkMode) {
-            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES)
-        } else {
-            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO)
-        }
+        // The app is dark-only now; light mode is no longer offered anywhere
+        // in Settings, so always force night mode regardless of the device's
+        // system setting. Without this, platform-native widgets (dropdown
+        // popups, etc.) resolve to their light-theme colors while our custom
+        // views stay hardcoded dark, since our own views don't reference
+        // day/night-aware theme attributes.
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES)
 
         val fontPref = prefs.getString("font_preference", "haskoy")
 
