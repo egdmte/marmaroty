@@ -71,8 +71,8 @@
 
         <androidx.media3.ui.PlayerView
             android:id="@+id/playerViewEmpty"
-            android:layout_width="200dp"
-            android:layout_height="200dp"
+            android:layout_width="260dp"
+            android:layout_height="260dp"
             app:use_controller="false"
             app:resize_mode="fit"
             app:surface_type="texture_view"
