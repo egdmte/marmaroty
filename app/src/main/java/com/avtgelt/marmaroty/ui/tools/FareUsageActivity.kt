@@ -10,6 +10,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.BillingRepository
@@ -33,6 +37,7 @@ class FareUsageActivity : BaseActivity() {
 
     private val billingRepository by lazy { BillingRepository(this) }
     private var allCompletedJourneys: List<JourneyLog> = emptyList()
+    private var emptyStatePlayer: ExoPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,6 +56,13 @@ class FareUsageActivity : BaseActivity() {
         findViewById<MaterialButton>(R.id.btnExportPdf).setOnClickListener {
             exportPdf()
         }
+
+        emptyStatePlayer = ExoPlayer.Builder(this).build().apply {
+            setMediaItem(MediaItem.fromUri("android.resource://$packageName/${R.raw.nodata}"))
+            repeatMode = Player.REPEAT_MODE_OFF
+            prepare()
+        }
+        findViewById<PlayerView>(R.id.playerViewNoHistory).player = emptyStatePlayer
 
         loadData()
     }
@@ -71,19 +83,27 @@ class FareUsageActivity : BaseActivity() {
                 if (completed.isEmpty()) {
                     findViewById<View>(R.id.layoutLocked).visibility = View.GONE
                     findViewById<View>(R.id.layoutProContent).visibility = View.GONE
-                    findViewById<View>(R.id.tvNoHistory).visibility = View.VISIBLE
+                    findViewById<View>(R.id.layoutNoHistory).visibility = View.VISIBLE
+                    emptyStatePlayer?.seekTo(0)
+                    emptyStatePlayer?.playWhenReady = true
                 } else {
                     findViewById<View>(R.id.layoutLocked).visibility = View.GONE
-                    findViewById<View>(R.id.tvNoHistory).visibility = View.GONE
+                    findViewById<View>(R.id.layoutNoHistory).visibility = View.GONE
                     findViewById<View>(R.id.layoutProContent).visibility = View.VISIBLE
                     renderProContent(completed)
                 }
             } else {
                 findViewById<View>(R.id.layoutProContent).visibility = View.GONE
-                findViewById<View>(R.id.tvNoHistory).visibility = View.GONE
+                findViewById<View>(R.id.layoutNoHistory).visibility = View.GONE
                 findViewById<View>(R.id.layoutLocked).visibility = View.VISIBLE
             }
         }
+    }
+
+    override fun onDestroy() {
+        emptyStatePlayer?.release()
+        emptyStatePlayer = null
+        super.onDestroy()
     }
 
     private fun renderThisMonthRecap(completed: List<JourneyLog>) {

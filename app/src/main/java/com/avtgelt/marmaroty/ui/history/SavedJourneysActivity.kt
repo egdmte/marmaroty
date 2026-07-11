@@ -4,6 +4,10 @@ import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.local.AppDatabase
 import com.avtgelt.marmaroty.databinding.ActivitySavedJourneysBinding
 import kotlinx.coroutines.flow.collectLatest
@@ -15,6 +19,7 @@ class SavedJourneysActivity : BaseActivity() {
 
     private lateinit var binding: ActivitySavedJourneysBinding
     private val adapter = SavedJourneysAdapter()
+    private var emptyStatePlayer: ExoPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,16 +32,31 @@ class SavedJourneysActivity : BaseActivity() {
             finish()
         }
 
+        emptyStatePlayer = ExoPlayer.Builder(this).build().apply {
+            setMediaItem(MediaItem.fromUri("android.resource://$packageName/${R.raw.nodata}"))
+            repeatMode = Player.REPEAT_MODE_OFF
+            prepare()
+        }
+        binding.playerViewEmpty.player = emptyStatePlayer
+
         lifecycleScope.launch {
             val dao = AppDatabase.getDatabase(applicationContext).journeyDao()
             dao.getAllJourneys().collectLatest { list ->
                 adapter.submitList(list)
                 if (list.isEmpty()) {
-                    binding.tvEmpty.visibility = View.VISIBLE
+                    binding.layoutEmpty.visibility = View.VISIBLE
+                    emptyStatePlayer?.seekTo(0)
+                    emptyStatePlayer?.playWhenReady = true
                 } else {
-                    binding.tvEmpty.visibility = View.GONE
+                    binding.layoutEmpty.visibility = View.GONE
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        emptyStatePlayer?.release()
+        emptyStatePlayer = null
+        super.onDestroy()
     }
 }

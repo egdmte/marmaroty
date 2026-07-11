@@ -285,17 +285,36 @@
 
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvNoHistory"
+            <LinearLayout
+                android:id="@+id/layoutNoHistory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"
-                android:fontFamily="@font/haskoy"
+                android:orientation="vertical"
                 android:gravity="center"
-                android:text="@string/fare_usage_no_history"
-                android:textColor="#80FFFFFF"
-                android:textSize="14sp"
-                android:visibility="gone" />
+                android:visibility="gone">
+
+                <androidx.media3.ui.PlayerView
+                    android:id="@+id/playerViewNoHistory"
+                    android:layout_width="180dp"
+                    android:layout_height="180dp"
+                    app:use_controller="false"
+                    app:resize_mode="fit"
+                    app:surface_type="texture_view"
+                    android:background="@android:color/transparent" />
+
+                <TextView
+                    android:id="@+id/tvNoHistory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="@font/haskoy"
+                    android:gravity="center"
+                    android:text="@string/fare_usage_no_history"
+                    android:textColor="#80FFFFFF"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>
