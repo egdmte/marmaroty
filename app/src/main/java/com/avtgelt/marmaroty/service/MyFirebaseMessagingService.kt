@@ -1,0 +1,161 @@
+package com.avtgelt.marmaroty.service
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.ui.journey.CreateJourneyActivity
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.ktx.firestore
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.messaging.FirebaseMessagingService
+import com.google.firebase.messaging.RemoteMessage
+
+class MyFirebaseMessagingService : FirebaseMessagingService() {
+
+    override fun onMessageReceived(remoteMessage: RemoteMessage) {
+        super.onMessageReceived(remoteMessage)
+        Log.d("FCM", "Message received from: ${remoteMessage.from}")
+
+        val action = remoteMessage.data["action"]
+
+        // Bot'tan gelen "yolculuk başlat" aksiyonu
+        if (action == "start_journey") {
+            val start = remoteMessage.data["start_station"]
+            val target = remoteMessage.data["target_station"]
+            val lineId = remoteMessage.data["line_id"]
+            val cityId = remoteMessage.data["city_id"]
+
+            if (!start.isNullOrBlank() && !target.isNullOrBlank()) {
+                showJourneyStartNotification(start, target, lineId, cityId)
+            }
+            return
+        }
+
+        // Veri mesajı veya bildirim mesajı kontrolü
+        val title = remoteMessage.notification?.title ?: remoteMessage.data["title"] ?: "Marmarotay"
+        val body = remoteMessage.notification?.body ?: remoteMessage.data["body"] ?: ""
+
+        if (body.contains("bağlamak istiyor", ignoreCase = true)) {
+            showSyncNotification(title, body)
+        } else if (body.isNotEmpty()) {
+            showNotification(title, body)
+        }
+    }
+
+    /**
+     * Bot'tan gelen yolculuk başlatma isteğini tıklanabilir bildirim olarak gösterir.
+     * Kullanıcı bildirime tıklayınca CreateJourneyActivity açılır ve alanlar otomatik doldurulur.
+     */
+    private fun showJourneyStartNotification(
+        start: String,
+        target: String,
+        lineId: String?,
+        cityId: String?
+    ) {
+        val channelId = "journey_start_channel"
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                "Yolculuk Başlatma",
+                NotificationManager.IMPORTANCE_HIGH
+            )
+            notificationManager.createNotificationChannel(channel)
+        }
+
+        val intent = Intent(this, CreateJourneyActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra("PREFILL_START", start)
+            putExtra("PREFILL_TARGET", target)
+            putExtra("PREFILL_LINE_ID", lineId)
+            putExtra("PREFILL_CITY_ID", cityId)
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
+            this, 0, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(this, channelId)
+            .setContentTitle("🚆 Yolculuk Hazır!")
+            .setContentText("$start → $target rotanı başlatmak için dokun.")
+            .setSmallIcon(R.drawable.ic_train)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .build()
+
+        notificationManager.notify(2001, notification)
+    }
+
+    private fun showSyncNotification(title: String, body: String) {
+        val channelId = "chat_sync_channel"
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(channelId, "Sohbet Eşleme", NotificationManager.IMPORTANCE_HIGH)
+            notificationManager.createNotificationChannel(channel)
+        }
+
+        val notification = NotificationCompat.Builder(this, channelId)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setSmallIcon(R.drawable.ic_train)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .build()
+
+        notificationManager.notify(1001, notification)
+    }
+
+    private fun showNotification(title: String, body: String) {
+        val channelId = "general_notifications"
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(channelId, "Genel Bildirimler", NotificationManager.IMPORTANCE_DEFAULT)
+            notificationManager.createNotificationChannel(channel)
+        }
+
+        val notification = NotificationCompat.Builder(this, channelId)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setSmallIcon(R.drawable.ic_train)
+            .setAutoCancel(true)
+            .build()
+
+        notificationManager.notify(System.currentTimeMillis().toInt(), notification)
+    }
+
+    /**
+     * Token yenilendiğinde Firestore'daki kullanıcı belgesine kaydet.
+     * Bu olmadan bot FCM push gönderemiyor.
+     */
+    override fun onNewToken(token: String) {
+        super.onNewToken(token)
+        Log.d("FCM", "New token: $token")
+        saveTokenToFirestore(token)
+    }
+
+    private fun saveTokenToFirestore(token: String) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        Firebase.firestore
+            .collection("users")
+            .document(uid)
+            .update("fcm_token", token)
+            .addOnFailureListener {
+                // Belge yoksa set ile oluştur
+                Firebase.firestore
+                    .collection("users")
+                    .document(uid)
+                    .set(mapOf("fcm_token" to token), com.google.firebase.firestore.SetOptions.merge())
+            }
+    }
+}

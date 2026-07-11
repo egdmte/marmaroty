@@ -1,0 +1,551 @@
+<resources>
+    <string name="app_name">Marmarotay</string>
+    <string name="intro_step_1">Adım 1</string>
+    <string name="intro_title">Gerekli izinleri ver</string>
+    <string name="intro_desc">Marmarotay\'ın çalışması için aşağıdaki izinleri kabul et. İzinleri kabul ederek, Gizlilik Sözleşmemiz\'i kabul etmiş olursun.</string>
+    <string name="intro_permissions_header">Gerekli İzinler</string>
+    <string name="perm_camera">Kamera</string>
+    <string name="perm_camera_desc">QR ve benzeri bağlantıları otomatik oku
+Boş koltuk bul veya en iyi çıkışı seç
+İsteğe bağlı olarak kalabalık analizine katkıda bulun</string>
+    <string name="perm_location">Konum</string>
+    <string name="perm_location_desc">Marmarotay\'ın nerede olduğunu bulmasını sağla
+İsteğe bağlı olarak kalabalık analizine katkıda bulun
+Bindiğin durağı otomatik tanı</string>
+    <string name="continue_btn">Devam et</string>
+
+    <!-- Step 2 -->
+    <string name="intro_step_2">Adım 2</string>
+    <string name="step2_title">Uyarılma önceliğini seç</string>
+    <string name="step2_desc">Seçilen moda bağlı olarak Marmarotay\'ın seni nasıl uyarması gerektiğini seç.</string>
+
+    <string name="header_android">Android</string>
+    <string name="option_durak_kacirmaz">DURAK KAÇIRMAZ (önerilir)</string>
+    <string name="option_durak_kacirmaz_desc">Tüm duraklar için uygulamayı en öne getir. Fazladan izin vermen gerekir.</string>
+
+    <string name="header_both">Her iki platform</string>
+    <string name="option_nobetci">NÖBETÇİ</string>
+    <string name="option_nobetci_desc">İneceğin durak için tam öncelikli bir uyarı al. Bu uyarı seslidir ve “Rahatsız Etme” modunu yok sayar.</string>
+
+    <string name="option_sadece_bildirim">SADECE BİLDİRİM</string>
+    <string name="option_sadece_bildirim_desc">İneceğin durak için sesli bildirim al. Rahatsız etme modunda veya titreşimde etkisizdir.</string>
+
+    <string name="header_apple">Apple</string>
+    <string name="option_widget">WIDGET</string>
+    <string name="option_widget_desc">Kilit ekranında hangi durakta olduğunu gör. Bunun için kendin ayarlama yapman gerekecek.</string>
+
+    <string name="btn_see_more">Daha fazla seçenek gör</string>
+    <string name="btn_select_this">Bunu seç</string>
+
+    <!-- Step 3 -->
+    <string name="intro_step_3">Adım 3</string>
+    <string name="step3_title">Gereksinimleri karşıla.</string>
+    <string name="step3_desc">Seçtiğin uyarı modu senden farklı izinleri aktifleştirmeni isteyecek.</string>
+
+    <string name="perm_accessibility">Erişilebilirlik</string>
+    <string name="perm_accessibility_desc">Yüksek öncelikli bildirimler gönder</string>
+
+    <string name="perm_battery">Pil optimizasyonunu kapat</string>
+    <string name="perm_battery_desc">Uygulamanın kendini kapatmasını engelle</string>
+
+    <string name="perm_overlay">Diğer uygulamaların üstünde göster</string>
+    <string name="perm_overlay_desc">Marmarotay\'ın uyarılarını tüm uygulamaların üstüne taşı</string>
+
+    <!-- Widget -->
+    <string name="widget_title">Marmaray Takip</string>
+    <string name="widget_default_status">Durum Bekleniyor…</string>
+    <string name="widget_next">Sonraki: -</string>
+    <string name="widget_train_icon_desc">Tren Simgesi</string>
+
+    <!-- Step 4 -->
+    <string name="intro_step_4">Adım 4</string>
+    <string name="step4_title">Hesabını Oluştur</string>
+    <string name="step4_desc">Tüm cihazlarınızı eşitleyin, yolculuk geçmişinizi saklayın ve daha fazlasına erişin.</string>
+
+    <string name="step4_subtitle">Neden hesap oluşturmalısın?</string>
+
+    <string name="option_sync">Cihazlar Arası Eşitleme</string>
+    <string name="option_cloud">Bulut Yedekleme</string>
+    <string name="option_community">Topluluk Özellikleri</string>
+
+    <string name="step4_info_1">Hesap oluşturarak verilerinizin kaybolmasını önleyebilirsiniz.</string>
+    <string name="step4_info_2">İstediğiniz zaman ayarlardan çıkış yapabilirsiniz.</string>
+
+    <string name="btn_login_signup">Giriş Yap / Kaydol</string>
+
+    <!-- Main Activity -->
+    <string name="main_title">Marmarotay</string>
+    <string name="status_searching">Konum aranıyor…</string>
+    <string name="status_inactive">Takip Başlatılmadı</string>
+    <string name="start_journey">Yolculuğu Başlat</string>
+    <string name="stop_journey">Yolculuğu Bitir</string>
+    <string name="journey_hint">Başlattığın an durakları takip etmeye başlayacağız.</string>
+
+    <!-- Create Journey -->
+    <string name="back_btn">Geri git</string>
+    <string name="create_journey_title">Seyahat Oluştur</string>
+    <string name="label_line">Kullanılacak Hat</string>
+    <string name="line_m1_name">Halkalı-Gebze Marmaray (Otomatik tespit)</string>
+    <string name="label_scope">Durak Kapsamı</string>
+    <string name="hint_start_station">Başlangıç Durağı</string>
+    <string name="hint_end_station">Bitiş Durağı</string>
+    <string name="btn_add_extra">Fazladan kişiler için durak ekle</string>
+    <string name="btn_save_journey">Bu seyahati kaydet</string>
+    <string name="btn_continue">Devam</string>
+
+    <!-- Privacy Vault Setup -->
+    <string name="vault_title">Gizlilik Kasası</string>
+    <string name="vault_create_title">Kişisel Şifrenizi Oluşturun</string>
+    <string name="vault_create_desc">Bu şifre cihaz verilerinizi şifrelemek için kullanılır. Biz dahil kimse bu verileri şifre olmadan okuyamaz.</string>
+    <string name="vault_hint_pass">Gizli Şifre</string>
+    <string name="vault_hint_confirm">Şifreyi Onayla</string>
+    <string name="vault_warning">⚠️ Önemli: Bu şifreyi kaybederseniz şifrelenmiş verilerinize (IMEI, Operatör, Acil Durum Kişileri) bir daha ulaşılamaz.</string>
+    <string name="vault_btn_create">Kasayı Oluştur</string>
+    <string name="vault_msg_min_length">Şifre en az 6 karakter olmalıdır.</string>
+    <string name="vault_msg_no_match">Şifreler eşleşmiyor.</string>
+    <string name="vault_msg_success">Gizlilik Kasası başarıyla oluşturuldu!</string>
+    <string name="vault_msg_error">Kasa oluşturulurken bir hata oluştu.</string>
+
+    <!-- Analytics Consent Screen -->
+    <string name="analytics_consent_header">Gizlilik ve Güvenlik</string>
+    <string name="analytics_consent_sub_new">Verileriniz artık uçtan uca şifreli. Deneyiminizi iyileştirmemize yardımcı olmak için anonim hata raporlarını paylaşmayı seçebilirsiniz.</string>
+    <string name="analytics_consent_point_1">Kişisel verileriniz (IMEI, Operatör) şifrelenir; Marmarotay dahil kimse anahtarınız olmadan bu verilere erişemez.</string>
+    <string name="analytics_consent_point_2">Anonim raporlar, teknik hataları hızla gidermemize ve uygulamayı daha kararlı hale getirmemize yardımcı olur.</string>
+    <string name="analytics_consent_point_3">Bu ayarları istediğiniz zaman Ayarlar > Tanı Verilerini Paylaş kısmından değiştirebilirsiniz.</string>
+    <string name="btn_dont_want">Reddet</string>
+    <string name="btn_continue_new">Anladım ve Devam Et</string>
+    <string name="menu_back_main">Geri</string>
+
+    <!-- Login Activity -->
+    <string name="login_title">Giriş Yap</string>
+    <string name="login_subtitle">Verilerinizi senkronize etmek için hesabınıza giriş yapın.</string>
+    <string name="hint_email">       E-posta</string>
+    <string name="hint_password">       Şifre</string>
+    <string name="forgot_password">Şifremi Unuttum</string>
+    <string name="btn_login">Giriş Yap</string>
+    <string name="no_account">Hesabınız yok mu? </string>
+    <string name="btn_register">Kayıt Ol</string>
+    <string name="or_divider">veya</string>
+
+    <!-- Connected Devices -->
+    <string name="title_connected_devices">Bağlı Cihazlar</string>
+
+    <!-- Saved Journeys -->
+    <string name="title_travel_history">Seyahat Geçmişim</string>
+    <string name="no_saved_journeys">Henüz kaydedilmiş seyahat yok.</string>
+    <string name="menu_travel_history">Seyahat Geçmişi</string>
+
+    <!-- Settings Activity -->
+    <string name="title_settings">Ayarlar</string>
+    <string name="header_account">Hesap</string>
+    <string name="txt_account_name_placeholder">Oturum Aç</string>
+    <string name="txt_account_email_placeholder">Verileri senkronize et</string>
+    <string name="header_connections">Bağlantılar</string>
+    <string name="header_notifications">Bildirimler</string>
+    <string name="setting_sound_notifications">Sesli Bildirimler</string>
+    <string name="setting_vibration">Titreşim</string>
+    <string name="header_travel">Seyahat</string>
+    <string name="setting_intermediate_notify">Ara Duraklarda Bildirim</string>
+    <string name="setting_alarm_mode">Alarm Modu (Tam Ekran)</string>
+    <string name="setting_alarm_distance">Alarm Mesafesi</string>
+    <string name="header_general">Genel</string>
+    <string name="setting_keep_screen_on">Ekranı Açık Tut</string>
+    <string name="setting_dark_mode">Karanlık Mod</string>
+    <string name="setting_share_analytics">Diagnostik Verileri Paylaş</string>
+    <string name="setting_font">Yazı Tipi</string>
+    <string name="menu_about">Hakkında</string>
+    <string name="version_text">Sürüm 1.0.0</string>
+
+    <!-- Device Item -->
+    <string name="device_this_device">Bu Cihaz</string>
+    <string name="device_last_seen_placeholder">Son etkinlik: Bugün</string>
+
+    <string name="privacy_policy_text">
+        Son Güncelleme: 6 Şubat 2026
+
+
+        Marmarotay\'ı kullandığın için teşekkür ederiz. "Biz", ya da "Avtgelt", belirli şartlar karşılığında "uygulama"mızı sizinle sunarız. Bu politika metni, verilerini nasıl kullandığımızı, nasıl sakladığımızı ve nerede muhafaza ettiğimizi açıklamak için yazılmıştır.
+
+
+        Uygulamamızı kullanarak bu politikaya ve ona bağlı olan Kullanım Koşulları\'nı kabul etmiş sayılırsın. Eğer gelecekteki bir gizlilik politikasına tabi olmak istemezsen, lütfen uygulamayı kullanmayı sonlandır.
+
+
+        1. Topladığımız bilgiler
+
+        Uygulamamız, hizmetlerini sana sunabilmek için kullanım sırasında belirli bilgileri kullanır. Bu bilgilerden bazıları otomatik olarak toplanırken bazıları ise izniniz dahilinde toplanır.
+
+
+        a) Otomatik EldE Edilen Bilgiler
+
+        Cihaz Bilgileri: Hizmetlerimizin senin cihazında çalıştığını onaylamak için cihaz bilgileriniz işlenir. Örnek olarak, cihazınızın modeli ve Android sürümü alınarak, hangi cihazlarda Marmarotay\'ın çalıştığını inceleyebiliriz.
+
+        Hata Raporları: Cihazınızda uygulama çöktüğünde veya çalışmayı engelleyecek bir durum sergilediğinde hatanın sebebi ve cihazınızdaki Android sisteminin o anki sistem kayıtlarının belirli bir kısmı otomatik olarak toplanır. Bu toplama Marmarotay tarafından değil, Google Crashlytics üzerinden yapılır.
+
+
+        b) İsteğe Bağlı Veriler
+
+        Konum: Marmarotay, hangi durakta olduğunu bilmek ve yakınlık ölçümü yapabilmek için GPS bilgilerini kullanır. GPS olmadan otomatik durak tespiti veya seyahat ölçümü yapılamaz.
+
+        Analitik bilgiler: Marmarotay\'ı kullanırken çeşitli ayarlar yapabilir ve yeni bir hesap ile giriş yapabilirsin. Hesabını kullanabilmek ve ayarlarını cihazlar arasında eş değer tutmak için analitik verileri kabul etmelisin. Analitik veriler anonimdir ve hangi özelliğin daha çok kullanıldığını öğrenmemize yardımcı olur.
+
+        Abonelik bilgisi: Eğer bir abonelik satın alırsan, hangi aboneliği satın aldığını ve o aboneliği ne kadar süre kullandığını görebilir ve aynı zamanda ödeme sorunlarını tespit ederek gerekirse para iadesi yapabiliriz. Kart bilgileriniz bu bilgilere tabi DEĞİLDİR.
+
+
+        2. Bilgilerin kullanımı
+
+        Bilgilerin, üçüncü parti sağlayıcı olan Google Firebase ile Marmarotay\'ın kendisinde tutulur.
+
+
+        Bilgilerin, eğer analitik veri kapsamına giriyorsa (yani senkronize edilebiliyorsa) Google Firebase ile paylaşılır ve orada muhafaza edilir. Eğer "Marmarotay Aile" kapsamında bir takip aracı kullanmıyorsan, GPS verileri sadece cihaz içinde kullanılır. Aksi taktirde, GPS verilerin Google Firebase üzerinden, sen yolculuğu kapatana veya en yakın durağa 3 kilometre uzaklaşana kadar sağlanır. Konum bilgilerin, yolculuk dışında herhangi bir sebep nedeniyle tutulmaz.
+
+
+        GPS verisi ile Seyahat Geçmişi özelliği ayrı olmakla beraber, Seyahat Geçmişi özelliği hesabını silene kadar muhafaza edilebilir.
+    </string>
+    <string name="total_time">Toplam Süre</string>
+    <string name="icon_train">🚄</string>
+    <string name="stat_0">0</string>
+    <string name="icon_stopwatch">⏱️</string>
+    <string name="stat_time_placeholder">0s 0d</string>
+    <string name="icon_leaf">🌿</string>
+    <string name="stat_eco_placeholder">0kg</string>
+    <string name="content_desc_back_arrow">Geri Oku</string>
+    <string name="content_desc_profile_picture">Profil Resmi</string>
+    <string name="content_desc_edit_profile_arrow">Profili Düzenle Oku</string>
+    <string name="content_desc_sync_arrow">Senkronizasyon Oku</string>
+    <string name="content_desc_export_arrow">Dışa Aktarma Oku</string>
+    <!-- Fall Alert -->
+    <string name="fall_alert_title">Düştün mü?</string>
+    <string name="fall_alert_desc">Yüksek bir yerden düştüğünü tespit ettik. Şu an iyi misin?</string>
+    <string name="fall_alert_countdown_desc">Cevap vermezsen, acil servis aranacak:</string>
+    <string name="fall_alert_countdown_format">%1$d SANİYE</string>
+    <string name="btn_dismiss">Kapat</string>
+    <string name="btn_call_now">Hemen ara</string>
+    <string name="emergency_sms_with_location">Dikkat, ben Marmarotay tarafından gönderilen otomatik bir mesajım. Bir düşme tespit ettim ve bu telefonun sahibi 30 saniye içerisinde yanıt vermedi. Onun sağlığından şüphe ediyorum. ... saatli sefer üzerindeyim ve şu anki durağım .... Acil yardım talep ediyorum.</string>
+    <string name="emergency_sms_no_location">Dikkat, ben Marmarotay tarafından gönderilen otomatik bir mesajım. Bir düşme tespit ettim ve bu telefonun sahibi 30 saniye içinde yanıt vermedi. Belirli sorunlardan dolayı sizinle konum paylaşamıyorum. Lütfen bu numarayı takip ederek acil hizmet gönderin.</string>
+
+    <string name="security_tampered_title">Güvenlik Uyarısı</string>
+    <string name="security_tampered_body">Bu uygulama kurcalanmış bir cihazda çalışmaz. Lütfen bu uygulamayı silin.</string>
+    <string name="security_denylist_body">Bu telefon kurcalanmış durumunu gizlemeye çalışıyor. Lütfen Denylist\'i devre dışı bırakın ve tekrar deneyin.</string>
+    <string name="security_playservices_body">Google Play Hizmetleri bulunamadı. Güvenlik nedeniyle Avar hesabınızı kullanamazsınız.</string>
+    <string name="btn_signout_reload">Oturumu Kapat ve Yeniden Yükle</string>
+    <string name="security_debugger_body">Bu uygulamanın yayın sürümünde hata ayıklayıcı kullanamazsınız. Lütfen hata ayıklayıcıyı kapatın.</string>
+    <string name="security_adb_body">Lütfen USB hata ayıklamayı kapatın ve bağlı olduğu bilgisayardan çıkartın.</string>
+    <string name="security_mock_location_body">Lütfen sahte konum uygulamanızı devre dışı bırakın ve uygulamayı başlatın.</string>
+    <string name="security_unofficial_installer_title">Tehlikeli bir sürüm kullanıyorsunuz.</string>
+    <string name="security_unofficial_installer_body">Bazı websiteleri, uygulamamızı izinsiz olarak kendi sitelerine yerleştiriyor. Bu uygulamalar daha sonradan değiştirilebildiğinden ve zararlı hale getirilebildiğinden uygulamayı sadece Play Store’dan indirmenize izin veriyoruz. \n\nMümkünse lütfen bu versiyonu silin ve Play Store’a girerek uygulamayı oradan yükleyin.</string>
+    <string name="security_unofficial_installer_ignore">Yoksay ve devam et</string>
+    <string name="btn_download_from_play_store">Play Store’dan indir</string>
+
+    <!-- Missing strings for layouts -->
+    <string name="accountsafety">Hesap Güvenliği</string>
+    <string name="alarm_btn_stop">DURDUR</string>
+    <string name="alarm_target_reached">HEDEFE ULAŞILDI</string>
+    <string name="auth_failed">Kimlik doğrulama başarısız.</string>
+    <string name="back">Geri</string>
+    <string name="btn_add_manual">Manuel Ekle</string>
+    <string name="btn_avar_id_login">Avar ID ile Giriş Yap</string>
+    <string name="btn_enable">Etkinleştir</string>
+    <string name="btn_google_sign_in">Google ile Giriş Yap</string>
+    <string name="btn_no">Hayır</string>
+    <string name="btn_ok">Tamam</string>
+    <string name="btn_yes">Evet</string>
+    <string name="chat_mgmt_btn_disconnect">Bağlantıyı Kes</string>
+    <string name="chat_mgmt_btn_new">Yeni Sohbet</string>
+    <string name="chat_mgmt_btn_sync">Eşitle</string>
+    <string name="chat_mgmt_checking">Kontrol ediliyor...</string>
+    <string name="chat_mgmt_date_format">dd.MM.yyyy</string>
+    <string name="chat_mgmt_date_placeholder">Tarih</string>
+    <string name="chat_mgmt_status_header">Durum</string>
+    <string name="chat_mgmt_title">Sohbet Yönetimi</string>
+    <string name="chat_sync_back">Geri</string>
+    <string name="chat_sync_code_hint">Kodu buraya girin</string>
+    <string name="chat_sync_code_placeholder">Kod</string>
+    <string name="chat_sync_copy">Kopyala</string>
+    <string name="chat_sync_desc">Cihazlar arası sohbet eşitleme</string>
+    <string name="chat_sync_security_hint">Güvenlik ipucu</string>
+    <string name="chat_sync_title">Sohbet Eşitleme</string>
+    <string name="content_desc_logo">Logo</string>
+    <string name="daily_already_done">Bugünlük bu kadar!</string>
+    <string name="daily_challenge_title">Günlük Meydan Okuma</string>
+    <string name="daily_correct">Doğru!</string>
+    <string name="daily_date_format">dd MMM</string>
+    <string name="daily_question_placeholder">Soru?</string>
+    <string name="daily_wrong">Yanlış!</string>
+    <string name="default_last_station">Son Durak</string>
+    <string name="device_last_seen_format">Son görülme: %1$s</string>
+    <string name="device_name_format">Cihaz: %1$s</string>
+    <string name="device_name_placeholder">Cihaz Adı</string>
+    <string name="email_password_empty">E-posta veya şifre boş bırakılamaz.</string>
+    <string name="emergency_add_contact_title">Kişi Ekle</string>
+    <string name="emergency_allow_contacts">Kişilere İzin Ver</string>
+    <string name="emergency_background_note">Arka plan notu</string>
+    <string name="emergency_check_contacts_desc">Kişileri kontrol et</string>
+    <string name="emergency_check_contacts_title">Kişi Kontrolü</string>
+    <string name="emergency_check_service_desc">Servisi kontrol et</string>
+    <string name="emergency_check_service_title">Servis Kontrolü</string>
+    <string name="emergency_complete_title">Tamamlandı</string>
+    <string name="emergency_contacts_local_desc">Yerel kişiler</string>
+    <string name="emergency_more_perms_desc">Daha fazla izin gerek</string>
+    <string name="emergency_more_perms_title">Ek İzinler</string>
+    <string name="emergency_perm_call_desc">Arama izni</string>
+    <string name="emergency_privacy_desc">Gizlilik notu</string>
+    <string name="emergency_reboot_note">Yeniden başlatma notu</string>
+    <string name="emergency_sensors_desc">Sensörleri kontrol et</string>
+    <string name="emergency_setup_desc">Kurulumu tamamla</string>
+    <string name="emergency_setup_title">Acil Durum Kurulumu</string>
+    <string name="error_line_not_found">Hat bulunamadı.</string>
+    <string name="error_route_general">Rota hatası.</string>
+    <string name="error_route_stations_not_found">Duraklar bulunamadı.</string>
+    <string name="feedback_cancel">İptal</string>
+    <string name="feedback_checkbox">Onaylıyorum</string>
+    <string name="feedback_desc">Görüşlerinizi bizimle paylaşın.</string>
+    <string name="feedback_send">Gönder</string>
+    <string name="format_distance_km">%1$.1f km</string>
+    <string name="format_distance_m">%1$d m</string>
+    <string name="games_btn_login">Giriş Yap</string>
+    <string name="games_coming_soon">Yakında!</string>
+    <string name="games_daily_badge">Günlük Rozet</string>
+    <string name="games_daily_desc">Günlük oyun</string>
+    <string name="games_daily_title">Günlük</string>
+    <string name="games_login_required">Giriş Gerekli</string>
+    <string name="games_login_required_desc">Lütfen giriş yapın.</string>
+    <string name="games_memory_desc">Hafıza oyunu</string>
+    <string name="games_memory_title">Hafıza</string>
+    <string name="games_quiz_desc">Bilgi yarışması</string>
+    <string name="games_quiz_title">Bilgi Yarışması</string>
+    <string name="games_route_desc">Rota bulma</string>
+    <string name="games_route_title">Rota</string>
+    <string name="games_subtitle">Eğlenirken öğrenin.</string>
+    <string name="google_login_cancelled">Google girişi iptal edildi.</string>
+    <string name="google_login_failed">Google girişi başarısız.</string>
+    <string name="greeting_afternoon">Tünaydın!</string>
+    <string name="greeting_evening">İyi akşamlar!</string>
+    <string name="greeting_morning">Günaydın!</string>
+    <string name="greeting_night">İyi geceler!</string>
+    <string name="history_details_format">%1$s durak</string>
+    <string name="history_route_format">%1$s - %2$s</string>
+    <string name="icon_brain">🧠</string>
+    <string name="icon_daily">📅</string>
+    <string name="icon_locked">🔒</string>
+    <string name="icon_memory">🧩</string>
+    <string name="icon_profile">👤</string>
+    <string name="icon_route">🗺️</string>
+    <string name="item_journey_stops_format">%1$d durak</string>
+    <string name="item_journey_stops_placeholder">0 durak</string>
+    <string name="journey_route_placeholder">Duraklar</string>
+    <string name="label_route">Rota</string>
+    <string name="legal_and"> ve </string>
+    <string name="login_btn">Giriş Yap</string>
+    <string name="login_failed">Giriş başarısız.</string>
+    <string name="main_new_journey_hint">Yeni bir seyahate başlayın.</string>
+    <string name="main_new_journey_title">Yeni Seyahat</string>
+    <string name="main_saved_journeys_title">Kaydedilenler</string>
+    <string name="memory_completed">Tamamlandı!</string>
+    <string name="memory_game_title">Hafıza Oyunu</string>
+    <string name="memory_label_moves">Hamleler</string>
+    <string name="memory_label_time">Süre</string>
+    <string name="memory_moves_format">%1$d hamle</string>
+    <string name="memory_result_moves">Toplam hamle: %1$d</string>
+    <string name="memory_result_time">Toplam süre: %1$s</string>
+    <string name="memory_status_completed">Bitti!</string>
+    <string name="memory_timer_format">%1$02d:%2$02d</string>
+    <string name="msg_account_delete_error">Hesap silinemedi.</string>
+    <string name="msg_account_deleted">Hesap silindi.</string>
+    <string name="msg_device_not_found">Cihaz bulunamadı.</string>
+    <string name="msg_export_error">Dışa aktarma hatası.</string>
+    <string name="msg_journey_starting">Yolculuk başlatılıyor...</string>
+    <string name="msg_journey_stopped">Yolculuk bitti.</string>
+    <string name="msg_location_permission_denied">Konum izni verilmedi.</string>
+    <string name="msg_logout_success">Başarıyla çıkış yapıldı.</string>
+    <string name="msg_missing_sound_warning">Ses dosyası eksik.</string>
+    <string name="msg_nearest_station_detected">En yakın durak tespit edildi.</string>
+    <string name="msg_please_select_line">Lütfen bir hat seçin.</string>
+    <string name="msg_please_select_stops">Lütfen durak seçin.</string>
+    <string name="msg_profile_updated">Profil güncellendi.</string>
+    <string name="msg_route_saved">Rota kaydedildi.</string>
+    <string name="msg_select_line">Hat seçin</string>
+    <string name="msg_select_stations">Durakları seçin</string>
+    <string name="msg_sending_notif">Bildirim gönderiliyor...</string>
+    <string name="msg_slow_down">Lütfen yavaşlayın.</string>
+    <string name="msg_stations_not_on_line">Duraklar bu hat üzerinde değil.</string>
+    <string name="msg_stops_invalid_save">Geçersiz duraklar.</string>
+    <string name="msg_sync_completed">Eşitleme bitti.</string>
+    <string name="msg_sync_error">Eşitleme hatası.</string>
+    <string name="msg_sync_started">Eşitleme başladı...</string>
+    <string name="msg_thanks_feedback">Teşekkürler!</string>
+    <string name="msg_warning_station_not_on_line">Durak hat üzerinde değil!</string>
+    <string name="msg_welcome_generic">Hoş geldiniz!</string>
+    <string name="msg_welcome_user">Hoş geldin, %1$s!</string>
+    <string name="nav_games">Oyunlar</string>
+    <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_profile">Profil</string>
+    <string name="notif_alight_title">İniş Vakti!</string>
+    <string name="notif_arrived_destination">Hedef durağa vardınız.</string>
+    <string name="notif_arrived_inter_body">%1$s durağına vardınız.</string>
+    <string name="notif_arrived_inter_body_with_remaining">%1$s durağına vardınız. Kalan durak: %2$d</string>
+    <string name="notif_arrived_inter_title">Durak Bilgisi</string>
+    <string name="notif_distance">Mesafe: %1$s</string>
+    <string name="notif_journey_completed">Seyahat tamamlandı.</string>
+    <string name="notif_journey_ongoing">Seyahat devam ediyor.</string>
+    <string name="notif_journey_started">Seyahat başladı.</string>
+    <string name="notif_next_station">Sonraki durak: %1$s</string>
+    <string name="notif_route">Rota: %1$s</string>
+    <string name="notif_target_reached_body">İneceğiniz durağa vardınız.</string>
+    <string name="notif_target_reached_title">Hedefe Vardınız!</string>
+    <string name="perm_req_btn_allow">İzin Ver</string>
+    <string name="perm_req_location_desc">Konum izni gerekiyor.</string>
+    <string name="perm_req_location_title">Konum İzni</string>
+    <string name="price_monthly_five">5 TL / Ay</string>
+    <string name="price_monthly_two">2 TL / Ay</string>
+    <string name="price_placeholder">- TL</string>
+    <string name="price_yearly_five">50 TL / Yıl</string>
+    <string name="price_yearly_two">20 TL / Yıl</string>
+    <string name="profile_not_logged_in">Oturum açılmadı.</string>
+    <string name="profile_not_logged_in_desc">Lütfen oturum açın.</string>
+    <string name="promo_family_action">Aileyi Kur</string>
+    <string name="promo_family_desc">Ailenizle konum paylaşın.</string>
+    <string name="promo_family_dismiss">Kapat</string>
+    <string name="promo_family_dont_show">Tekrar gösterme</string>
+    <string name="promo_family_title">Marmarotay Aile</string>
+    <string name="quiz_desc_placeholder">Açıklama</string>
+    <string name="quiz_finish">Bitir</string>
+    <string name="quiz_next">Sıradaki</string>
+    <string name="quiz_option_placeholder">Seçenek</string>
+    <string name="quiz_question_count_format">Soru %1$d / %2$d</string>
+    <string name="quiz_question_placeholder">Soru?</string>
+    <string name="quiz_result_good">Güzel!</string>
+    <string name="quiz_result_ok">Fena değil.</string>
+    <string name="quiz_result_perfect">Harika!</string>
+    <string name="quiz_result_perfect_title">Kusursuz!</string>
+    <string name="quiz_result_try_again">Tekrar dene.</string>
+    <string name="quiz_score_format">Skor: %1$d</string>
+    <string name="restore_purchases">Satın alımları geri yükle</string>
+    <string name="savedcarbon">Kurtarılan Karbon</string>
+    <string name="setting_alarm_distance_placeholder">0 m</string>
+    <string name="setting_font_placeholder">Haskoy</string>
+
+    <string name="setting_language_placeholder">Türkçe</string>
+    <string name="setting_shake_to_report">Sallayarak Raporla</string>
+    <string name="shortcut_start_trip_long">Seyahat Başlat</string>
+    <string name="shortcut_start_trip_short">Başlat</string>
+    <string name="station_direction_gebze">Gebze Yönü</string>
+    <string name="station_direction_halkali">Halkalı Yönü</string>
+    <string name="station_name_placeholder">Durak Adı</string>
+    <string name="station_status_calm">Sakin</string>
+    <string name="station_status_crowded">Kalabalık</string>
+    <string name="station_status_elevator_fault">Asansör Arızası</string>
+    <string name="station_status_escalator_fault">Yürüyen Merdiven Arızası</string>
+    <string name="station_status_live_header">Canlı Durum</string>
+    <string name="station_status_loading">Yükleniyor...</string>
+    <string name="station_status_normal">Normal</string>
+    <string name="station_status_report_btn">Raporla</string>
+    <string name="station_status_set_alarm">Alarm Kur</string>
+    <string name="station_time_first">İlk Tren</string>
+    <string name="station_time_last">Son Tren</string>
+    <string name="station_time_placeholder_0600">06:00</string>
+    <string name="station_time_placeholder_2359">23:59</string>
+    <string name="station_times_header">Sefer Saatleri</string>
+    <string name="station_weekend_extra">Hafta sonu ek seferler</string>
+    <string name="status_arrived_at">%1$s durağına vardınız.</string>
+    <string name="status_next_info">Sıradaki: %1$s</string>
+    <string name="status_stops_remaining">%1$d durak kaldı</string>
+    <string name="status_waiting_location">Konum bekleniyor...</string>
+    <string name="subscription_benefit_mutual">Ortak özellikler</string>
+    <string name="subscription_family_desc">Aileniz için Plus.</string>
+    <string name="subscription_family_title">Aile Paketi</string>
+    <string name="subscription_feature_limit">Sınırsız kullanım</string>
+    <string name="subscription_feature_support">7/24 Destek</string>
+    <string name="subscription_feature_themes">Özel temalar</string>
+    <string name="subscription_yearly_hint">Yıllık alımda indirim!</string>
+    <string name="sync_conflict_desc">Hangi veriyi saklamak istersiniz?</string>
+    <string name="sync_conflict_keep_cloud">Bulut</string>
+    <string name="sync_conflict_keep_device">Cihaz</string>
+    <string name="sync_conflict_title">Veri Çakışması</string>
+    <string name="sync_do">Eşitle</string>
+    <string name="terms_of_use">Kullanım Koşulları</string>
+    <string name="test_buy_manual">Satın Al (Test)</string>
+    <string name="timespent">Geçirilen Süre</string>
+    <string name="title_chat_sync">Sohbet Eşitleme</string>
+    <string name="travel">Yolculuk</string>
+    <string name="user_email_placeholder">e-posta@adres.com</string>
+    <string name="user_name_placeholder">Kullanıcı Adı</string>
+    <string name="weather_template">Hava bugün %1$s°C.</string>
+    <string name="welcome_btn_start">Başlayalım</string>
+    <string name="welcome_feature_alarm_desc">Durak gelince uyanalım.</string>
+    <string name="welcome_feature_alarm_title">Alarm</string>
+    <string name="welcome_feature_location_desc">Konumunuzu takip edelim.</string>
+    <string name="welcome_feature_location_title">Konum</string>
+    <string name="welcome_feature_transfer_desc">Aktarmaları görün.</string>
+    <string name="welcome_feature_transfer_title">Aktarma</string>
+    <string name="welcome_subtitle">Marmaray yolculuk arkadaşınız.</string>
+    <string name="welcome_title">Hoş Geldiniz</string>
+    <string name="feedback_hint">Geri bildirim...</string>
+    <string name="edit_profile">Profili Düzenle</string>
+    <string name="profilesettings">Profil Ayarları</string>
+    <string name="logout">Çıkış Yap</string>
+    <string name="delete_account">Hesabı Sil</string>
+    <string name="fall_alert_header">Düşme Tespiti</string>
+    <string name="fall_alert_detected">Düşme tespit edildi!</string>
+    <string name="fall_alert_question">İyi misiniz?</string>
+    <string name="fall_alert_seconds">%1$d saniye</string>
+    <string name="fall_alert_warning_desc">Yanıt vermezseniz yardım çağrılacaktır.</string>
+    <string name="fall_alert_btn_i_am_ok">İyiyim</string>
+    <string name="fall_alert_btn_call_help">Yardım Çağır</string>
+    <string name="register">Kayıt Ol</string>
+    <string name="quiz_play_again">Tekrar Oyna</string>
+    <string name="setting_language">Dil</string>
+    <string name="header_emergency">Acil Durum</string>
+    <string name="feedback_title">Geri Bildirim</string>
+    <string name="emergency_complete_desc">Acil durum kurulumu tamamlandı.</string>
+    <string name="emergency_medical_title">Tıbbi Bilgiler</string>
+    <string name="emergency_medical_desc">Tıbbi bilgilerinizi buraya ekleyin.</string>
+    <string name="label_blood_group">Kan Grubu</string>
+    <string name="station_status_security">Güvenlik</string>
+    <string name="status_active_format">Aktif Plan: %1$s</string>
+    <string name="msg_please_login_avar">Lütfen Avar ID ile giriş yapın.</string>
+    <string name="msg_product_not_loaded_format">Ürün yüklenemedi: %1$s</string>
+    <string name="msg_mock_purchase_monthly_2">Bu bir test alımıdır (2 TL Aylık).</string>
+    <string name="msg_mock_purchase_monthly_5">Bu bir test alımıdır (5 TL Aylık).</string>
+    <string name="msg_mock_purchase_yearly_2">Bu bir test alımıdır (20 TL Yıllık).</string>
+    <string name="msg_mock_purchase_yearly_5">Bu bir test alımıdır (50 TL Yıllık).</string>
+    <string name="msg_mock_purchase_themes">Bu bir test alımıdır (Temalar).</string>
+    <string name="hint_select_blood">Kan Grubunu Seçin</string>
+    <string name="label_medical_notes">Tıbbi Notlar</string>
+    <string name="hint_medical_notes">Alerjiler, ilaçlar vb.</string>
+    <string name="btn_continue_setup">Kuruluma Devam Et</string>
+
+    <string name="notif_resync_body">%1$s durağına yeniden senkronize edildi</string>
+    <string name="notif_wrong_direction_title">Yanlış Yön</string>
+    <string name="notif_wrong_direction_body">Yanlış yöne gidiyor gibi görünüyorsunuz.</string>
+    <string name="msg_no_contacts">Kişi bulunamadı.</string>
+    <string name="msg_checking_contacts">Kişiler kontrol ediliyor...</string>
+    <string name="msg_service_ready">Servis hazır.</string>
+    <string name="fall_alert_status_checking">Durum kontrol ediliyor...</string>
+    <string name="cancel">İptal</string>
+    <string name="dialog_analytics_warning_msg">Analitiği devre dışı bırakmak uygulamayı geliştirmemizi engelleyecektir.</string>
+    <string name="msg_disconnect_error">Bağlantı kesilemedi.</string>
+    <string name="msg_disconnect_success">Bağlantı başarıyla kesildi.</string>
+    <string name="error_generic">Bir hata oluştu.</string>
+    <string name="msg_sync_consent_required">Eşitleme onayı gerekiyor.</string>
+    <string name="msg_sync_error_code">Eşitleme hata kodu: %1$s</string>
+    <string name="chat_sync_clipboard_label">Sohbet Eşitleme Kodu</string>
+    <string name="msg_code_copied">Kod panoya kopyalandı.</string>
+    <string name="chat_sync_login_required_upper">GİRİŞ GEREKLİ</string>
+    <string name="msg_account_already_linked">Hesap zaten bağlı.</string>
+    <string name="msg_account_linked_another">Bu hesap zaten başka bir cihaza bağlı.</string>
+    <string name="chat_sync_countdown_format">Süre doluyor: %1$ds</string>
+    <string name="chat_sync_code_expired">Kodun süresi doldu.</string>
+    <string name="msg_chat_linked_success">Sohbet başarıyla bağlandı!</string>
+    <string name="notif_chat_sync_title">Sohbet Eşitleme Aktif</string>
+    <string name="notif_chat_sync_desc">Verileriniz sohbete eşitleniyor.</string>
+    <string name="notif_chat_sync_channel_name">Sohbet Eşitleme</string>
+    <string name="notif_chat_sync_channel_desc">Sohbet eşitleme bildirimleri.</string>
+    <string name="dialog_font_title">Yazı Tipi Seçin</string>
+    <string name="dialog_language_title">Dil Seçin</string>
+    <string name="dialog_warning_title">Uyarı</string>
+    <string name="about_text">Marmaroty, Marmaray yolcuları için bir yol arkadaşı uygulamasıdır.</string>
+    <string name="ok">Tamam</string>
+    <string name="settings_login_required">Bu ayara erişmek için giriş yapmalısınız.</string>
+    <string name="msg_welcome_welcome">Hoş geldiniz!</string>
+    <string name="msg_sync_with_google">Google ile eşitle</string>
+</resources>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="24dp">
+
+    <!-- Timeline Line -->
+    <View
+        android:id="@+id/timelineLine"
+        android:layout_width="2dp"
+        android:layout_height="0dp"
+        android:background="#1AFFFFFF"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/timelineDotContainer"
+        app:layout_constraintEnd_toEndOf="@+id/timelineDotContainer"/>
+
+    <!-- Timeline Dot -->
+    <FrameLayout
+        android:id="@+id/timelineDotContainer"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginVertical="32dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <View
+            android:id="@+id/timelineDot"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:background="@drawable/bg_circle_gray"
+            android:backgroundTint="#4DFFFFFF"/>
+
+        <View
+            android:id="@+id/innerDot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_circle_white"
+            android:backgroundTint="#FFFFFF"
+            android:visibility="gone"/>
+
+    </FrameLayout>
+
+    <!-- Station Name -->
+    <TextView
+        android:id="@+id/stationName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        tools:text="Yenikapı"
+        android:textSize="20sp"
+        android:fontFamily="@font/haskoy_bold"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:layout_marginStart="32dp"
+        app:layout_constraintStart_toEndOf="@+id/timelineDotContainer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/transferBadgeContainer"
+        app:layout_constraintVertical_chainStyle="packed" />
+
+    <!-- Transfer Badges Container -->
+    <LinearLayout
+        android:id="@+id/transferBadgeContainer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp"
+        app:layout_constraintStart_toStartOf="@id/stationName"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/stationName" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

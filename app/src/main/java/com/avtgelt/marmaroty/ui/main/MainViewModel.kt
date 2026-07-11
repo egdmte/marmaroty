@@ -1,0 +1,126 @@
+package com.avtgelt.marmaroty.ui.main
+
+import android.app.Application
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.JourneyRepository
+import com.avtgelt.marmaroty.data.SavedJourney
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.google.firebase.perf.FirebasePerformance
+import kotlinx.coroutines.launch
+import java.util.Calendar
+
+class MainViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val journeyRepository = JourneyRepository(application)
+    private val prefs: SharedPreferences = application.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+
+    private val _greetingText = MutableLiveData<String>()
+    val greetingText: LiveData<String> = _greetingText
+
+    private val _savedJourneys = MutableLiveData<List<SavedJourney>>()
+    val savedJourneys: LiveData<List<SavedJourney>> = _savedJourneys
+
+    private val _journeyActive = MutableLiveData<Boolean>()
+    val journeyActive: LiveData<Boolean> = _journeyActive
+
+    private val _analyticsConsentNeeded = MutableLiveData<Boolean>()
+    val analyticsConsentNeeded: LiveData<Boolean> = _analyticsConsentNeeded
+
+    private val _navigateToCreateJourney = MutableLiveData<Boolean>()
+    val navigateToCreateJourney: LiveData<Boolean> = _navigateToCreateJourney
+
+    init {
+        checkAnalyticsConsent()
+        updateGreeting()
+        loadJourneys()
+    }
+
+    fun checkAnalyticsConsent() {
+        if (!prefs.contains("analytics_consent")) {
+            _analyticsConsentNeeded.value = true
+        } else {
+            val allowed = prefs.getBoolean("analytics_consent", false)
+            _analyticsConsentNeeded.value = false
+            configureFirebase(allowed)
+        }
+    }
+
+    fun setAnalyticsConsent(allowed: Boolean) {
+        prefs.edit().putBoolean("analytics_consent", allowed).apply()
+        _analyticsConsentNeeded.value = false
+        configureFirebase(allowed)
+    }
+
+    private fun configureFirebase(allowed: Boolean) {
+        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(allowed)
+        FirebasePerformance.getInstance().isPerformanceCollectionEnabled = allowed
+    }
+
+    private fun updateGreeting() {
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        val name = currentUser?.displayName ?: currentUser?.email?.substringBefore("@") ?: ""
+
+        val c = Calendar.getInstance()
+        val hour = c.get(Calendar.HOUR_OF_DAY)
+        val context = getApplication<Application>()
+
+        val timeGreeting = when (hour) {
+            in 0..11 -> context.getString(R.string.greeting_morning)
+            in 12..15 -> context.getString(R.string.greeting_afternoon)
+            in 16..19 -> context.getString(R.string.greeting_evening)
+            else -> context.getString(R.string.greeting_night)
+        }
+
+        _greetingText.value = "$timeGreeting $name"
+    }
+
+    fun loadJourneys() {
+        viewModelScope.launch {
+            val journeys = journeyRepository.getJourneys()
+            _savedJourneys.value = journeys
+        }
+    }
+
+    fun onActionButtonClick() {
+        if (_journeyActive.value == true) {
+            stopJourney()
+        } else {
+            startJourneyCreation()
+        }
+    }
+
+    private fun startJourneyCreation() {
+        _navigateToCreateJourney.value = true
+    }
+
+    private fun stopJourney() {
+        _journeyActive.value = false
+    }
+
+    fun setJourneyActive(active: Boolean) {
+        _journeyActive.value = active
+    }
+
+    fun handleDeepLink(intent: Intent?) {
+        intent?.let {
+            if (Intent.ACTION_VIEW == it.action && it.data != null) {
+                val data = it.data
+                if (data?.scheme == "marmaroty" &&
+                    (data.host == "create_journey" || data.host == "open_feature")) {
+                     val feature = data.getQueryParameter("feature")
+                     if (data.host == "create_journey" || feature == "journey_creation" || feature == null) {
+                        _navigateToCreateJourney.value = true
+                     }
+                }
+            }
+        }
+    }
+}

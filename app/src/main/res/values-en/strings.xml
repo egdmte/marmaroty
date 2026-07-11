@@ -1,0 +1,584 @@
+<resources>
+    <string name="app_name">Marmarotay</string>
+    <string name="intro_step_1">Step 1</string>
+    <string name="intro_title">Grant Necessary Permissions</string>
+    <string name="intro_desc">Accept the following permissions for Marmarotay to work. By accepting permissions, you also accept our Privacy Policy.</string>
+    <string name="intro_permissions_header">Required Permissions</string>
+    <string name="perm_camera">Camera</string>
+    <string name="perm_camera_desc">Automatically read QR and similar links\nFind empty seats or the best exit\nOptionally contribute to crowd analysis</string>
+    <string name="perm_location">Location</string>
+    <string name="perm_location_desc">Enable Marmarotay to find where you are\nOptionally contribute to crowd analysis\nAutomatically recognize the station you board</string>
+    <string name="continue_btn">Continue</string>
+
+    <!-- Step 2 -->
+    <string name="intro_step_2">Step 2</string>
+    <string name="step2_title">Select Alert Priority</string>
+    <string name="step2_desc">Choose how Marmarotay should alert you based on your selected mode.</string>
+
+    <string name="shortcut_start_trip_short">Start Journey</string>
+    <string name="shortcut_start_trip_long">Start a new journey</string>
+
+    <string name="header_android">Android</string>
+    <string name="option_durak_kacirmaz">UNMISSABLE STOP (Recommended)</string>
+    <string name="option_durak_kacirmaz_desc">Bring the app to the foreground for all stops. Requires extra permissions.</string>
+
+    <string name="header_both">Both Platforms</string>
+    <string name="option_nobetci">SENTRY</string>
+    <string name="option_nobetci_desc">Get a high-priority alert for your destination station. This alert is audible and ignores "Do Not Disturb" mode.</string>
+
+    <string name="option_sadece_bildirim">NOTIFICATION ONLY</string>
+    <string name="option_sadece_bildirim_desc">Get an audible notification for your destination station. Ineffective in Do Not Disturb or Vibration modes.</string>
+
+    <string name="header_apple">Apple</string>
+    <string name="option_widget">WIDGET</string>
+    <string name="option_widget_desc">See which station you are at on the lock screen. You will need to set this up yourself.</string>
+
+    <string name="btn_see_more">See more options</string>
+    <string name="btn_select_this">Select this</string>
+
+    <!-- Step 3 -->
+    <string name="intro_step_3">Step 3</string>
+    <string name="step3_title">Meet the Requirements</string>
+    <string name="step3_desc">Your selected alert mode will ask you to activate different permissions.</string>
+
+    <string name="perm_accessibility">Accessibility</string>
+    <string name="perm_accessibility_desc">Send high-priority notifications</string>
+
+    <string name="perm_battery">Turn off Battery Optimization</string>
+    <string name="perm_battery_desc">Prevent the app from closing itself</string>
+
+    <string name="perm_overlay">Display over other apps</string>
+    <string name="perm_overlay_desc">Bring Marmarotay alerts to the top of all apps</string>
+
+    <!-- Widget -->
+    <string name="widget_title">Marmaray Tracking</string>
+    <string name="widget_default_status">Status Awaiting...</string>
+    <string name="widget_next">Next: -</string>
+    <string name="widget_train_icon_desc">Train Icon</string>
+    <string name="promo_family_dont_show">Do not show again</string>
+
+    <!-- Step 4 -->
+    <string name="intro_step_4">Step 4</string>
+    <string name="step4_title">Create Your Account</string>
+    <string name="step4_desc">Sync all your devices, keep your journey history, and access more.</string>
+
+    <string name="step4_subtitle">Why create an account?</string>
+
+    <string name="option_sync">Cross-Device Sync</string>
+    <string name="option_cloud">Cloud Backup</string>
+    <string name="option_community">Community Features</string>
+
+    <string name="step4_info_1">You can prevent data loss by creating an account.</string>
+    <string name="step4_info_2">You can log out from settings at any time.</string>
+
+    <string name="btn_login_signup">Login / Sign Up</string>
+
+    <!-- Main Activity -->
+    <string name="main_title">Marmarotay</string>
+    <string name="status_searching">Searching for location...</string>
+    <string name="status_inactive">Tracking Not Started</string>
+    <string name="start_journey">Start Journey</string>
+    <string name="stop_journey">End Journey</string>
+    <string name="login_btn">Login</string>
+    <string name="register">Sign Up</string>
+    <string name="journey_hint">We will start tracking stops as soon as you start.</string>
+
+    <!-- Create Journey -->
+    <string name="back_btn">Go back</string>
+    <string name="create_journey_title">Create Journey</string>
+    <string name="label_line">Line to Use</string>
+    <string name="line_m1_name">Halkalı-Gebze Marmaray (Auto detect)</string>
+    <string name="label_scope">Station Scope</string>
+    <string name="hint_start_station">Starting Station</string>
+    <string name="hint_end_station">Destination Station</string>
+    <string name="btn_add_extra">Add stop for extra people</string>
+    <string name="btn_save_journey">Save this journey</string>
+    <string name="btn_continue">Continue</string>
+
+    <!-- Privacy Vault Setup -->
+    <string name="vault_title">Privacy Vault</string>
+    <string name="vault_create_title">Create Your Personal Passphrase</string>
+    <string name="vault_create_desc">This passphrase is used to encrypt your device data. No one, including us, can read this data without the passphrase.</string>
+    <string name="vault_hint_pass">Secret Passphrase</string>
+    <string name="vault_hint_confirm">Confirm Passphrase</string>
+    <string name="vault_warning">⚠️ Important: If you lose this passphrase, your encrypted data (IMEI, Operator, Emergency Contacts) will be inaccessible forever.</string>
+    <string name="vault_btn_create">Create Vault</string>
+    <string name="vault_msg_min_length">Passphrase must be at least 6 characters long.</string>
+    <string name="vault_msg_no_match">Passphrases do not match.</string>
+    <string name="vault_msg_success">Privacy Vault created successfully!</string>
+    <string name="vault_msg_error">An error occurred while creating the vault.</string>
+
+    <!-- Analytics Consent Screen -->
+    <string name="analytics_consent_header">Privacy &amp; Security</string>
+    <string name="analytics_consent_sub_new">Your data is now end-to-end encrypted. You can choose to share anonymous crash reports to help us improve your experience.</string>
+    <string name="analytics_consent_point_1">Your personal data (IMEI, Operator) is encrypted; no one, including Marmarotay, can access it without your key.</string>
+    <string name="analytics_consent_point_2">Anonymous reports help us fix technical errors quickly and make the app more stable.</string>
+    <string name="analytics_consent_point_3">You can change these settings at any time in Settings > Share Diagnostic Data.</string>
+    <string name="btn_dont_want">Decline</string>
+    <string name="btn_continue_new">Got it, Continue</string>
+    <string name="menu_back_main">Back</string>
+
+    <!-- Login Activity -->
+    <string name="login_title">Login</string>
+    <string name="login_subtitle">Sign in to your account to sync your data.</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="forgot_password">Forgot Password</string>
+    <string name="btn_login">Login</string>
+    <string name="no_account">No account? </string>
+    <string name="btn_register">Sign Up</string>
+    <string name="or_divider">or</string>
+    <string name="login_failed">Login failed.</string>
+    <string name="email_password_empty">Email and password cannot be empty.</string>
+    <string name="btn_google_sign_in">Sign in with Google</string>
+    <string name="btn_avar_id_login">Sign in with Avar ID</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_games">Games</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Games Hub -->
+    <string name="games_subtitle">Test your Marmaray knowledge, earn scores!</string>
+    <string name="games_login_required">Login</string>
+    <string name="games_login_required_desc">Login to play games and appear on the leaderboard.</string>
+    <string name="games_btn_login">Login</string>
+    <string name="games_daily_badge">TODAY</string>
+    <string name="games_daily_title">Daily Challenge</string>
+    <string name="games_daily_desc">A new question every day. Compete with all users!</string>
+    <string name="games_quiz_title">Station Quiz</string>
+    <string name="games_quiz_desc">Test your knowledge about Marmaray stations</string>
+    <string name="games_memory_title">Memory Game</string>
+    <string name="games_memory_desc">Match station cards, test your speed</string>
+    <string name="games_route_title">Route Puzzle</string>
+    <string name="games_route_desc">Find the fastest route, manage transfers</string>
+    <string name="games_coming_soon">Coming Soon</string>
+
+    <!-- Quiz -->
+    <string name="quiz_next">Next →</string>
+    <string name="quiz_finish">Finish</string>
+    <string name="quiz_play_again">Play Again</string>
+    <string name="quiz_result_perfect">Perfect! You are a Marmaray expert 🏆</string>
+    <string name="quiz_result_good">Very good! Practice a bit more 👏</string>
+    <string name="quiz_result_ok">It\'s okay, there is improvement 📚</string>
+    <string name="quiz_result_try_again">Try again, you will learn! 💪</string>
+
+    <!-- Memory -->
+    <string name="memory_completed">Congratulations! You found all pairs.</string>
+    <string name="memory_timer_format">%1$ds</string>
+    <string name="memory_moves_format">%1$d moves</string>
+    <string name="memory_result_time">%1$d seconds</string>
+    <string name="memory_result_moves">%1$d moves</string>
+
+    <!-- Daily Challenge -->
+    <string name="daily_correct">✅ Correct! Great job.</string>
+    <string name="daily_wrong">❌ Wrong. The correct answer is marked in green.</string>
+    <string name="daily_already_done">You already answered today\'s question. Come back tomorrow!</string>
+    <string name="daily_date_format">📅 %1$s</string>
+
+    <!-- Profile -->
+    <string name="profile_not_logged_in">Not logged in yet</string>
+    <string name="profile_not_logged_in_desc">Login to save game scores and sync your data.</string>
+
+    <string name="google_login_cancelled">Google login cancelled.</string>
+    <string name="google_login_failed">Google login failed.</string>
+    <string name="auth_failed">Authentication failed.</string>
+
+    <!-- Connected Devices -->
+    <string name="title_connected_devices">Connected Devices</string>
+
+    <!-- Saved Journeys -->
+    <string name="title_travel_history">My Travel History</string>
+    <string name="no_saved_journeys">No saved journeys yet.</string>
+    <string name="menu_travel_history">Travel History</string>
+
+    <!-- Settings Activity -->
+    <string name="title_settings">Settings</string>
+    <string name="header_account">Account</string>
+    <string name="txt_account_name_placeholder">Sign In</string>
+    <string name="txt_account_email_placeholder">Sync data</string>
+    <string name="header_connections">Connections</string>
+    <string name="title_chat_sync">Chat Sync</string>
+    <string name="header_notifications">Notifications</string>
+    <string name="setting_sound_notifications">Sound Notifications</string>
+    <string name="setting_vibration">Vibration</string>
+    <string name="header_travel">Journey</string>
+    <string name="setting_intermediate_notify">Notify at Intermediate Stops</string>
+    <string name="setting_alarm_mode">Alarm Mode (Full Screen)</string>
+    <string name="setting_alarm_distance">Alarm Distance</string>
+    <string name="header_general">General</string>
+    <string name="setting_keep_screen_on">Keep Screen On</string>
+    <string name="setting_dark_mode">Dark Mode</string>
+    <string name="setting_share_analytics">Share Diagnostic Data</string>
+    <string name="setting_font">Font</string>
+    <string name="setting_language">Language</string>
+    <string name="menu_about">About</string>
+    <string name="version_text">Version 1.7.0</string>
+
+    <!-- Device Item -->
+    <string name="device_this_device">This Device</string>
+    <string name="device_last_seen_placeholder">Last seen: Today</string>
+
+    <!-- Feedback -->
+    <string name="feedback_title">Report an Issue</string>
+    <string name="feedback_desc">Shake your device to send feedback when something goes wrong.</string>
+    <string name="feedback_hint">Describe your issue here...</string>
+    <string name="feedback_checkbox">Keep feature enabled</string>
+    <string name="feedback_send">Send Feedback</string>
+    <string name="feedback_cancel">Cancel</string>
+
+    <string name="travel">Journey</string>
+    <string name="timespent">Time</string>
+    <string name="savedcarbon">Saved</string>
+    <string name="profilesettings">PROFILE SETTINGS</string>
+    <string name="edit_profile">Edit Profile</string>
+    <string name="sync_do">Synchronize</string>
+    <string name="download_info">Download My Data (JSON)</string>
+    <string name="accountsafety">ACCOUNT SAFETY</string>
+    <string name="logout">Log Out</string>
+    <string name="delete_account">Delete My Account</string>
+    <string name="user_name_placeholder">Username</string>
+    <string name="user_email_placeholder">email@example.com</string>
+    <string name="feedback_thanks">Thanks for your feedback.</string>
+    <string name="privacy_policy_text">
+        Last Updated: February 6, 2026
+
+        Thank you for using Marmarotay. "We" or "Avtgelt" provide our "app" to you under certain conditions. This policy text is written to explain how we use, store, and where we keep your data.
+
+        By using our application, you are deemed to have accepted this policy and the Terms of Use associated with it. If you do not wish to be subject to a future privacy policy, please stop using the application.
+
+        1. Information We Collect
+
+        Our application uses certain information during usage to provide its services to you. Some of this information is collected automatically, while some is collected with your permission.
+
+        a) Automatically Collected Information
+
+        Device Information: Your device information is processed to confirm that our services are working on your device. For example, by obtaining your device\'s model and Android version, we can examine which devices Marmarotay is working on.
+
+        Error Reports: When the application crashes or exhibits behavior that prevents it from working on your device, the cause of the error and a specific part of the system logs on your device at that moment are automatically collected. This collection is done not by Marmarotay but via Google Crashlytics.
+
+        b) Optional Data
+
+        Location: Marmarotay uses GPS information to know which station you are at and to measure proximity. Without GPS, automatic station detection or journey measurement cannot be done.
+
+        Analytics Information: You can make various settings and log in with a new account while using Marmarotay. To use your account and keep your settings equivalent across devices, you must accept analytics data. Analytics data is anonymous and helps us learn which feature is used more.
+
+        Subscription Information: If you purchase a subscription, we can see which subscription you purchased and how long you used that subscription, and also detect payment issues and provide refunds if necessary. Your card information is NOT subject to this information.
+
+        2. Usage of Information
+
+        Your information is kept with the third-party provider Google Firebase and Marmarotay itself.
+
+        If your information falls under the scope of analytical data (i.e., it can be synchronized), it is shared with Google Firebase and stored there. If you are not using a tracking tool within the scope of "Marmarotay Family", GPS data is used only within the device. Otherwise, your GPS data is provided via Google Firebase until you close the journey or move 3 kilometers away from the nearest station. Your location information is not kept for any reason other than the journey.
+
+        The Journey History feature is separate from GPS data, and the Journey History feature can be stored until you delete your account.
+    </string>
+
+    <!-- Promo Family -->
+    <string name="promo_family_title">There is an easier way!</string>
+    <string name="promo_family_desc">With Marmarotay Family, no need for screenshots. Share your location automatically until you end it.</string>
+    <string name="promo_family_action">Check Family Plan</string>
+    <string name="promo_family_dismiss">Close</string>
+
+    <!-- Dynamic Messages - Create Journey -->
+    <string name="msg_location_permission_denied">We cannot find your station without location permission.</string>
+    <string name="msg_nearest_station_detected">Nearest station detected: %1$s</string>
+    <string name="msg_select_stations">You must select start and end stations.</string>
+    <string name="msg_select_line">You must select a line.</string>
+    <string name="msg_warning_station_not_on_line">Warning: Station \'%1$s\' was not found on the selected line (%2$s).</string>
+    <string name="msg_stations_not_on_line">Selected stations are not available on this line.</string>
+    <string name="msg_journey_starting">Starting Journey: %1$s -> %2$s</string>
+    <string name="msg_please_select_stops">Please select stops.</string>
+    <string name="msg_please_select_line">Please select a line.</string>
+    <string name="msg_route_saved">Route saved!</string>
+    <string name="msg_stops_invalid_save">Selected stops are not valid on this line!</string>
+
+    <!-- Dynamic Messages - Journey Service -->
+    <string name="notif_journey_started">Journey Started</string>
+    <string name="notif_route">Route: %1$s -> %2$s</string>
+    <string name="notif_journey_ongoing">Journey Ongoing</string>
+    <string name="notif_journey_completed">Journey Completed</string>
+    <string name="notif_arrived_destination">You have reached the final station.</string>
+    <string name="notif_next_station">Next: %1$s</string>
+    <string name="notif_distance">Distance: %1$dm</string>
+    <string name="notif_alight_title">Alight now.</string>
+    <string name="notif_target_reached_body">We are at station %1$s. Alight now!</string>
+    <string name="notif_target_reached_title">WE HAVE ARRIVED!</string>
+    <string name="notif_arrived_inter_title">Arrived at Station</string>
+    <string name="notif_arrived_inter_body">You are at station %1$s!</string>
+    <string name="notif_arrived_inter_body_with_remaining">You are at %1$s! %2$d stop(s) remaining.</string>
+
+    <!-- Dynamic Messages - Tracking Activity -->
+    <string name="status_arrived_at">ARRIVED AT: %1$s</string>
+    <string name="format_distance_km">%.1f km</string>
+    <string name="format_distance_m">%1$d m</string>
+    <string name="status_stops_remaining">\n%1$d stops to your destination</string>
+    <string name="status_next_info">Next: %1$s\nDistance: %2$s%3$s</string>
+    <string name="status_waiting_location">Waiting for location data...</string>
+    <string name="error_route_stations_not_found">Route Error: Stations not found.</string>
+    <string name="error_line_not_found">Line information not found!</string>
+    <string name="error_route_general">Route Error!</string>
+
+    <!-- Dynamic Messages - Voice Manager -->
+    <string name="msg_missing_sound_warning">Looks like it\'s a bit quiet here.\nVoice announcements for this line haven\'t been added yet. It won\'t affect your usage, but you won\'t get voice guidance. Please wait for updates.</string>
+
+    <!-- Dynamic Account & System Messages -->
+    <string name="msg_logout_success">Logged out successfully.</string>
+    <string name="msg_profile_updated">Profile updated.</string>
+    <string name="msg_profile_update_error">Error: %1$s</string>
+    <string name="msg_sync_started">Synchronization starting...</string>
+    <string name="msg_sync_completed">Synchronization completed.</string>
+    <string name="msg_sync_error">Error occurred during synchronization.</string>
+    <string name="msg_export_error">Export error: %1$s</string>
+    <string name="msg_account_deleted">Your account has been deleted.</string>
+    <string name="msg_account_delete_error">Account could not be deleted. Please log in again and try.</string>
+    <string name="msg_data_send_error">Data could not be sent: Firebase error.</string>
+    <string name="msg_feedback_fail">Feedback could not be sent temporarily.</string>
+    <string name="msg_device_not_found">Device not found or logged out.</string>
+    <string name="msg_journey_stopped">Journey stopped.</string>
+    <string name="msg_welcome_user">Welcome, %1$s</string>
+    <string name="msg_welcome_generic">Welcome, User</string>
+    <string name="msg_sending_notif">Sending notification...</string>
+    <string name="msg_thanks_feedback">Thanks! Your feedback has been received.</string>
+    <string name="msg_slow_down">You are notifying too fast. Please wait a bit.</string>
+
+    <!-- Greeting Messages -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_night">Good night</string>
+
+    <string name="main_new_journey_title">Start a new station tracking</string>
+    <string name="main_new_journey_hint">Tap to select where you board and alight.</string>
+    <string name="main_saved_journeys_title">Or use your usual Marrota (saved route)</string>
+
+    <string name="welcome_title">Welcome to Marmarotay!</string>
+    <string name="welcome_subtitle">You are ready to simplify your travels.</string>
+    <string name="welcome_feature_location_title">Automatic Station Detection</string>
+    <string name="welcome_feature_location_desc">Instantly find the nearest station.</string>
+    <string name="welcome_feature_alarm_title">Arrival Alarm</string>
+    <string name="welcome_feature_alarm_desc">Never miss your stop.</string>
+    <string name="welcome_feature_transfer_title">Transfer Information</string>
+    <string name="welcome_feature_transfer_desc">Instantly see which line to transfer to.</string>
+    <string name="welcome_btn_start">Start</string>
+
+    <string name="quiz_question_count_format">%1$d / %2$d</string>
+    <string name="quiz_score_format">%1$d / %2$d</string>
+    <string name="quiz_option_placeholder">Option %1$s</string>
+    <string name="quiz_question_placeholder">Question text appears here</string>
+    <string name="quiz_desc_placeholder">Description</string>
+    <string name="quiz_result_perfect_title">Great!</string>
+
+    <string name="memory_game_title">🃏 Memory Game</string>
+    <string name="memory_label_time">Time</string>
+    <string name="memory_label_moves">Moves</string>
+    <string name="memory_status_completed">Completed!</string>
+
+    <string name="daily_challenge_title">Daily Challenge</string>
+    <string name="daily_question_placeholder">Question text</string>
+
+    <string name="chat_sync_title">Sync your data to Marmarotay Chat</string>
+    <string name="chat_sync_desc">By performing this action, you allow other people to see your profile details via Marmarotay Chat.</string>
+    <string name="chat_sync_code_hint">You should enter this code into the box you see on chat.avartech.net. Your data will be transferred synchronously when the process is complete.</string>
+    <string name="chat_sync_security_hint">Do not share this code with others.</string>
+    <string name="chat_sync_copy">Copy</string>
+    <string name="chat_sync_back">Go back</string>
+
+    <string name="chat_mgmt_title">Chat Management</string>
+    <string name="chat_mgmt_status_header">Connection Status</string>
+    <string name="chat_mgmt_checking">Checking...</string>
+    <string name="chat_mgmt_date_format">Connection date: %1$s</string>
+    <string name="chat_mgmt_btn_new">Establish New Connection</string>
+    <string name="chat_mgmt_btn_sync">Sync Data Now</string>
+    <string name="chat_mgmt_btn_disconnect">Disconnect</string>
+
+    <string name="subscription_family_title">Marmarotay Family</string>
+    <string name="subscription_family_desc">By getting a Marmarotay Family membership, ensure the continuity of Marmarotay and access additional features.</string>
+    <string name="subscription_feature_limit">• Track up to 5 people</string>
+    <string name="subscription_feature_themes">• Unlock all themes</string>
+    <string name="subscription_feature_support">• Support development</string>
+    <string name="subscription_yearly_hint">Pay yearly, spend less monthly.</string>
+    <string name="subscription_benefit_mutual">Mutual usage (2 people)</string>
+
+    <string name="perm_req_location_title">Location Permission Required</string>
+    <string name="perm_req_location_desc">Your location is needed to automatically detect your station.</string>
+    <string name="perm_req_btn_allow">Allow</string>
+
+    <string name="sync_conflict_title">Data Conflict</string>
+    <string name="sync_conflict_desc">The data on the servers conflicts with the data on this device. This may be due to your internet connection being cut off or data being entered from another device. Which data would you like to keep?</string>
+    <string name="sync_conflict_keep_device">Keep device data</string>
+    <string name="sync_conflict_keep_cloud">Keep cloud data</string>
+
+    <string name="station_status_loading">Data is loading...</string>
+    <string name="station_status_live_header">LIVE STATUS (Last 30m)</string>
+    <string name="station_status_report_btn">REPORT STATUS</string>
+    <string name="station_status_crowded">Crowded</string>
+    <string name="station_status_normal">Normal</string>
+    <string name="station_status_calm">Calm</string>
+    <string name="station_status_elevator_fault">Elevator Out of Order</string>
+    <string name="station_status_escalator_fault">Escalator Out of Order</string>
+    <string name="station_status_security">Security</string>
+
+    <string name="item_journey_stops_format">%1$d intermediate stops</string>
+
+    <string name="alarm_target_reached">YOU HAVE ARRIVED AT THE TARGET!</string>
+    <string name="alarm_btn_stop">STOP ALARM</string>
+
+    <string name="station_times_header">SCHEDULE TIMES (FIRST / LAST)</string>
+    <string name="station_direction_gebze">Towards Gebze</string>
+    <string name="station_weekend_extra">Weekend: Extra Trips Available</string>
+
+    <!-- Alarm Activity -->
+    <string name="default_last_station">Last Station</string>
+    <string name="weather_template">The weather is %1$s°C today.</string>
+    <string name="total_time">Total Time</string>
+    <string name="history_route_format">%1$s -> %2$s</string>
+    <string name="history_details_format">%1$s • %2$d min • %3$s₺</string>
+    <string name="device_name_format">%1$s %2$s</string>
+    <string name="device_last_seen_format">Last seen: %1$s</string>
+    <string name="icon_train">🚇</string>
+    <string name="stat_0">0</string>
+    <string name="icon_stopwatch">⏱️</string>
+    <string name="stat_time_placeholder">0h 0m</string>
+    <string name="icon_leaf">🌿</string>
+    <string name="stat_eco_placeholder">0kg</string>
+    <string name="content_desc_back_arrow">Back Arrow</string>
+    <string name="content_desc_profile_picture">Profile Picture</string>
+    <string name="content_desc_edit_profile_arrow">Edit Profile Arrow</string>
+    <string name="content_desc_sync_arrow">Sync Arrow</string>
+    <string name="content_desc_export_arrow">Export Arrow</string>
+    <string name="back">Back</string>
+    <string name="restore_purchases">Restore Purchases</string>
+    <string name="legal_and"> and </string>
+    <string name="terms_of_use">Terms of Use</string>
+    <string name="test_buy_manual">Test Purchase (Manual)</string>
+    <string name="price_monthly_two">29.99₺</string>
+    <string name="price_monthly_five">49.99₺</string>
+    <string name="price_yearly_two">15.99₺/12 months</string>
+    <string name="price_yearly_five">40.00₺/12 months</string>
+    <string name="setting_shake_to_report">Shake to Report</string>
+    <string name="setting_alarm_distance_placeholder">500m</string>
+    <string name="setting_language_placeholder">English</string>
+    <string name="setting_font_placeholder">Space Grotesk</string>
+
+    <string name="chat_mgmt_date_placeholder">Connection date: -</string>
+    <string name="station_name_placeholder">Station Name</string>
+
+    <string name="item_journey_stops_placeholder">1 intermediate stop</string>
+    <string name="device_name_placeholder">Samsung Galaxy S23</string>
+    <string name="station_status_set_alarm">Set Alert For This Station</string>
+    <string name="station_direction_halkali">Towards Halkalı</string>
+    <string name="station_time_first">First</string>
+    <string name="station_time_last">Last</string>
+    <string name="station_time_placeholder_0600">06:00</string>
+    <string name="station_time_placeholder_2359">23:59</string>
+
+    <string name="price_placeholder">-- ₺</string>
+    <string name="icon_profile">👤</string>
+    <string name="icon_locked">🔒</string>
+    <string name="icon_route">🗺️</string>
+    <string name="icon_memory">🃏</string>
+    <string name="icon_daily">📅</string>
+    <string name="icon_brain">🧠</string>
+    <string name="chat_sync_code_placeholder">1 5 3 4 2 3</string>
+    <string name="journey_route_placeholder">Fatih -&gt; Darıca</string>
+    <string name="label_route">Route</string>
+    <!-- Emergency Setup -->
+    <string name="emergency_setup_title">Set up emergency warning system</string>
+    <string name="emergency_setup_desc">Allow Marmarotay to alert authorities if you fall while this app is open.</string>
+    <string name="emergency_perm_call_desc">You need to give permissions for Marmarotay to call emergency services and talk by itself.</string>
+    <string name="emergency_sensors_desc">This feature uses your phone sensors. The alert may misfire if they are faulty or it may not even work if you don\'t have them in the first place.</string>
+    <string name="emergency_privacy_desc">Marmarotay will never call anyone except 112 or your emergency contacts, nor can reach any other contacts in your SIM.</string>
+    <string name="emergency_background_note">This operation will only work if Marmarotay is open and currently in the background.</string>
+    <string name="btn_enable">Enable</string>
+
+    <string name="emergency_more_perms_title">Do you want to give more permissions to Marmarotay?</string>
+    <string name="emergency_more_perms_desc">Marmarotay may help you outside the app by launching only the essential services, so the alert works as long as you keep Marmarotay installed.</string>
+    <string name="emergency_reboot_note">This action will launch Marmarotay automatically on each reboot. If Marmarotay misfires while you are away, you can cause unnecessary trouble.</string>
+    <string name="btn_yes">Yes</string>
+    <string name="btn_no">No</string>
+
+    <string name="emergency_add_contact_title">Add at least one emergency contact.</string>
+    <string name="emergency_contacts_local_desc">Emergency contacts are stored locally. Give permission to reach contacts to find them easily. We never contact anyone except the ones you have selected.</string>
+    <string name="emergency_allow_contacts">Allow access to contacts</string>
+    <string name="btn_add_manual">Add manually</string>
+
+    <string name="emergency_check_service_title">This device will call your number to check if your service is available.</string>
+    <string name="emergency_check_service_desc">You may see that your line is busy. This is not a problem since it validates that your service is working.</string>
+
+    <string name="emergency_check_contacts_title">This device will call your number to check your contacts\' service is available.</string>
+    <string name="emergency_check_contacts_desc">No voice will be recorded and the contacts will be informed that this operation is automatic.</string>
+
+    <string name="emergency_complete_title">Manage your preferences in Settings.\nThank you for setting up emergency alerts.</string>
+    <string name="btn_ok">OK</string>
+
+    <!-- Fall Alert -->
+    <string name="fall_alert_title">Did you fall?</string>
+    <string name="fall_alert_desc">We detected that you fell from a high place. Are you currently okay?</string>
+    <string name="fall_alert_countdown_desc">If you don\'t respond, emergency services will be called in:</string>
+    <string name="fall_alert_countdown_format">%1$d SECONDS</string>
+    <string name="btn_dismiss">Dismiss</string>
+    <string name="btn_call_now">Call now</string>
+    <string name="emergency_sms_with_location">EMERGENCY! A fall was detected and the user is not responding. Current location: %1$s</string>
+    <string name="emergency_sms_no_location">EMERGENCY! A fall was detected and the user is not responding. (Location could not be shared)</string>
+
+    <string name="content_desc_logo">Marmarotay Logo</string>
+
+    <string name="security_tampered_title">Security Warning</string>
+    <string name="security_tampered_body">This app will not run on a tampered device. Please delete this application.</string>
+    <string name="security_denylist_body">This phone is trying to hide its tampered status. Disable Denylist and try again.</string>
+    <string name="security_playservices_body">No Google Play Services found. You cannot use your Avar account for security reasons.</string>
+    <string name="btn_signout_reload">Sign out and reload</string>
+    <string name="security_debugger_body">You cannot use a release version to debug this application. Turn off the debugger.</string>
+    <string name="security_adb_body">Please turn off USB debugging and unplug from any computer it\'s plugged into.</string>
+    <string name="security_mock_location_body">Please disable your mock location application and launch the app.</string>
+    <string name="security_unofficial_installer_body">This application was installed without Google Play. Using unofficial ports is against Terms of Service. This APK will render itself useless.</string>
+    <string name="exit">Exit</string>
+    <string name="status_active_format">Active Plan: %1$s</string>
+    <string name="msg_please_login_avar">Please login with Avar ID.</string>
+    <string name="msg_product_not_loaded_format">Product not loaded: %1$s</string>
+    <string name="msg_mock_purchase_monthly_2">Mock purchase (Monthly).</string>
+    <string name="msg_mock_purchase_monthly_5">Mock purchase (Monthly 5).</string>
+    <string name="msg_mock_purchase_yearly_2">Mock purchase (Yearly).</string>
+    <string name="msg_mock_purchase_yearly_5">Mock purchase (Yearly 5).</string>
+    <string name="msg_mock_purchase_themes">Mock purchase (Themes).</string>
+    <string name="hint_select_blood">Select Blood Group</string>
+    <string name="label_medical_notes">Medical Notes</string>
+    <string name="hint_medical_notes">Allergies, medications, etc.</string>
+    <string name="btn_continue_setup">Continue Setup</string>
+
+    <string name="notif_resync_body">Resynced to %1$s</string>
+    <string name="notif_wrong_direction_title">Wrong Direction</string>
+    <string name="notif_wrong_direction_body">You seem to be going in the wrong direction.</string>
+    <string name="msg_no_contacts">No contacts found.</string>
+    <string name="msg_checking_contacts">Checking contacts...</string>
+    <string name="msg_service_ready">Service is ready.</string>
+    <string name="fall_alert_status_checking">Checking status...</string>
+    <string name="cancel">Cancel</string>
+    <string name="dialog_analytics_warning_msg">Disabling analytics will prevent us from improving the app.</string>
+    <string name="msg_disconnect_error">Failed to disconnect.</string>
+    <string name="msg_disconnect_success">Disconnected successfully.</string>
+    <string name="error_generic">An error occurred.</string>
+    <string name="msg_sync_consent_required">Sync consent required.</string>
+    <string name="msg_sync_error_code">Sync error code: %1$s</string>
+    <string name="chat_sync_clipboard_label">Chat Sync Code</string>
+    <string name="msg_code_copied">Code copied to clipboard.</string>
+    <string name="chat_sync_login_required_upper">LOGIN REQUIRED</string>
+    <string name="msg_account_already_linked">Account already linked.</string>
+    <string name="msg_account_linked_another">This account is already linked to another device.</string>
+    <string name="chat_sync_countdown_format">Expiring in %1$ds</string>
+    <string name="chat_sync_code_expired">Code expired.</string>
+    <string name="msg_chat_linked_success">Chat linked successfully!</string>
+    <string name="notif_chat_sync_title">Chat Sync Active</string>
+    <string name="notif_chat_sync_desc">Your data is being synced to chat.</string>
+    <string name="notif_chat_sync_channel_name">Chat Sync</string>
+    <string name="notif_chat_sync_channel_desc">Notifications for chat sync.</string>
+    <string name="dialog_font_title">Select Font</string>
+    <string name="dialog_language_title">Select Language</string>
+    <string name="dialog_warning_title">Warning</string>
+    <string name="about_text">Marmaroty is a companion app for Marmaray travelers.</string>
+    <string name="ok">OK</string>
+    <string name="settings_login_required">You must be logged in to access this setting.</string>
+    <string name="msg_welcome_welcome">Welcome!</string>
+    <string name="msg_sync_with_google">Sync with Google</string>
+</resources>

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#030303"
+    android:padding="24dp"
+    tools:context=".SubscriptionActivity">
+
+    <TextView
+        android:id="@+id/btnBack"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:drawablePadding="6dp"
+        android:gravity="center_vertical"
+        android:padding="6dp"
+        android:text="@string/subscription_back_menu"
+        android:fontFamily="@font/haskoy"
+        android:textColor="#B3FFFFFF"
+        android:textSize="15sp"
+        app:drawableStartCompat="@drawable/ic_arrow_back"
+        app:drawableTint="#B3FFFFFF"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:fontFamily="@font/haskoy_bold"
+        android:text="@string/subscription_headline"
+        android:textColor="#FFFFFF"
+        android:textSize="26sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnBack" />
+
+    <!-- Everything below is fully dynamic per offer, driven from SubscriptionActivity -->
+
+    <TextView
+        android:id="@+id/tvOfferBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="140dp"
+        android:background="@drawable/bg_pill_outline_light"
+        android:fontFamily="@font/haskoy_bold"
+        android:paddingStart="14dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="6dp"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.496"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/title"
+        tools:text="En kârlısı" />
+
+    <TextView
+        android:id="@+id/tvOfferEyebrow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:fontFamily="@font/haskoy"
+        android:textColor="#80FFFFFF"
+        android:textSize="13sp"
+        tools:text="İlk üyeler için"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvOfferBadge" />
+
+    <TextView
+        android:id="@+id/tvOfferPrimaryPrice"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="@font/haskoy_bold"
+        android:textColor="#FFFFFF"
+        android:textSize="30sp"
+        tools:text="1 ay ücretsiz"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvOfferEyebrow" />
+
+    <TextView
+        android:id="@+id/tvOfferSecondaryPrice"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/haskoy"
+        android:textColor="#66FFFFFF"
+        android:textSize="14sp"
+        tools:text="ardından aylık 41,99₺"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvOfferPrimaryPrice" />
+
+    <TextView
+        android:id="@+id/tvOfferLegal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:fontFamily="@font/haskoy"
+        android:gravity="center"
+        android:lineSpacingExtra="3dp"
+        android:text="@string/subscription_legal_note"
+        android:textColor="#4DFFFFFF"
+        android:textSize="12.5sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvOfferSecondaryPrice" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnOtherPlans"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:layout_marginBottom="12dp"
+        android:backgroundTint="#1F1F1F"
+        android:fontFamily="@font/haskoy_bold"
+        android:text="@string/subscription_other_plans"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        app:cornerRadius="26dp"
+        app:layout_constraintBottom_toTopOf="@id/btnPrimaryAction"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnPrimaryAction"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginBottom="8dp"
+        android:backgroundTint="#FFFFFF"
+        android:fontFamily="@font/haskoy_bold"
+        android:text="@string/subscription_buy"
+        android:textAllCaps="false"
+        android:textColor="#000000"
+        android:textSize="16sp"
+        app:cornerRadius="99dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,31 @@
+*.iml
+.gradle
+/local.properties
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Full IDE folder - not worth tracking, machine-specific
+.idea/
+
+# Firebase config - contains project-specific keys, keep local only
+app/google-services.json
+
+# Kotlin/Gradle daemons and caches
+.kotlin/
+
+# JVM crash dumps (Android Studio has been crashing a lot - these pile up)
+hs_err_pid*.log
+replay_pid*.log
+
+# Misc local logs
+build_log.txt
+
+# Suspected keystore/certificate material - keep out of git entirely
+app/egdmte
+
+# Build artifacts - regenerate via ./gradlew, don't version binaries
+app/release/

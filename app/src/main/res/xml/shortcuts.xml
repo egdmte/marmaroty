@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Capability: Start Journey or Open Journey Creator -->
+    <!-- Example query: "Start a trip in Marmaroty" or "Create journey in Marmaroty" -->
+    <capability android:name="actions.intent.OPEN_APP_FEATURE">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.avtgelt.marmaroty"
+            android:targetClass="com.avtgelt.marmaroty.ui.main.MainActivity">
+            <url-template android:value="marmaroty://{feature}" />
+            <parameter
+                android:name="feature"
+                android:key="feature"/>
+        </intent>
+    </capability>
+
+    <!-- Static Shortcut for Long Press -->
+    <shortcut
+        android:shortcutId="start_trip"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_start_trip_short"
+        android:shortcutLongLabel="@string/shortcut_start_trip_long">
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding
+                android:key="feature"
+                android:value="create_journey" />
+        </capability-binding>
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.avtgelt.marmaroty"
+            android:targetClass="com.avtgelt.marmaroty.ui.main.MainActivity"
+            android:data="marmaroty://create_journey" />
+    </shortcut>
+</shortcuts>

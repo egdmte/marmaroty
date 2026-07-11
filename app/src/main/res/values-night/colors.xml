@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Avar Brand Colors -->
+    <color name="brand_primary">#64B5F6</color>
+    <color name="brand_secondary">#42A5F5</color>
+    <color name="brand_tertiary">#E3F2FD</color>
+    <color name="brand_on_primary">#000000</color>
+    <color name="brand_on_secondary">#FFFFFF</color>
+
+    <!-- UI Elements -->
+    <color name="text_secondary">#BDBDBD</color>
+    <color name="text_tertiary">#9E9E9E</color>
+    <color name="text_positive">#A5D6A7</color>
+    <color name="text_negative">#EF9A9A</color>
+    <color name="divider">#616161</color>
+    <color name="divider_light">#424242</color>
+    <color name="icon_positive">#A5D6A7</color>
+    <color name="icon_accent">#90CAF9</color>
+    <color name="alarm_background">#B71C1C</color>
+    <color name="alarm_text">#FFFFFF</color>
+    <color name="background_gray">#303030</color>
+    <color name="card_background">#424242</color>
+    <color name="card_border_selected">#FFFFFF</color>
+    <color name="card_border_unselected">#616161</color>
+    <color name="icon_background">#616161</color>
+
+    <color name="text_secondary_dark">#9E9E9E</color>
+    <color name="card_border_unselected_dark">#424242</color>
+    <color name="text_positive_dark">#81C784</color>
+    <color name="text_negative_dark">#E57373</color>
+    <color name="card_background_dark">#212121</color>
+    <color name="input_normal_background_dark">@android:color/transparent</color>
+
+    <color name="status_crowded_text">#EF9A9A</color>
+    <color name="status_crowded_bg">#422121</color>
+    <color name="status_normal_text">#90CAF9</color>
+    <color name="status_normal_bg">#1A237E</color>
+    <color name="status_empty_text">#A5D6A7</color>
+    <color name="status_empty_bg">#1B5E20</color>
+    <color name="status_warning_text">#FFCC80</color>
+    <color name="status_warning_bg">#4A2A00</color>
+    <color name="status_security_text">#B39DDB</color>
+    <color name="status_security_bg">#24193E</color>
+
+    <color name="input_normal_border">#BACBF3</color>
+    <color name="input_normal_background">#F3F7FF</color>
+    <color name="input_normal_text">#335B8A</color>
+
+    <color name="input_error_background">#FFEBE7</color>
+    <color name="input_error_text">#A43412</color>
+
+    <color name="disabled_button_background">#BACBF3</color>
+    <color name="disabled_button_text">#FFFFFF</color>
+</resources>

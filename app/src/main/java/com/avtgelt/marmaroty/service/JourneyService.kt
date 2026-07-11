@@ -1,0 +1,556 @@
+package com.avtgelt.marmaroty.service
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.location.Location
+import android.os.Build
+import android.os.IBinder
+import android.os.Looper
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.AppData
+import com.avtgelt.marmaroty.data.Station
+import com.avtgelt.marmaroty.data.local.AppDatabase
+import com.avtgelt.marmaroty.data.local.JourneyLog
+import com.avtgelt.marmaroty.util.VoiceManager
+import com.avtgelt.marmaroty.util.FallDetector
+import com.avtgelt.marmaroty.ui.emergency.FallAlertActivity
+import com.google.android.gms.location.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import com.avtgelt.marmaroty.ui.alarm.AlarmActivity
+
+class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeListener {
+
+    companion object {
+        const val ACTION_JOURNEY_UPDATE = "com.avtgelt.marmaroty.ACTION_JOURNEY_UPDATE"
+        const val ACTION_GEOFENCE_TRIGGERED = "com.avtgelt.marmaroty.ACTION_GEOFENCE_TRIGGERED"
+        const val ACTION_START_ROUTE_TRACKING = "com.avtgelt.marmaroty.ACTION_START_ROUTE_TRACKING"
+        const val EXTRA_GEOFENCE_ID = "geofence_id"
+
+        const val EXTRA_CURRENT_STATION = "extra_current_station"
+        const val EXTRA_NEXT_STATION = "extra_next_station"
+        const val EXTRA_REMAINING_DISTANCE = "extra_remaining_distance"
+        const val EXTRA_IS_ARRIVED = "extra_is_arrived"
+
+        const val CHANNEL_ID = "journey_channel"
+        const val CHANNEL_ALERTS_ID = "journey_alerts_channel"
+        const val NOTIFICATION_ID = 1
+
+        const val EXTRA_START_STATION = "start_station"
+        const val EXTRA_TARGET_STATION = "target_station"
+
+        const val DEFAULT_ARRIVAL_RADIUS_METERS = 200f
+    }
+
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
+    private lateinit var geofencingClient: GeofencingClient
+    private lateinit var locationCallback: LocationCallback
+
+    private var activeRoute: List<Station> = emptyList()
+    private var targetStations: List<String> = emptyList()
+    private var nextStationIndex: Int = 0
+    private var currentStationName: String = "Bilinmiyor"
+    private var journeyStartTime: Long = 0L
+    private var currentLineId: String? = null
+
+    private var arrivalRadius = DEFAULT_ARRIVAL_RADIUS_METERS
+
+    // Resync and Directionality state
+    private var lastLocationTime: Long = 0L
+    private var isSignalLost: Boolean = false
+    private var lastDistToNext: Float = Float.MAX_VALUE
+    private var lastDistToPrev: Float = Float.MAX_VALUE
+    private var minDistToNext: Float = Float.MAX_VALUE
+    private var wrongDirectionCount: Int = 0
+
+    private val testReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == "com.avtgelt.marmaroty.ACTION_TEST_FALL") {
+                fallDetector?.simulateFall()
+            }
+        }
+    }
+
+    private lateinit var voiceManager: VoiceManager
+    private var fallDetector: FallDetector? = null
+
+    private val geofencePendingIntent: PendingIntent by lazy {
+        val intent = Intent(this, GeofenceBroadcastReceiver::class.java)
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+        } else {
+            PendingIntent.FLAG_UPDATE_CURRENT
+        }
+        PendingIntent.getBroadcast(this, 0, intent, flags)
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+
+        voiceManager = VoiceManager(this)
+
+        fallDetector = FallDetector(this)
+        fallDetector?.start {
+            val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
+            if (prefs.getBoolean("emergency_enabled", false)) {
+                val intent = Intent(this, FallAlertActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(intent)
+            }
+        }
+
+        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
+        arrivalRadius = prefs.getInt("pref_alarm_distance", 200).toFloat()
+        prefs.registerOnSharedPreferenceChangeListener(this)
+
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        geofencingClient = LocationServices.getGeofencingClient(this)
+        createNotificationChannel()
+
+        val filter = IntentFilter("com.avtgelt.marmaroty.ACTION_TEST_FALL")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(testReceiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            registerReceiver(testReceiver, filter)
+        }
+
+        locationCallback = object : LocationCallback() {
+            override fun onLocationResult(locationResult: LocationResult) {
+                locationResult.lastLocation?.let { location ->
+                    processLocation(location)
+                }
+            }
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notif_journey_ongoing), "..."))
+
+        if (activeRoute.isEmpty()) {
+            restoreState()
+        }
+
+        if (intent?.action == ACTION_GEOFENCE_TRIGGERED) {
+            val geofenceId = intent.getStringExtra(EXTRA_GEOFENCE_ID)
+            if (geofenceId != null) {
+                val station = activeRoute.find { it.id == geofenceId }
+                if (station != null && nextStationIndex < activeRoute.size && activeRoute[nextStationIndex].id == geofenceId) {
+                    handleArrival(station)
+                }
+            }
+            if (activeRoute.isNotEmpty()) startLocationUpdates()
+            return START_STICKY
+        }
+
+        val startName = intent?.getStringExtra(EXTRA_START_STATION)
+        val targetNames = intent?.getStringArrayExtra(EXTRA_TARGET_STATION)?.toList() ?: emptyList()
+        val lineId = intent?.getStringExtra("EXTRA_LINE_ID")
+
+        if (startName != null && targetNames.isNotEmpty()) {
+            targetStations = targetNames
+            val line = if (lineId != null) AppData.getLineById(lineId) else AppData.findLineByStopNames(startName, targetNames.first())
+
+            if (line != null) {
+                currentLineId = line.id
+                val allStops = line.stops.map { stop ->
+                    Station(stop.id, stop.name, stop.order, stop.lat, stop.lon, stop.isUnderground, stop.transferLines)
+                }
+
+                val startIndex = allStops.indexOfFirst { it.name.equals(startName.trim(), ignoreCase = true) }
+                val lastTargetName = targetNames.last()
+                val endIndex = allStops.indexOfFirst { it.name.equals(lastTargetName.trim(), ignoreCase = true) }
+
+                if (startIndex != -1 && endIndex != -1) {
+                    activeRoute = if (startIndex < endIndex) allStops.subList(startIndex, endIndex + 1) else allStops.subList(endIndex, startIndex + 1).reversed()
+                    
+                    if (activeRoute.isNotEmpty()) {
+                        currentStationName = activeRoute[0].name
+                        nextStationIndex = 1
+                        journeyStartTime = System.currentTimeMillis()
+                        
+                        // Initialize resync state
+                        lastLocationTime = System.currentTimeMillis()
+                        isSignalLost = false
+                        lastDistToNext = Float.MAX_VALUE
+                        lastDistToPrev = Float.MAX_VALUE
+                        minDistToNext = Float.MAX_VALUE
+                        wrongDirectionCount = 0
+                        
+                        saveState()
+
+                        voiceManager.playStart(currentLineId)
+                        if (nextStationIndex < activeRoute.size) {
+                            val nextStation = activeRoute[nextStationIndex]
+                            voiceManager.playNextStation(nextStation.id, currentLineId, nextStation.order, nextStation.name)
+                            setGeofenceForStation(nextStation)
+                        }
+
+                        startLocationUpdates()
+                        updateNotificationContent(getString(R.string.notif_journey_started), getString(R.string.notif_route, startName, targetNames.last()))
+                    } else stopServiceInternal()
+                } else stopServiceInternal()
+            } else stopServiceInternal()
+        } else if (activeRoute.isNotEmpty()) {
+            val targetStation = activeRoute.getOrNull(nextStationIndex)
+            sendUpdateBroadcast(targetStation?.name ?: "", 0f, false)
+            startLocationUpdates()
+            updateNotificationContent(getString(R.string.notif_journey_ongoing), getString(R.string.notif_route, activeRoute.first().name, activeRoute.last().name))
+        } else {
+            stopServiceInternal()
+        }
+
+        return START_STICKY
+    }
+
+    private fun stopServiceInternal() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+        }
+        stopSelf()
+    }
+
+    private fun setGeofenceForStation(station: Station) {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
+
+        geofencingClient.removeGeofences(geofencePendingIntent).addOnCompleteListener {
+            val geofenceRadius = if (station.isUnderground) (if (arrivalRadius < 400f) 500f else arrivalRadius * 2f) else arrivalRadius
+            val geofence = Geofence.Builder()
+                .setRequestId(station.id)
+                .setCircularRegion(station.lat, station.lon, geofenceRadius)
+                .setExpirationDuration(Geofence.NEVER_EXPIRE)
+                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)
+                .build()
+
+            val geofencingRequest = GeofencingRequest.Builder()
+                .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER)
+                .addGeofence(geofence).build()
+
+            geofencingClient.addGeofences(geofencingRequest, geofencePendingIntent)
+        }
+    }
+
+    private fun processLocation(location: Location) {
+        if (activeRoute.isEmpty() || nextStationIndex >= activeRoute.size) return
+
+        val currentTime = System.currentTimeMillis()
+        val timeDelta = if (lastLocationTime == 0L) 0L else currentTime - lastLocationTime
+        
+        // 1. Signal Loss Detection (30 seconds gap)
+        if (timeDelta > 30000L) {
+            isSignalLost = true
+        }
+        lastLocationTime = currentTime
+
+        // 2. Robust Resync Logic
+        if (isSignalLost && location.accuracy < 100f) {
+            var closestStation: Station? = null
+            var minDist = Float.MAX_VALUE
+            var closestIndex = -1
+
+            for (i in activeRoute.indices) {
+                val station = activeRoute[i]
+                val results = FloatArray(1)
+                Location.distanceBetween(location.latitude, location.longitude, station.lat, station.lon, results)
+                if (results[0] < minDist) {
+                    minDist = results[0]
+                    closestStation = station
+                    closestIndex = i
+                }
+            }
+
+            if (closestStation != null && minDist < 500f) {
+                // If we found a station within 500m, resync to it
+                nextStationIndex = closestIndex
+                isSignalLost = false
+                lastDistToNext = Float.MAX_VALUE
+                lastDistToPrev = Float.MAX_VALUE
+                minDistToNext = Float.MAX_VALUE
+                wrongDirectionCount = 0
+                
+                handleArrival(closestStation)
+                
+                // Show a resync notification
+                val manager = getSystemService(NotificationManager::class.java)
+                manager.notify(3, createAlertNotification(
+                    getString(R.string.notif_arrived_inter_title),
+                    getString(R.string.notif_resync_body, closestStation.name)
+                ))
+                return
+            }
+        }
+
+        val targetStation = activeRoute[nextStationIndex]
+        val prevStation = activeRoute[Math.max(0, nextStationIndex - 1)]
+        
+        val resultsNext = FloatArray(1)
+        Location.distanceBetween(location.latitude, location.longitude, targetStation.lat, targetStation.lon, resultsNext)
+        val distanceToNext = resultsNext[0]
+
+        val resultsPrev = FloatArray(1)
+        Location.distanceBetween(location.latitude, location.longitude, prevStation.lat, prevStation.lon, resultsPrev)
+        val distanceToPrev = resultsPrev[0]
+
+        // 3. Directionality Check
+        if (minDistToNext == Float.MAX_VALUE) {
+            minDistToNext = distanceToNext
+        }
+
+        if (!isSignalLost) {
+            if (distanceToNext < minDistToNext) {
+                minDistToNext = distanceToNext
+            } else if (distanceToNext > minDistToNext + 600f) {
+                triggerWrongDirectionAlert()
+                // Reset minDist to current distance to avoid spamming alerts every second
+                // It will trigger again if the user moves another 600m away
+                minDistToNext = distanceToNext
+            }
+        }
+
+        lastDistToNext = distanceToNext
+        lastDistToPrev = distanceToPrev
+
+        sendUpdateBroadcast(targetStation.name, distanceToNext, false)
+        updateNotificationContent(getString(R.string.notif_next_station, targetStation.name), getString(R.string.notif_distance, distanceToNext.toInt()))
+
+        val checkRadius = if (targetStation.isUnderground) (if (arrivalRadius < 400f) 500f else arrivalRadius * 2f) else arrivalRadius
+        if (distanceToNext <= checkRadius) handleArrival(targetStation)
+    }
+
+    private fun triggerWrongDirectionAlert() {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.notify(4, createAlertNotification(
+            getString(R.string.notif_wrong_direction_title),
+            getString(R.string.notif_wrong_direction_body)
+        ))
+    }
+
+    private fun handleArrival(station: Station) {
+        if (currentStationName == station.name && nextStationIndex > 0 && activeRoute[nextStationIndex-1].name == station.name) return
+        
+        currentStationName = station.name
+        val isTarget = targetStations.any { it.equals(station.name, ignoreCase = true) }
+        val isFinalDestination = station.name.equals(targetStations.lastOrNull(), ignoreCase = true)
+        
+        voiceManager.playArrival(station.id, currentLineId, station.order, isFinalDestination, station.name)
+
+        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
+        if (isTarget) {
+            triggerArrivalAlert(station, prefs.getBoolean("pref_alarm_mode", true))
+        } else if (prefs.getBoolean("pref_intermediate_notify", true)) {
+            val manager = getSystemService(NotificationManager::class.java)
+
+            val lastTargetName = targetStations.lastOrNull()
+            val targetIndex = if (lastTargetName != null) activeRoute.indexOfFirst { it.name.equals(lastTargetName, ignoreCase = true) } else -1
+            val remainingStops = if (targetIndex != -1) targetIndex - nextStationIndex else -1
+
+            val bodyText = if (remainingStops > 0) {
+                getString(R.string.notif_arrived_inter_body_with_remaining, station.name, remainingStops)
+            } else {
+                getString(R.string.notif_arrived_inter_body, station.name)
+            }
+            manager.notify(2, createAlertNotification(getString(R.string.notif_arrived_inter_title), bodyText))
+        }
+
+        sendUpdateBroadcast(station.name, 0f, true)
+        nextStationIndex++
+        
+        // Reset direction tracking for the new station pair
+        lastDistToNext = Float.MAX_VALUE
+        lastDistToPrev = Float.MAX_VALUE
+        minDistToNext = Float.MAX_VALUE
+        wrongDirectionCount = 0
+
+        saveState()
+
+        if (nextStationIndex < activeRoute.size && !isFinalDestination) {
+             val nextStation = activeRoute[nextStationIndex]
+             voiceManager.playNextStation(nextStation.id, currentLineId, nextStation.order, nextStation.name)
+             setGeofenceForStation(nextStation)
+        } else if (isFinalDestination || nextStationIndex >= activeRoute.size) {
+             saveJourneyToHistory(System.currentTimeMillis())
+             geofencingClient.removeGeofences(geofencePendingIntent)
+             clearState()
+             stopLocationUpdates()
+             stopServiceInternal()
+        }
+    }
+
+    private fun triggerArrivalAlert(station: Station, alarmMode: Boolean) {
+        val manager = getSystemService(NotificationManager::class.java)
+        if (alarmMode) {
+            val alarmIntent = Intent(this, AlarmActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                putExtra("station_name", station.name)
+            }
+            val pendingIntent = PendingIntent.getActivity(this, 100, alarmIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            
+            val builder = NotificationCompat.Builder(this, CHANNEL_ALERTS_ID)
+                .setContentTitle(getString(R.string.notif_alight_title))
+                .setContentText(getString(R.string.notif_target_reached_body, station.name))
+                .setSmallIcon(R.drawable.ic_train)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setDefaults(Notification.DEFAULT_ALL)
+                .setFullScreenIntent(pendingIntent, true)
+                .setAutoCancel(true)
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                builder.setOngoing(true)
+            }
+
+            manager.notify(2, builder.build())
+            
+            try {
+                startActivity(alarmIntent)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        } else {
+            manager.notify(2, createAlertNotification(getString(R.string.notif_target_reached_title), getString(R.string.notif_target_reached_body, station.name)))
+        }
+    }
+
+    private fun saveJourneyToHistory(endTime: Long) {
+        if (activeRoute.isEmpty()) return
+        val startStation = activeRoute.first().name
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                AppDatabase.getDatabase(applicationContext).journeyDao().insertJourney(
+                    JourneyLog(
+                        startStation = startStation,
+                        targetStation = targetStations.joinToString(", "),
+                        startTime = journeyStartTime,
+                        endTime = endTime,
+                        status = "COMPLETED",
+                        lineId = currentLineId,
+                        cityId = AppData.getCityIdByLineId(currentLineId)
+                    )
+                )
+            } catch (e: Exception) { e.printStackTrace() }
+        }
+    }
+
+    private fun createAlertNotification(title: String, content: String): Notification {
+        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
+        val builder = NotificationCompat.Builder(this, CHANNEL_ALERTS_ID)
+            .setContentTitle(title).setContentText(content).setSmallIcon(R.drawable.ic_train)
+            .setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_ALARM).setAutoCancel(true)
+        if (prefs.getBoolean("pref_vibration", true)) builder.setVibrate(longArrayOf(0, 500, 200, 500))
+        if (prefs.getBoolean("pref_sound", true)) builder.setDefaults(Notification.DEFAULT_SOUND)
+        return builder.build()
+    }
+
+    private fun sendUpdateBroadcast(nextStationName: String, distance: Float, isArrived: Boolean) {
+        sendBroadcast(Intent(ACTION_JOURNEY_UPDATE).apply {
+            putExtra(EXTRA_CURRENT_STATION, currentStationName)
+            putExtra(EXTRA_NEXT_STATION, nextStationName)
+            putExtra(EXTRA_REMAINING_DISTANCE, distance)
+            putExtra(EXTRA_IS_ARRIVED, isArrived)
+            setPackage(packageName)
+        })
+    }
+
+    private fun startLocationUpdates() {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
+        val req = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 3000).setMinUpdateIntervalMillis(2000).build()
+        fusedLocationClient.requestLocationUpdates(req, locationCallback, Looper.getMainLooper())
+    }
+
+    private fun stopLocationUpdates() { fusedLocationClient.removeLocationUpdates(locationCallback) }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = getSystemService(NotificationManager::class.java) ?: return
+            manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Yolculuk Takibi", NotificationManager.IMPORTANCE_LOW))
+            val alertChannel = NotificationChannel(CHANNEL_ALERTS_ID, "Durak Bildirimleri", NotificationManager.IMPORTANCE_HIGH).apply {
+                enableVibration(true)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+            manager.createNotificationChannel(alertChannel)
+        }
+    }
+
+    private fun createNotification(title: String, content: String): Notification {
+        val intent = Intent(this, com.avtgelt.marmaroty.ui.journey.JourneyTrackingActivity::class.java)
+        val pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle(title).setContentText(content).setSmallIcon(R.drawable.ic_train)
+            .setOnlyAlertOnce(true).setOngoing(true).setContentIntent(pendingIntent).build()
+    }
+
+    private fun updateNotificationContent(title: String, content: String) {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager?.notify(NOTIFICATION_ID, createNotification(title, content))
+    }
+
+    private fun saveState() {
+        if (activeRoute.isEmpty()) return
+        getSharedPreferences("journey_state", MODE_PRIVATE).edit()
+            .putString("start_station", activeRoute.first().name)
+            .putString("target_stations", targetStations.joinToString(","))
+            .putInt("next_index", nextStationIndex).putString("current_station", currentStationName)
+            .putLong("journey_start_time", journeyStartTime).putString("line_id", currentLineId).apply()
+    }
+
+    private fun clearState() { getSharedPreferences("journey_state", MODE_PRIVATE).edit().clear().apply() }
+
+    private fun restoreState(): Boolean {
+        val prefs = getSharedPreferences("journey_state", MODE_PRIVATE)
+        val startName = prefs.getString("start_station", null) ?: return false
+        val targetNamesStr = prefs.getString("target_stations", null) ?: return false
+        targetStations = targetNamesStr.split(",")
+        val lineId = prefs.getString("line_id", null)
+        val line = AppData.getLineById(lineId) ?: AppData.findLineByStopNames(startName, targetStations.first()) ?: return false
+
+        currentLineId = line.id
+        val allStops = line.stops.map { Station(it.id, it.name, it.order, it.lat, it.lon, it.isUnderground, it.transferLines) }
+        val startIndex = allStops.indexOfFirst { it.name.equals(startName, ignoreCase = true) }
+        val lastTargetName = targetStations.last()
+        val endIndex = allStops.indexOfFirst { it.name.equals(lastTargetName, ignoreCase = true) }
+
+        if (startIndex != -1 && endIndex != -1) {
+            activeRoute = if (startIndex < endIndex) allStops.subList(startIndex, endIndex + 1) else allStops.subList(endIndex, startIndex + 1).reversed()
+            nextStationIndex = prefs.getInt("next_index", 0)
+            currentStationName = prefs.getString("current_station", "Bilinmiyor") ?: "Bilinmiyor"
+            journeyStartTime = prefs.getLong("journey_start_time", System.currentTimeMillis())
+            return true
+        }
+        return false
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(testReceiver)
+        fallDetector?.stop()
+        stopLocationUpdates()
+        if (::voiceManager.isInitialized) voiceManager.release()
+        getSharedPreferences("app_prefs", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(this)
+        saveState()
+        super.onDestroy()
+    }
+
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
+        if (key == "pref_alarm_distance") {
+            arrivalRadius = sharedPreferences?.getInt("pref_alarm_distance", 200)?.toFloat() ?: 200f
+            if (activeRoute.isNotEmpty() && nextStationIndex < activeRoute.size) setGeofenceForStation(activeRoute[nextStationIndex])
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+}

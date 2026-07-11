@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/mainFragment">
+
+    <fragment
+        android:id="@+id/mainFragment"
+        android:name="com.avtgelt.marmaroty.ui.main.MainFragment"
+        android:label="Ana Sayfa" />
+
+    <fragment
+        android:id="@+id/gamesHubFragment"
+        android:name="com.avtgelt.marmaroty.ui.game.GamesHubFragment"
+        android:label="Oyunlar" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.avtgelt.marmaroty.ui.profile.ProfileFragment"
+        android:label="Profil" />
+
+    <fragment
+        android:id="@+id/emergencySetupFragment"
+        android:name="com.avtgelt.marmaroty.ui.emergency.EmergencySetupFragment"
+        android:label="Emergency Setup" >
+        <action
+            android:id="@+id/action_emergencySetup_to_permissions"
+            app:destination="@id/emergencyPermissionsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/emergencyPermissionsFragment"
+        android:name="com.avtgelt.marmaroty.ui.emergency.EmergencyPermissionsFragment"
+        android:label="Emergency Permissions" >
+        <action
+            android:id="@+id/action_emergencyPermissions_to_contacts"
+            app:destination="@id/emergencyContactsFragment" />
+        <action
+            android:id="@+id/action_emergencyPermissions_to_checkService"
+            app:destination="@id/emergencyCheckServiceFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/emergencyCheckServiceFragment"
+        android:name="com.avtgelt.marmaroty.ui.emergency.EmergencyCheckServiceFragment"
+        android:label="Emergency Check Service" >
+        <action
+            android:id="@+id/action_emergencyCheckService_to_checkContacts"
+            app:destination="@id/emergencyCheckContactsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/emergencyContactsFragment"
+        android:name="com.avtgelt.marmaroty.ui.emergency.EmergencyContactsFragment"
+        android:label="Emergency Contacts" >
+        <action
+            android:id="@+id/action_emergencyContacts_to_medicalInfo"
+            app:destination="@id/emergencyMedicalInfoFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/emergencyMedicalInfoFragment"
+        android:name="com.avtgelt.marmaroty.ui.emergency.EmergencyMedicalInfoFragment"
+        android:label="Medikal Bilgiler" >
+        <action
+            android:id="@+id/action_emergencyMedicalInfoFragment_to_emergencyCompleteFragment"
+            app:destination="@id/emergencyCompleteFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/emergencyCompleteFragment"
+        android:name="com.avtgelt.marmaroty.ui.emergency.EmergencyCompleteFragment"
+        android:label="Emergency Complete" />
+
+    <fragment
+        android:id="@+id/emergencyCheckContactsFragment"
+        android:name="com.avtgelt.marmaroty.ui.emergency.EmergencyCheckContactsFragment"
+        android:label="Emergency Check Contacts" >
+        <action
+            android:id="@+id/action_emergencyCheckContacts_to_complete"
+            app:destination="@id/emergencyCompleteFragment" />
+    </fragment>
+
+</navigation>
+

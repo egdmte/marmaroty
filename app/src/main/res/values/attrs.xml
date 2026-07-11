@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="cardBorderColor" format="color" />
+    <attr name="positiveActionColor" format="color" />
+    <attr name="negativeActionColor" format="color" />
+    <attr name="neutralActionColor" format="color" />
+    <attr name="bottomSheetBackground" format="color" />
+    <attr name="cardBackgroundColor" format="color" />
+    <attr name="textInputBackgroundColor" format="color" />
+</resources>

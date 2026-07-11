@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Kullanıcılar sadece kendi verilerini okuyup yazabilir
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Alt koleksiyonlar da aynı kurala tabi
+      match /settings/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      match /saved_journeys/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      match /journeys/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // Geri bildirimler - herkes yazabilir ama sadece admin okuyabilir
+    // (Admin kontrolü için custom claim gerekir, şimdilik herkese kapalı)
+    match /feedback/{document=**} {
+      allow write: if request.auth != null;
+      allow read: if false; // Sadece Firebase Console'dan okunabilir
+    }
+
+    // Analytics - herkes kendi cihazının verilerini yazabilir
+    match /analytics/{document=**} {
+      allow write: if request.auth != null;
+      allow read: if false;
+    }
+  }
+}

@@ -1,0 +1,201 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.Marmaroty" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/white</item>
+        <item name="colorPrimaryVariant">@color/white</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <item name="colorSecondary">@color/white</item>
+        <item name="colorSecondaryVariant">@color/white</item>
+        <item name="colorAccent">@color/white</item>
+        <item name="colorControlActivated">@color/white</item>
+        <item name="android:statusBarColor">@color/bg_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/bg_black</item>
+
+        <!-- Text Colors -->
+        <item name="android:textColorPrimary">@color/text_white</item>
+        <item name="android:textColorSecondary">@color/text_grey</item>
+
+        <!-- Custom Attributes -->
+        <item name="cardBorderColor">@color/card_border_premium</item>
+        <item name="positiveActionColor">#4CAF50</item>
+        <item name="negativeActionColor">#F44336</item>
+        <item name="neutralActionColor">@color/text_grey</item>
+        <item name="bottomSheetBackground">@color/bg_black</item>
+        <item name="cardBackgroundColor">@color/card_bg_premium</item>
+        <item name="textInputBackgroundColor">@android:color/transparent</item>
+
+        <!-- Customize your theme here. -->
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+        <item name="android:letterSpacing">0</item>
+
+        <item name="textAppearanceHeadline1">@style/TextAppearance.Marmaroty.Headline1</item>
+        <item name="textAppearanceHeadline2">@style/TextAppearance.Marmaroty.Headline2</item>
+        <item name="textAppearanceHeadline3">@style/TextAppearance.Marmaroty.Headline3</item>
+        <item name="textAppearanceHeadline4">@style/TextAppearance.Marmaroty.Headline4</item>
+        <item name="textAppearanceHeadline5">@style/TextAppearance.Marmaroty.Headline5</item>
+        <item name="textAppearanceHeadline6">@style/TextAppearance.Marmaroty.Headline6</item>
+        <item name="textAppearanceSubtitle1">@style/TextAppearance.Marmaroty.Subtitle1</item>
+        <item name="textAppearanceSubtitle2">@style/TextAppearance.Marmaroty.Subtitle2</item>
+        <item name="textAppearanceBody1">@style/TextAppearance.Marmaroty.Body1</item>
+        <item name="textAppearanceBody2">@style/TextAppearance.Marmaroty.Body2</item>
+        <item name="textAppearanceButton">@style/TextAppearance.Marmaroty.Button</item>
+        <item name="textAppearanceCaption">@style/TextAppearance.Marmaroty.Caption</item>
+        <item name="textAppearanceOverline">@style/TextAppearance.Marmaroty.Overline</item>
+        <item name="android:textViewStyle">@style/Widget.Marmaroty.TextView</item>
+        <item name="android:buttonStyle">@style/Widget.Marmaroty.Button</item>
+        <item name="materialButtonStyle">@style/Widget.Marmaroty.Button</item>
+        <item name="materialSwitchStyle">@style/Widget.Marmaroty.MaterialSwitch</item>
+    </style>
+
+    <style name="Theme.Marmaroty.NoActionBar" parent="Theme.Marmaroty">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <!-- Custom Text Input Layout Style -->
+    <style name="Widget.Marmaroty.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="boxBackgroundColor">?attr/cardBackgroundColor</item>
+        <item name="boxStrokeColor">?attr/cardBorderColor</item>
+        <item name="boxStrokeErrorColor">@color/input_error_text</item>
+        <item name="hintTextColor">@color/white</item>
+        <item name="android:textColorHint">@color/text_grey</item>
+    </style>
+
+    <style name="Widget.Marmaroty.TextInputLayout.Dropdown" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="boxBackgroundColor">@color/card_bg_premium</item>
+        <item name="boxStrokeColor">@color/card_border_premium</item>
+        <item name="boxStrokeErrorColor">@color/input_error_text</item>
+        <item name="hintTextColor">@color/white</item>
+        <item name="android:textColorHint">@color/text_grey</item>
+        <item name="endIconTint">@color/white</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Marmaroty.Dropdown</item>
+    </style>
+
+    <style name="ThemeOverlay.Marmaroty.Dropdown" parent="">
+        <item name="colorSurface">@color/bg_black</item>
+        <item name="android:colorBackground">@color/bg_black</item>
+    </style>
+
+    <style name="TextAppearance.Marmaroty.Headline1" parent="TextAppearance.MaterialComponents.Headline1">
+        <item name="fontFamily">@font/haskoy_bold</item>
+        <item name="android:fontFamily">@font/haskoy_bold</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Marmaroty.Headline2" parent="TextAppearance.MaterialComponents.Headline2">
+        <item name="fontFamily">@font/haskoy_medium</item>
+        <item name="android:fontFamily">@font/haskoy_medium</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Marmaroty.Headline3" parent="TextAppearance.MaterialComponents.Headline3">
+        <item name="fontFamily">@font/haskoy_medium</item>
+        <item name="android:fontFamily">@font/haskoy_medium</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Marmaroty.Headline4" parent="TextAppearance.MaterialComponents.Headline4">
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Marmaroty.Headline5" parent="TextAppearance.MaterialComponents.Headline5">
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Marmaroty.Headline6" parent="TextAppearance.MaterialComponents.Headline6">
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Marmaroty.Subtitle1" parent="TextAppearance.MaterialComponents.Subtitle1">
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Marmaroty.Subtitle2" parent="TextAppearance.MaterialComponents.Subtitle2">
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Marmaroty.Body1" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Marmaroty.Body2" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Marmaroty.Button" parent="TextAppearance.MaterialComponents.Button">
+        <item name="fontFamily">@font/haskoy_bold</item>
+        <item name="android:fontFamily">@font/haskoy_bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <style name="TextAppearance.Marmaroty.Caption" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Marmaroty.Overline" parent="TextAppearance.MaterialComponents.Overline">
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+        <item name="android:letterSpacing">0.05</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="Widget.Marmaroty.TextView" parent="Widget.MaterialComponents.TextView">
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+    </style>
+
+    <style name="Widget.Marmaroty.Button" parent="Widget.MaterialComponents.Button">
+        <item name="fontFamily">@font/haskoy_bold</item>
+        <item name="android:fontFamily">@font/haskoy_bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">32dp</item>
+    </style>
+
+    <style name="Widget.Marmaroty.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="showText">false</item>
+        <item name="thumbTint">@color/white</item>
+        <item name="trackTint">@color/text_grey</item>
+    </style>
+
+    <style name="TextAppearance.Marmaroty.BottomNav" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Theme.Marmaroty.Roboto" parent="Theme.Marmaroty">
+        <item name="fontFamily">@font/haskoy</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+    </style>
+
+    <style name="Widget.Marmaroty.MemoryCard" parent="Widget.MaterialComponents.Button">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_columnWeight">1</item>
+        <item name="android:layout_rowWeight">1</item>
+        <item name="android:layout_margin">4dp</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingEnd">2dp</item>
+        <item name="android:fontFamily">@font/haskoy</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+</resources>
