@@ -404,7 +404,7 @@ Bindiğin durağı otomatik tanı</string>
     <string name="notif_target_reached_body">İneceğiniz durağa vardınız.</string>
     <string name="notif_target_reached_title">Hedefe Vardınız!</string>
     <string name="perm_req_btn_allow">İzin Ver</string>
-    <string name="perm_req_location_desc">Konum izni gerekiyor.</string>
+    <string name="perm_req_location_desc">Durağına yaklaştığında otomatik olarak haber verebilmemiz için konumuna ihtiyacımız var.</string>
     <string name="perm_req_location_title">Konum İzni</string>
     <string name="price_monthly_five">5 TL / Ay</string>
     <string name="price_monthly_two">2 TL / Ay</string>

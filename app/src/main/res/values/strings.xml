@@ -327,8 +327,8 @@
     <string name="notif_target_reached_body">Reached target.</string>
     <string name="notif_target_reached_title">Reached!</string>
     <string name="perm_req_btn_allow">Allow</string>
-    <string name="perm_req_location_desc">Location desc</string>
-    <string name="perm_req_location_title">Location Perm</string>
+    <string name="perm_req_location_desc">Your location is needed to automatically detect your station.</string>
+    <string name="perm_req_location_title">Location Permission Required</string>
     <string name="price_monthly_five">5 TL / Mo</string>
     <string name="price_monthly_two">2 TL / Mo</string>
     <string name="price_placeholder">- TL</string>

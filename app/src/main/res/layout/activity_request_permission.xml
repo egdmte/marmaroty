@@ -15,12 +15,14 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/btnGrant">
 
-        <ImageView
+        <androidx.media3.ui.PlayerView
             android:id="@+id/illustration"
             android:layout_width="200dp"
             android:layout_height="200dp"
-            android:src="@drawable/locationillustration"
-            app:tint="#1AFFFFFF"
+            app:use_controller="false"
+            app:resize_mode="fit"
+            app:surface_type="texture_view"
+            android:background="@android:color/transparent"
             android:layout_marginBottom="48dp"/>
 
         <TextView
