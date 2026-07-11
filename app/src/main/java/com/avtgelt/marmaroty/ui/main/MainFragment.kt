@@ -13,6 +13,8 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.SavedJourneyAdapter
@@ -26,9 +28,6 @@ import com.avtgelt.marmaroty.ui.settings.SettingsActivity
 import com.avtgelt.marmaroty.ui.settings.SubscriptionActivity
 import com.avtgelt.marmaroty.util.ShakeDetector
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.carousel.CarouselLayoutManager
-import com.google.android.material.carousel.CarouselSnapHelper
-import com.google.android.material.carousel.MultiBrowseCarouselStrategy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -76,8 +75,15 @@ class MainFragment : Fragment() {
         adapter = SavedJourneyAdapter { journey -> startSavedJourney(journey) }
 
         view.findViewById<RecyclerView>(R.id.recyclerSavedJourneys)?.let {
-            it.layoutManager = CarouselLayoutManager(MultiBrowseCarouselStrategy())
-            CarouselSnapHelper().attachToRecyclerView(it)
+            // Material Carousel's MultiBrowseCarouselStrategy masks items into
+            // large/medium/small keyline states and visually crops part of the
+            // MaskableFrameLayout to create a peeking effect - with only a
+            // couple of saved routes this made station names look clipped,
+            // independent of any ellipsize/maxLines set on the TextViews
+            // inside. This is just a simple preview row, not a hero carousel,
+            // so a plain horizontal layout with no masking is the right fit.
+            it.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+            LinearSnapHelper().attachToRecyclerView(it)
             it.adapter = adapter
         }
 
