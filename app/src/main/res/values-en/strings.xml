@@ -297,6 +297,7 @@
     <string name="msg_please_select_stops">Please select stops.</string>
     <string name="msg_please_select_line">Please select a line.</string>
     <string name="msg_route_saved">Route saved!</string>
+    <string name="msg_route_already_saved">This route is already saved.</string>
     <string name="msg_stops_invalid_save">Selected stops are not valid on this line!</string>
 
     <!-- Dynamic Messages - Journey Service -->

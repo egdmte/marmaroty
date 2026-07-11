@@ -151,7 +151,7 @@ class CreateJourneyViewModel(application: Application) : AndroidViewModel(applic
         if (startStation != null && endStations.all { it != null } && endStations.isNotEmpty()) {
              val targetList = endStations.filterNotNull().map { it.name }
              val isPro = billingRepository.getLocalPlan() != "free"
-             val saved = journeyRepository.saveJourney(
+             val result = journeyRepository.saveJourney(
                  start = startStation.name,
                  end = targetList.last(),
                  extraStops = if (targetList.size > 1) targetList.dropLast(1) else emptyList(),
@@ -159,12 +159,20 @@ class CreateJourneyViewModel(application: Application) : AndroidViewModel(applic
                  isPro = isPro
              )
 
-             _validationMessage.value = if (saved) {
-                 R.string.msg_route_saved
-             } else {
-                 R.string.msg_saved_journey_limit_reached
+             when (result) {
+                 JourneyRepository.SaveJourneyResult.SAVED -> {
+                     _validationMessage.value = R.string.msg_route_saved
+                     _validationMessageArgs.value = null
+                 }
+                 JourneyRepository.SaveJourneyResult.DUPLICATE -> {
+                     _validationMessage.value = R.string.msg_route_already_saved
+                     _validationMessageArgs.value = null
+                 }
+                 JourneyRepository.SaveJourneyResult.LIMIT_REACHED -> {
+                     _validationMessage.value = R.string.msg_saved_journey_limit_reached
+                     _validationMessageArgs.value = arrayOf(JourneyRepository.MAX_FREE_SAVED_JOURNEYS.toString())
+                 }
              }
-             _validationMessageArgs.value = if (saved) null else arrayOf(JourneyRepository.MAX_FREE_SAVED_JOURNEYS.toString())
         } else {
              _validationMessage.value = R.string.msg_stops_invalid_save
         }
