@@ -121,7 +121,10 @@ class MainFragment : Fragment() {
         }
 
         viewModel.navigateToCreateJourney.observe(viewLifecycleOwner) { navigate ->
-            if (navigate) startActivity(Intent(requireContext(), CreateJourneyActivity::class.java))
+            if (navigate) {
+                startActivity(Intent(requireContext(), CreateJourneyActivity::class.java))
+                viewModel.onCreateJourneyNavigated()
+            }
         }
     }
 

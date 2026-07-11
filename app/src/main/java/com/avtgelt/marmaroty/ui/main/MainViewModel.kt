@@ -101,6 +101,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _navigateToCreateJourney.value = true
     }
 
+    /**
+     * Must be called once the Create Journey navigation has been handled by
+     * the observer. Without this, _navigateToCreateJourney stays stuck at
+     * true, so a fresh observer (e.g. after the fragment view is recreated
+     * on rotation or coming back from background) would immediately receive
+     * the stale true value and silently re-trigger navigation.
+     */
+    fun onCreateJourneyNavigated() {
+        _navigateToCreateJourney.value = false
+    }
+
     private fun stopJourney() {
         _journeyActive.value = false
     }

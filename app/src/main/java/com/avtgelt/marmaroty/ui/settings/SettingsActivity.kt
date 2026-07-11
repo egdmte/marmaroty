@@ -217,7 +217,7 @@ class SettingsActivity : BaseActivity() {
                     txtLanguageSub.text = languages[which]
                     dialog.dismiss()
 
-                    val intent = Intent(applicationContext, SubscriptionActivity::class.java)
+                    val intent = Intent(applicationContext, MainActivity::class.java)
                     intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(intent)
                     finish()
