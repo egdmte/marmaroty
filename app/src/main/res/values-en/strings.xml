@@ -687,4 +687,5 @@
     <string name="widget_next_format">Next: %1$s (%2$dm)</string>
     <string name="widget_pro_locked_title">Marmarotay+ feature</string>
     <string name="widget_pro_locked_desc">Unlock the widget with Marmarotay+</string>
+    <string name="subscription_price_loading">Loading price…</string>
 </resources>

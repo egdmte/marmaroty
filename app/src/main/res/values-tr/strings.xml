@@ -660,4 +660,5 @@ Bindiğin durağı otomatik tanı</string>
     <string name="widget_next_format">Sonraki: %1$s (%2$dm)</string>
     <string name="widget_pro_locked_title">Marmarotay+ özelliği</string>
     <string name="widget_pro_locked_desc">Widget\'ın kilidini Marmarotay+ ile aç</string>
+    <string name="subscription_price_loading">Fiyat yükleniyor…</string>
 </resources>

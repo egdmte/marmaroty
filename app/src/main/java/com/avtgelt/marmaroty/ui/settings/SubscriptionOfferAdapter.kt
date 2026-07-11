@@ -22,11 +22,24 @@ data class SubscriptionOfferPage(
  * frozen on its last frame otherwise — same pattern as AlarmDistanceAdapter.
  */
 class SubscriptionOfferAdapter(
-    private val pages: List<SubscriptionOfferPage>,
+    initialPages: List<SubscriptionOfferPage>,
     private val playerFor: (position: Int) -> ExoPlayer
 ) : RecyclerView.Adapter<SubscriptionOfferAdapter.ViewHolder>() {
 
+    private var pages: List<SubscriptionOfferPage> = initialPages
+
     class ViewHolder(val binding: ItemSubscriptionOfferPageBinding) : RecyclerView.ViewHolder(binding.root)
+
+    /**
+     * Swaps in fresh text (real prices once Play Billing resolves, replacing
+     * the static "loading" placeholders shown immediately on open) without
+     * touching playerFor/the ExoPlayer instances, so the already-playing or
+     * already-frozen video for the current page isn't restarted.
+     */
+    fun updatePages(newPages: List<SubscriptionOfferPage>) {
+        pages = newPages
+        notifyItemRangeChanged(0, pages.size)
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemSubscriptionOfferPageBinding.inflate(LayoutInflater.from(parent.context), parent, false)

@@ -23,6 +23,14 @@ import kotlinx.coroutines.launch
  * dedicated ExoPlayer per page, played from the start whenever a page becomes
  * visible and left frozen on its last frame otherwise).
  *
+ * The three pages, their order, and their videos are static local design —
+ * they're built immediately in onCreate() and never depend on Play Billing
+ * actually connecting (which it doesn't on an emulator, and can briefly fail
+ * or be slow on a real device too). Only the price text and the ability to
+ * actually purchase depend on live ProductDetails: real prices layer on top
+ * of the "Loading price…" placeholder once Google responds, and tapping the
+ * buy button before that resolves shows a toast instead of silently no-oping.
+ *
  * Trial/first-time-discount eligibility is read directly from what Google
  * actually returns for the current signed-in Play Store account, not
  * assumed — Google only includes a free-trial pricing phase (or the
@@ -30,6 +38,24 @@ import kotlinx.coroutines.launch
  * genuinely eligible for it.
  */
 class SubscriptionActivity : AppCompatActivity() {
+
+    private enum class OfferKind { ONE_TIME, MONTHLY, YEARLY }
+
+    private data class OfferSlot(
+        val kind: OfferKind,
+        val badgeRes: Int,
+        val videoRawRes: Int
+    )
+
+    private data class ResolvedOffer(
+        val kind: OfferKind,
+        val isFirstMemberFraming: Boolean,
+        val primaryPriceText: String,
+        val secondaryPriceText: String?,
+        val isTrialEligible: Boolean,
+        val productDetails: ProductDetails,
+        val offerToken: String?
+    )
 
     private lateinit var binding: ActivitySubscriptionBinding
     private lateinit var billingClientWrapper: BillingClientWrapper
@@ -40,18 +66,15 @@ class SubscriptionActivity : AppCompatActivity() {
         "SUBSCRIPTION_STATE_IN_GRACE_PERIOD"
     )
 
-    private data class ResolvedOffer(
-        val badge: String,
-        val isFirstMemberFraming: Boolean,
-        val primaryPriceText: String,
-        val secondaryPriceText: String?,
-        val isTrialEligible: Boolean,
-        val productDetails: ProductDetails,
-        val offerToken: String?,
-        val videoRawRes: Int
+    // Fixed display order/design: one-time, monthly, yearly. Known up front,
+    // independent of whatever Play Billing does or doesn't return.
+    private val slots = listOf(
+        OfferSlot(OfferKind.ONE_TIME, R.string.subscription_offer_badge_onetime, R.raw.monthlynorec),
+        OfferSlot(OfferKind.MONTHLY, R.string.subscription_offer_badge_monthly, R.raw.monthlywrec),
+        OfferSlot(OfferKind.YEARLY, R.string.subscription_offer_badge_yearly, R.raw.yearly)
     )
 
-    private var offers: List<ResolvedOffer> = emptyList()
+    private var resolvedByKind: Map<OfferKind, ResolvedOffer> = emptyMap()
     private var currentOfferIndex = 0
     private val players = mutableListOf<ExoPlayer>()
 
@@ -67,7 +90,12 @@ class SubscriptionActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
 
         binding.btnPrimaryAction.setOnClickListener {
-            val offer = offers.getOrNull(currentOfferIndex) ?: return@setOnClickListener
+            val kind = slots.getOrNull(currentOfferIndex)?.kind ?: return@setOnClickListener
+            val offer = resolvedByKind[kind]
+            if (offer == null) {
+                Toast.makeText(this, getString(R.string.subscription_price_loading), Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             billingClientWrapper.launchPurchaseFlow(this, offer.productDetails, offer.offerToken)
         }
 
@@ -79,8 +107,44 @@ class SubscriptionActivity : AppCompatActivity() {
             }
         })
 
+        setUpPagerShell()
         observeProductDetails()
         checkSubscriptionStatus()
+    }
+
+    /**
+     * Builds the pager and its videos immediately from the static slot list,
+     * with placeholder price text, so the screen never renders blank while
+     * waiting on (or in the absence of) real Play Billing data.
+     */
+    private fun setUpPagerShell() {
+        releasePlayers()
+
+        slots.forEach { slot ->
+            players.add(
+                ExoPlayer.Builder(this).build().apply {
+                    setMediaItem(MediaItem.fromUri("android.resource://$packageName/${slot.videoRawRes}"))
+                    repeatMode = Player.REPEAT_MODE_OFF
+                    prepare()
+                }
+            )
+        }
+
+        binding.pager.adapter = SubscriptionOfferAdapter(buildPages()) { position -> players[position] }
+        binding.pager.setCurrentItem(currentOfferIndex, false)
+        playPage(currentOfferIndex)
+        updatePrimaryActionText()
+    }
+
+    private fun buildPages(): List<SubscriptionOfferPage> = slots.map { slot ->
+        val offer = resolvedByKind[slot.kind]
+        SubscriptionOfferPage(
+            badge = getString(slot.badgeRes),
+            eyebrow = if (offer?.isFirstMemberFraming == true) getString(R.string.subscription_offer_eyebrow_first_members) else "",
+            primaryPriceText = offer?.primaryPriceText ?: getString(R.string.subscription_price_loading),
+            secondaryPriceText = offer?.secondaryPriceText,
+            videoRawRes = slot.videoRawRes
+        )
     }
 
     private fun observeProductDetails() {
@@ -102,31 +166,34 @@ class SubscriptionActivity : AppCompatActivity() {
         }
         val oneTime = productDetailsList.firstOrNull { it.productId == "ontimpurch" }
 
-        // Display order: one-time, monthly, yearly.
-        val resolved = mutableListOf<ResolvedOffer>()
+        val resolved = mutableMapOf<OfferKind, ResolvedOffer>()
 
-        oneTime?.let { resolveOneTimeOffer(it) }?.let { resolved.add(it) }
+        oneTime?.let { resolveOneTimeOffer(it) }?.let { resolved[OfferKind.ONE_TIME] = it }
         resolveSubsOffer(
             monthlyCandidates,
+            kind = OfferKind.MONTHLY,
             badge = getString(R.string.subscription_offer_badge_monthly),
-            periodLabel = getString(R.string.subscription_period_monthly),
-            videoRawRes = R.raw.monthlywrec
-        )?.let { resolved.add(it) }
+            periodLabel = getString(R.string.subscription_period_monthly)
+        )?.let { resolved[OfferKind.MONTHLY] = it }
         resolveSubsOffer(
             yearlyCandidates,
+            kind = OfferKind.YEARLY,
             badge = getString(R.string.subscription_offer_badge_yearly),
-            periodLabel = getString(R.string.subscription_period_yearly),
-            videoRawRes = R.raw.yearly
-        )?.let { resolved.add(it) }
+            periodLabel = getString(R.string.subscription_period_yearly)
+        )?.let { resolved[OfferKind.YEARLY] = it }
 
         if (resolved.isEmpty()) {
             Log.w("SubscriptionActivity", "No offers resolved from ${productDetailsList.size} products")
             return
         }
 
-        offers = resolved
-        currentOfferIndex = 0
-        setUpPager()
+        resolvedByKind = resolved
+
+        // Text-only refresh: real prices replace the "Loading price…"
+        // placeholders without touching the players, so whatever video is
+        // already playing/frozen on the current page isn't restarted.
+        (binding.pager.adapter as? SubscriptionOfferAdapter)?.updatePages(buildPages())
+        updatePrimaryActionText()
     }
 
     /**
@@ -137,9 +204,9 @@ class SubscriptionActivity : AppCompatActivity() {
      */
     private fun resolveSubsOffer(
         candidates: List<ProductDetails>,
+        kind: OfferKind,
         badge: String,
-        periodLabel: String,
-        videoRawRes: Int
+        periodLabel: String
     ): ResolvedOffer? {
         for (pd in candidates) {
             val trialOffer = pd.subscriptionOfferDetails?.firstOrNull { offerDetail ->
@@ -149,14 +216,13 @@ class SubscriptionActivity : AppCompatActivity() {
                 val phases = trialOffer.pricingPhases.pricingPhaseList
                 val basePhase = phases.getOrNull(1)
                 return ResolvedOffer(
-                    badge = badge,
+                    kind = kind,
                     isFirstMemberFraming = true,
                     primaryPriceText = getString(R.string.subscription_trial_free_month),
                     secondaryPriceText = basePhase?.let { getString(R.string.subscription_then_price_format, it.formattedPrice, periodLabel) },
                     isTrialEligible = true,
                     productDetails = pd,
-                    offerToken = trialOffer.offerToken,
-                    videoRawRes = videoRawRes
+                    offerToken = trialOffer.offerToken
                 )
             }
         }
@@ -165,14 +231,13 @@ class SubscriptionActivity : AppCompatActivity() {
         val offer = fallback.subscriptionOfferDetails?.firstOrNull() ?: return null
         val phase = offer.pricingPhases.pricingPhaseList.firstOrNull() ?: return null
         return ResolvedOffer(
-            badge = badge,
+            kind = kind,
             isFirstMemberFraming = false,
             primaryPriceText = phase.formattedPrice,
             secondaryPriceText = null,
             isTrialEligible = false,
             productDetails = fallback,
-            offerToken = offer.offerToken,
-            videoRawRes = videoRawRes
+            offerToken = offer.offerToken
         )
     }
 
@@ -185,44 +250,14 @@ class SubscriptionActivity : AppCompatActivity() {
         val offer = productDetails.oneTimePurchaseOfferDetails ?: return null
 
         return ResolvedOffer(
-            badge = getString(R.string.subscription_offer_badge_onetime),
+            kind = OfferKind.ONE_TIME,
             isFirstMemberFraming = false,
             primaryPriceText = offer.formattedPrice,
             secondaryPriceText = null,
             isTrialEligible = false,
             productDetails = productDetails,
-            offerToken = null, // INAPP products don't use offer tokens.
-            videoRawRes = R.raw.monthlynorec
+            offerToken = null // INAPP products don't use offer tokens.
         )
-    }
-
-    private fun setUpPager() {
-        releasePlayers()
-
-        offers.forEach { offer ->
-            players.add(
-                ExoPlayer.Builder(this).build().apply {
-                    setMediaItem(MediaItem.fromUri("android.resource://$packageName/${offer.videoRawRes}"))
-                    repeatMode = Player.REPEAT_MODE_OFF
-                    prepare()
-                }
-            )
-        }
-
-        val pages = offers.map { offer ->
-            SubscriptionOfferPage(
-                badge = offer.badge,
-                eyebrow = if (offer.isFirstMemberFraming) getString(R.string.subscription_offer_eyebrow_first_members) else "",
-                primaryPriceText = offer.primaryPriceText,
-                secondaryPriceText = offer.secondaryPriceText,
-                videoRawRes = offer.videoRawRes
-            )
-        }
-
-        binding.pager.adapter = SubscriptionOfferAdapter(pages) { position -> players[position] }
-        binding.pager.setCurrentItem(currentOfferIndex, false)
-        playPage(currentOfferIndex)
-        updatePrimaryActionText()
     }
 
     private fun playPage(position: Int) {
@@ -238,8 +273,9 @@ class SubscriptionActivity : AppCompatActivity() {
     }
 
     private fun updatePrimaryActionText() {
-        val offer = offers.getOrNull(currentOfferIndex) ?: return
-        binding.btnPrimaryAction.text = if (offer.isTrialEligible) {
+        val kind = slots.getOrNull(currentOfferIndex)?.kind ?: return
+        val offer = resolvedByKind[kind]
+        binding.btnPrimaryAction.text = if (offer?.isTrialEligible == true) {
             getString(R.string.subscription_start_trial)
         } else {
             getString(R.string.subscription_buy)
