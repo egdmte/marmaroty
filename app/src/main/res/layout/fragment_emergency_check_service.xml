@@ -52,7 +52,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="40dp"
         android:fontFamily="@font/haskoy_bold"
-        android:text="Checking..."
+        tools:text="Checking..."
         android:textColor="@color/black"
         app:layout_constraintBottom_toTopOf="@+id/btnOk"
         app:layout_constraintEnd_toEndOf="parent"

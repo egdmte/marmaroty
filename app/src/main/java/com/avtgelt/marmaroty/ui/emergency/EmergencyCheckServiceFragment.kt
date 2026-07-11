@@ -34,7 +34,7 @@ class EmergencyCheckServiceFragment : Fragment() {
             binding.tvServiceStatus.text = getString(R.string.msg_service_ready)
             binding.btnOk.isEnabled = true
         } else {
-            binding.tvServiceStatus.text = "Accelerometer sensor not found!"
+            binding.tvServiceStatus.text = getString(R.string.msg_accelerometer_not_found)
             binding.btnOk.isEnabled = false
         }
 

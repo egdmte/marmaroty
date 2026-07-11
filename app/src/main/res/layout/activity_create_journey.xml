@@ -55,7 +55,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:fontFamily="@font/haskoy"
-                android:text="Nereye gitmek istersiniz?"
+                android:text="@string/create_journey_subtitle"
                 android:textColor="#80FFFFFF"
                 android:textSize="16sp"
                 app:layout_constraintStart_toStartOf="parent"

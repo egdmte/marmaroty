@@ -613,4 +613,24 @@ Bindiğin durağı otomatik tanı</string>
     <string name="chat_sync_duration_hours_minutes_format">%1$ds %2$ddk</string>
     <string name="chat_sync_duration_minutes_format">%1$ddk</string>
     <string name="voice_missing_line_warning">Sanırsak burası biraz sessiz. Bu hattın seslendirmesi henüz eklenmedi. Uygulamayı kullanmanda bir sorun oluşturmasa da sesli yönergeler alamayacaksın, lütfen güncellemeler için beklemede kal.</string>
+
+    <!-- Localization fixes round 2: previously hardcoded layout XML text -->
+    <string name="create_journey_subtitle">Nereye gitmek istersiniz?</string>
+    <string name="home_saved_routes_title">Kayıtlı Rotaların</string>
+    <string name="home_new_journey_hint">Yeni bir seyahat başlat</string>
+    <string name="home_start_journey_button">Seyahat Başlat</string>
+    <string name="vault_setup_title">Gizlilik Kasası</string>
+    <string name="vault_setup_headline">Kişisel Şifrenizi Oluşturun</string>
+    <string name="vault_setup_description">Bu şifre cihaz verilerinizi şifrelemek için kullanılır. Biz dahil kimse bu verileri şifre olmadan okuyamaz.</string>
+    <string name="vault_setup_hint_password">Gizli Şifre</string>
+    <string name="vault_setup_hint_confirm">Şifreyi Onayla</string>
+    <string name="vault_setup_warning">⚠️ Önemli: Bu şifreyi kaybederseniz şifrelenmiş verilerinize (IMEI, Operatör, Acil Durum Kişileri) bir daha ulaşılamaz.</string>
+    <string name="vault_setup_button_create">Kasayı Oluştur</string>
+    <string name="update_dialog_title">Verileriniz artık uçtan uca şifreli.</string>
+    <string name="update_dialog_subtitle">Marmarotay kişisel olarak tanımlanabilir verilerinizi göremez.</string>
+    <string name="update_dialog_bullet_1">• Kayıtlı rotalar, abonelik durumu ve IMEI gibi veriler artık varsayılan olarak şifrelenmektedir.</string>
+    <string name="update_dialog_bullet_2">• Aile ve Acil Durum hizmetlerini kullanmadan önce bir şifre çözme anahtarı oluşturmanız istenecektir.</string>
+    <string name="update_dialog_bullet_3">• Kayıtlı rotalar ve uygulama etkinlikleri, hataları gidermek ve erişilebilirliği kontrol etmek için Firebase sunucumuza gönderilir.</string>
+    <string name="update_dialog_button_ok">Anladım</string>
+    <string name="msg_accelerometer_not_found">İvmeölçer sensörü bulunamadı!</string>
 </resources>

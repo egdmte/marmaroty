@@ -640,4 +640,24 @@
     <string name="chat_sync_duration_hours_minutes_format">%1$dh %2$dm</string>
     <string name="chat_sync_duration_minutes_format">%1$dm</string>
     <string name="voice_missing_line_warning">Looks like it\'s a little quiet here. Voice guidance for this line hasn\'t been added yet. It won\'t cause any issues using the app, but you won\'t get spoken directions on this line yet — stay tuned for updates.</string>
+
+    <!-- Localization fixes round 2: previously hardcoded layout XML text -->
+    <string name="create_journey_subtitle">Where would you like to go?</string>
+    <string name="home_saved_routes_title">Your Saved Routes</string>
+    <string name="home_new_journey_hint">Start a new journey</string>
+    <string name="home_start_journey_button">Start Journey</string>
+    <string name="vault_setup_title">Privacy Vault</string>
+    <string name="vault_setup_headline">Create Your Personal Password</string>
+    <string name="vault_setup_description">This password is used to encrypt your device data. No one, including us, can read this data without the password.</string>
+    <string name="vault_setup_hint_password">Secret Password</string>
+    <string name="vault_setup_hint_confirm">Confirm Password</string>
+    <string name="vault_setup_warning">⚠️ Important: If you lose this password, your encrypted data (IMEI, Carrier, Emergency Contacts) can never be recovered.</string>
+    <string name="vault_setup_button_create">Create Vault</string>
+    <string name="update_dialog_title">Your data is now end-to-end encrypted.</string>
+    <string name="update_dialog_subtitle">Marmarotay cannot see your personally identifiable data.</string>
+    <string name="update_dialog_bullet_1">• Saved routes, subscription status, and data like IMEI are now encrypted by default.</string>
+    <string name="update_dialog_bullet_2">• You\'ll be asked to create a decryption key before using Family and Emergency services.</string>
+    <string name="update_dialog_bullet_3">• Saved routes and app activity are sent to our Firebase server to fix bugs and check accessibility.</string>
+    <string name="update_dialog_button_ok">Got it</string>
+    <string name="msg_accelerometer_not_found">Accelerometer sensor not found!</string>
 </resources>
