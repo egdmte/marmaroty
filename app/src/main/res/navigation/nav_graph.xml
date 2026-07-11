@@ -10,6 +10,11 @@
         android:label="Ana Sayfa" />
 
     <fragment
+        android:id="@+id/toolsFragment"
+        android:name="com.avtgelt.marmaroty.ui.tools.ToolsFragment"
+        android:label="Araçlar" />
+
+    <fragment
         android:id="@+id/gamesHubFragment"
         android:name="com.avtgelt.marmaroty.ui.game.GamesHubFragment"
         android:label="Oyunlar" />
@@ -82,4 +87,3 @@
     </fragment>
 
 </navigation>
-

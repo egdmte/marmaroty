@@ -660,4 +660,31 @@
     <string name="update_dialog_bullet_3">• Saved routes and app activity are sent to our Firebase server to fix bugs and check accessibility.</string>
     <string name="update_dialog_button_ok">Got it</string>
     <string name="msg_accelerometer_not_found">Accelerometer sensor not found!</string>
+
+    <!-- Tools tab: fare usage, saved-journey cap, widget Pro gating -->
+    <string name="tools_title">Tools</string>
+    <string name="tools_subtitle">Manage your journeys and track your spending</string>
+    <string name="tools_fare_badge_this_month">This month</string>
+    <string name="tools_fare_trip_count_format">%1$d trips</string>
+    <string name="tools_fare_no_trips">No trips yet this month</string>
+    <string name="tools_saved_journeys_title">Saved Journeys</string>
+    <string name="tools_saved_journeys_desc">View and manage your saved routes</string>
+    <string name="tools_spending_title">Spending Analytics &amp; Export</string>
+    <string name="tools_spending_desc">Full history, trends, and PDF/CSV export</string>
+    <string name="tools_pro_badge">Pro</string>
+    <string name="fare_usage_title">Spending</string>
+    <string name="fare_usage_locked_title">Unlock your full spending history</string>
+    <string name="fare_usage_locked_desc">Marmarotay+ unlocks unlimited saved routes, spending analytics, monthly breakdowns, and PDF/CSV export.</string>
+    <string name="fare_usage_upgrade_button">See Marmarotay+</string>
+    <string name="fare_usage_total_spent_label">Total spent</string>
+    <string name="fare_usage_total_trips_label">Total trips</string>
+    <string name="fare_usage_monthly_breakdown_title">Monthly breakdown</string>
+    <string name="fare_usage_export_csv">Export as CSV</string>
+    <string name="fare_usage_export_pdf">Export as PDF</string>
+    <string name="fare_usage_no_history">No completed journeys yet</string>
+    <string name="fare_usage_share_chooser_title">Share export</string>
+    <string name="msg_saved_journey_limit_reached">You\'ve reached the free limit of %1$s saved routes. Upgrade to Marmarotay+ for unlimited routes.</string>
+    <string name="widget_next_format">Next: %1$s (%2$dm)</string>
+    <string name="widget_pro_locked_title">Marmarotay+ feature</string>
+    <string name="widget_pro_locked_desc">Unlock the widget with Marmarotay+</string>
 </resources>

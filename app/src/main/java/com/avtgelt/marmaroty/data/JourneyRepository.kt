@@ -11,8 +11,30 @@ class JourneyRepository(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("saved_journeys", Context.MODE_PRIVATE)
     private val gson = Gson()
 
-    fun saveJourney(start: String, end: String, extraStops: List<String> = emptyList(), lineId: String? = null) {
+    companion object {
+        // Free tier is capped; Pro (Tek Seferlik/Aylık/Yıllık) gets unlimited
+        // saved routes, per the "Sınırsız kayıtlı rota" pricing page perk.
+        const val MAX_FREE_SAVED_JOURNEYS = 3
+    }
+
+    /**
+     * Saves a new favorite route. Returns false without saving if a free-tier
+     * user has already reached MAX_FREE_SAVED_JOURNEYS, so the caller can show
+     * an upsell instead of silently succeeding.
+     */
+    fun saveJourney(
+        start: String,
+        end: String,
+        extraStops: List<String> = emptyList(),
+        lineId: String? = null,
+        isPro: Boolean = false
+    ): Boolean {
         val currentList = getJourneys().toMutableList()
+
+        if (!isPro && currentList.size >= MAX_FREE_SAVED_JOURNEYS) {
+            return false
+        }
+
         val newJourney = SavedJourney(
             id = UUID.randomUUID().toString(),
             startStation = start,
@@ -22,6 +44,7 @@ class JourneyRepository(context: Context) {
         )
         currentList.add(0, newJourney) // Add to top
         saveList(currentList)
+        return true
     }
 
     fun deleteJourney(journeyId: String) {

@@ -633,4 +633,31 @@ Bindiğin durağı otomatik tanı</string>
     <string name="update_dialog_bullet_3">• Kayıtlı rotalar ve uygulama etkinlikleri, hataları gidermek ve erişilebilirliği kontrol etmek için Firebase sunucumuza gönderilir.</string>
     <string name="update_dialog_button_ok">Anladım</string>
     <string name="msg_accelerometer_not_found">İvmeölçer sensörü bulunamadı!</string>
+
+    <!-- Tools tab: fare usage, saved-journey cap, widget Pro gating -->
+    <string name="tools_title">Araçlar</string>
+    <string name="tools_subtitle">Yolculuklarını yönet, harcamalarını takip et</string>
+    <string name="tools_fare_badge_this_month">Bu ay</string>
+    <string name="tools_fare_trip_count_format">%1$d yolculuk</string>
+    <string name="tools_fare_no_trips">Bu ay henüz yolculuk yok</string>
+    <string name="tools_saved_journeys_title">Kayıtlı Rotalar</string>
+    <string name="tools_saved_journeys_desc">Kayıtlı rotalarını görüntüle ve yönet</string>
+    <string name="tools_spending_title">Harcama Analizleri ve Dışa Aktarma</string>
+    <string name="tools_spending_desc">Tüm geçmiş, eğilimler ve PDF/CSV dışa aktarma</string>
+    <string name="tools_pro_badge">Pro</string>
+    <string name="fare_usage_title">Harcamalar</string>
+    <string name="fare_usage_locked_title">Tüm harcama geçmişini aç</string>
+    <string name="fare_usage_locked_desc">Marmarotay+ ile sınırsız kayıtlı rota, harcama analizleri, aylık dökümler ve PDF/CSV dışa aktarma özelliklerinin kilidini aç.</string>
+    <string name="fare_usage_upgrade_button">Marmarotay+\'ı Gör</string>
+    <string name="fare_usage_total_spent_label">Toplam harcama</string>
+    <string name="fare_usage_total_trips_label">Toplam yolculuk</string>
+    <string name="fare_usage_monthly_breakdown_title">Aylık döküm</string>
+    <string name="fare_usage_export_csv">CSV olarak dışa aktar</string>
+    <string name="fare_usage_export_pdf">PDF olarak dışa aktar</string>
+    <string name="fare_usage_no_history">Henüz tamamlanmış yolculuk yok</string>
+    <string name="fare_usage_share_chooser_title">Dışa aktarımı paylaş</string>
+    <string name="msg_saved_journey_limit_reached">Ücretsiz sürümdeki %1$s kayıtlı rota sınırına ulaştın. Sınırsız rota için Marmarotay+\'a geç.</string>
+    <string name="widget_next_format">Sonraki: %1$s (%2$dm)</string>
+    <string name="widget_pro_locked_title">Marmarotay+ özelliği</string>
+    <string name="widget_pro_locked_desc">Widget\'ın kilidini Marmarotay+ ile aç</string>
 </resources>

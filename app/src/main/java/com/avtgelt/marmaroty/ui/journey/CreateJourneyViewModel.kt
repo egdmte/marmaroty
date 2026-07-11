@@ -7,6 +7,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AppData
+import com.avtgelt.marmaroty.data.BillingRepository
 import com.avtgelt.marmaroty.data.Line
 import com.avtgelt.marmaroty.data.Stop
 import com.avtgelt.marmaroty.data.JourneyRepository
@@ -14,6 +15,7 @@ import com.avtgelt.marmaroty.data.JourneyRepository
 class CreateJourneyViewModel(application: Application) : AndroidViewModel(application) {
 
     private val journeyRepository = JourneyRepository(application)
+    private val billingRepository = BillingRepository(application)
 
     private val _nearestStop = MutableLiveData<Stop?>()
     val nearestStop: LiveData<Stop?> = _nearestStop
@@ -148,14 +150,21 @@ class CreateJourneyViewModel(application: Application) : AndroidViewModel(applic
 
         if (startStation != null && endStations.all { it != null } && endStations.isNotEmpty()) {
              val targetList = endStations.filterNotNull().map { it.name }
-             journeyRepository.saveJourney(
+             val isPro = billingRepository.getLocalPlan() != "free"
+             val saved = journeyRepository.saveJourney(
                  start = startStation.name,
                  end = targetList.last(),
                  extraStops = if (targetList.size > 1) targetList.dropLast(1) else emptyList(),
-                 lineId = currentLine.id
+                 lineId = currentLine.id,
+                 isPro = isPro
              )
 
-             _validationMessage.value = R.string.msg_route_saved
+             _validationMessage.value = if (saved) {
+                 R.string.msg_route_saved
+             } else {
+                 R.string.msg_saved_journey_limit_reached
+             }
+             _validationMessageArgs.value = if (saved) null else arrayOf(JourneyRepository.MAX_FREE_SAVED_JOURNEYS.toString())
         } else {
              _validationMessage.value = R.string.msg_stops_invalid_save
         }

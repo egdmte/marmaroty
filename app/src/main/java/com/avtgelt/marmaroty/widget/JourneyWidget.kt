@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.BillingRepository
 import com.avtgelt.marmaroty.service.JourneyService
 import com.avtgelt.marmaroty.ui.main.MainActivity
 
@@ -36,10 +37,22 @@ class JourneyWidget : AppWidgetProvider() {
         val thisWidget = ComponentName(context, JourneyWidget::class.java)
         val allWidgetIds = appWidgetManager.getAppWidgetIds(thisWidget)
 
+        // Widgets are a Marmarotay+ (Pro) perk per the pricing page — free
+        // users see an upsell instead of live journey data.
+        val isPro = BillingRepository(context).getLocalPlan() != "free"
+
         for (widgetId in allWidgetIds) {
             val views = getRemoteViews(context)
-            views.setTextViewText(R.id.widget_tv_current, current)
-            views.setTextViewText(R.id.widget_tv_next, "Sonraki: $next (${distance.toInt()}m)")
+            if (isPro) {
+                views.setTextViewText(R.id.widget_tv_current, current)
+                views.setTextViewText(
+                    R.id.widget_tv_next,
+                    context.getString(R.string.widget_next_format, next, distance.toInt())
+                )
+            } else {
+                views.setTextViewText(R.id.widget_tv_current, context.getString(R.string.widget_pro_locked_title))
+                views.setTextViewText(R.id.widget_tv_next, context.getString(R.string.widget_pro_locked_desc))
+            }
 
             appWidgetManager.updateAppWidget(widgetId, views)
         }
@@ -47,7 +60,14 @@ class JourneyWidget : AppWidgetProvider() {
 
     companion object {
         fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
+            val isPro = BillingRepository(context).getLocalPlan() != "free"
             val views = getRemoteViews(context)
+
+            if (!isPro) {
+                views.setTextViewText(R.id.widget_tv_current, context.getString(R.string.widget_pro_locked_title))
+                views.setTextViewText(R.id.widget_tv_next, context.getString(R.string.widget_pro_locked_desc))
+            }
+
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
 
