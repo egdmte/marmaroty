@@ -5,6 +5,10 @@ import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.viewpager2.widget.ViewPager2
 import com.android.billingclient.api.ProductDetails
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.billing.BillingClientWrapper
@@ -13,10 +17,11 @@ import com.avtgelt.marmaroty.databinding.ActivitySubscriptionBinding
 import kotlinx.coroutines.launch
 
 /**
- * Single-focus subscription carousel: shows exactly one offer at a time
- * (Aylık -> Yıllık -> Tek Seferlik -> back to Aylık via "Diğer planlar"),
- * matching the originally planned design rather than a scrolling list of
- * all plans at once.
+ * Swipeable subscription carousel: one page per offer (Tek Seferlik -> Aylık
+ * -> Yıllık), each with its own short looping meter video reinforcing the
+ * tier, mirroring the AlarmDistanceActivity pattern (ViewPager2 + one
+ * dedicated ExoPlayer per page, played from the start whenever a page becomes
+ * visible and left frozen on its last frame otherwise).
  *
  * Trial/first-time-discount eligibility is read directly from what Google
  * actually returns for the current signed-in Play Store account, not
@@ -42,11 +47,13 @@ class SubscriptionActivity : AppCompatActivity() {
         val secondaryPriceText: String?,
         val isTrialEligible: Boolean,
         val productDetails: ProductDetails,
-        val offerToken: String?
+        val offerToken: String?,
+        val videoRawRes: Int
     )
 
     private var offers: List<ResolvedOffer> = emptyList()
     private var currentOfferIndex = 0
+    private val players = mutableListOf<ExoPlayer>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,17 +66,18 @@ class SubscriptionActivity : AppCompatActivity() {
 
         binding.btnBack.setOnClickListener { finish() }
 
-        binding.btnOtherPlans.setOnClickListener {
-            if (offers.isNotEmpty()) {
-                currentOfferIndex = (currentOfferIndex + 1) % offers.size
-                renderCurrentOffer()
-            }
-        }
-
         binding.btnPrimaryAction.setOnClickListener {
             val offer = offers.getOrNull(currentOfferIndex) ?: return@setOnClickListener
             billingClientWrapper.launchPurchaseFlow(this, offer.productDetails, offer.offerToken)
         }
+
+        binding.pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                currentOfferIndex = position
+                playPage(position)
+                updatePrimaryActionText()
+            }
+        })
 
         observeProductDetails()
         checkSubscriptionStatus()
@@ -94,15 +102,22 @@ class SubscriptionActivity : AppCompatActivity() {
         }
         val oneTime = productDetailsList.firstOrNull { it.productId == "ontimpurch" }
 
+        // Display order: one-time, monthly, yearly.
         val resolved = mutableListOf<ResolvedOffer>()
 
-        resolveSubsOffer(monthlyCandidates, badge = getString(R.string.subscription_offer_badge_monthly), periodLabel = getString(R.string.subscription_period_monthly))?.let {
-            resolved.add(it)
-        }
-        resolveSubsOffer(yearlyCandidates, badge = getString(R.string.subscription_offer_badge_yearly), periodLabel = getString(R.string.subscription_period_yearly))?.let {
-            resolved.add(it)
-        }
         oneTime?.let { resolveOneTimeOffer(it) }?.let { resolved.add(it) }
+        resolveSubsOffer(
+            monthlyCandidates,
+            badge = getString(R.string.subscription_offer_badge_monthly),
+            periodLabel = getString(R.string.subscription_period_monthly),
+            videoRawRes = R.raw.monthlywrec
+        )?.let { resolved.add(it) }
+        resolveSubsOffer(
+            yearlyCandidates,
+            badge = getString(R.string.subscription_offer_badge_yearly),
+            periodLabel = getString(R.string.subscription_period_yearly),
+            videoRawRes = R.raw.yearly
+        )?.let { resolved.add(it) }
 
         if (resolved.isEmpty()) {
             Log.w("SubscriptionActivity", "No offers resolved from ${productDetailsList.size} products")
@@ -111,7 +126,7 @@ class SubscriptionActivity : AppCompatActivity() {
 
         offers = resolved
         currentOfferIndex = 0
-        renderCurrentOffer()
+        setUpPager()
     }
 
     /**
@@ -123,7 +138,8 @@ class SubscriptionActivity : AppCompatActivity() {
     private fun resolveSubsOffer(
         candidates: List<ProductDetails>,
         badge: String,
-        periodLabel: String
+        periodLabel: String,
+        videoRawRes: Int
     ): ResolvedOffer? {
         for (pd in candidates) {
             val trialOffer = pd.subscriptionOfferDetails?.firstOrNull { offerDetail ->
@@ -139,7 +155,8 @@ class SubscriptionActivity : AppCompatActivity() {
                     secondaryPriceText = basePhase?.let { getString(R.string.subscription_then_price_format, it.formattedPrice, periodLabel) },
                     isTrialEligible = true,
                     productDetails = pd,
-                    offerToken = trialOffer.offerToken
+                    offerToken = trialOffer.offerToken,
+                    videoRawRes = videoRawRes
                 )
             }
         }
@@ -154,7 +171,8 @@ class SubscriptionActivity : AppCompatActivity() {
             secondaryPriceText = null,
             isTrialEligible = false,
             productDetails = fallback,
-            offerToken = offer.offerToken
+            offerToken = offer.offerToken,
+            videoRawRes = videoRawRes
         )
     }
 
@@ -173,29 +191,64 @@ class SubscriptionActivity : AppCompatActivity() {
             secondaryPriceText = null,
             isTrialEligible = false,
             productDetails = productDetails,
-            offerToken = null // INAPP products don't use offer tokens.
+            offerToken = null, // INAPP products don't use offer tokens.
+            videoRawRes = R.raw.monthlynorec
         )
     }
 
-    private fun renderCurrentOffer() {
-        val offer = offers.getOrNull(currentOfferIndex) ?: return
+    private fun setUpPager() {
+        releasePlayers()
 
-        binding.tvOfferBadge.text = offer.badge
-        binding.tvOfferEyebrow.text = if (offer.isFirstMemberFraming) {
-            getString(R.string.subscription_offer_eyebrow_first_members)
-        } else {
-            ""
+        offers.forEach { offer ->
+            players.add(
+                ExoPlayer.Builder(this).build().apply {
+                    setMediaItem(MediaItem.fromUri("android.resource://$packageName/${offer.videoRawRes}"))
+                    repeatMode = Player.REPEAT_MODE_OFF
+                    prepare()
+                }
+            )
         }
-        binding.tvOfferPrimaryPrice.text = offer.primaryPriceText
-        binding.tvOfferSecondaryPrice.text = offer.secondaryPriceText ?: ""
-        binding.tvOfferSecondaryPrice.visibility =
-            if (offer.secondaryPriceText != null) android.view.View.VISIBLE else android.view.View.GONE
 
+        val pages = offers.map { offer ->
+            SubscriptionOfferPage(
+                badge = offer.badge,
+                eyebrow = if (offer.isFirstMemberFraming) getString(R.string.subscription_offer_eyebrow_first_members) else "",
+                primaryPriceText = offer.primaryPriceText,
+                secondaryPriceText = offer.secondaryPriceText,
+                videoRawRes = offer.videoRawRes
+            )
+        }
+
+        binding.pager.adapter = SubscriptionOfferAdapter(pages) { position -> players[position] }
+        binding.pager.setCurrentItem(currentOfferIndex, false)
+        playPage(currentOfferIndex)
+        updatePrimaryActionText()
+    }
+
+    private fun playPage(position: Int) {
+        players.forEachIndexed { index, player ->
+            if (index == position) {
+                player.seekTo(0)
+                player.playWhenReady = true
+            } else {
+                player.playWhenReady = false
+                player.seekTo(0)
+            }
+        }
+    }
+
+    private fun updatePrimaryActionText() {
+        val offer = offers.getOrNull(currentOfferIndex) ?: return
         binding.btnPrimaryAction.text = if (offer.isTrialEligible) {
             getString(R.string.subscription_start_trial)
         } else {
             getString(R.string.subscription_buy)
         }
+    }
+
+    private fun releasePlayers() {
+        players.forEach { it.release() }
+        players.clear()
     }
 
     private fun checkSubscriptionStatus() {
@@ -217,6 +270,7 @@ class SubscriptionActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        releasePlayers()
         super.onDestroy()
         billingClientWrapper.endConnection()
     }
