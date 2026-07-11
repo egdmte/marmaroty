@@ -17,7 +17,6 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:gravity="center_vertical"
         android:padding="16dp">
 
         <TextView
@@ -32,11 +31,15 @@
             android:maxLines="2"
             android:ellipsize="end" />
 
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
         <ImageView
             android:id="@+id/ivArrow"
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:layout_marginTop="6dp"
             android:layout_marginBottom="6dp"
             android:src="@drawable/ic_diag_arrow_down_left"
             app:tint="#4DFFFFFF" />
@@ -58,7 +61,7 @@
             android:id="@+id/tvRouteDetails"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:fontFamily="@font/haskoy"
             android:textColor="#4DFFFFFF"
             android:textSize="10sp"
