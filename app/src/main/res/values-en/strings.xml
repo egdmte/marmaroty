@@ -240,6 +240,7 @@
     <string name="edit_profile">Edit Profile</string>
     <string name="sync_do">Synchronize</string>
     <string name="download_info">Download My Data (JSON)</string>
+    <string name="import_data">Import Data (JSON)</string>
     <string name="accountsafety">ACCOUNT SAFETY</string>
     <string name="logout">Log Out</string>
     <string name="delete_account">Delete My Account</string>
@@ -337,6 +338,10 @@
     <string name="msg_sync_completed">Synchronization completed.</string>
     <string name="msg_sync_error">Error occurred during synchronization.</string>
     <string name="msg_export_error">Export error: %1$s</string>
+    <string name="msg_export_error_detail">Export error: %1$s</string>
+    <string name="msg_import_error_detail">Import error: %1$s</string>
+    <string name="msg_import_success">Your data has been restored.</string>
+    <string name="msg_import_invalid_file">This doesn\'t look like a Marmarotay export file.</string>
     <string name="msg_account_deleted">Your account has been deleted.</string>
     <string name="msg_account_delete_error">Account could not be deleted. Please log in again and try.</string>
     <string name="msg_data_send_error">Data could not be sent: Firebase error.</string>

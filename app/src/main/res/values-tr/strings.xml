@@ -364,6 +364,10 @@ Bindiğin durağı otomatik tanı</string>
     <string name="msg_account_deleted">Hesap silindi.</string>
     <string name="msg_device_not_found">Cihaz bulunamadı.</string>
     <string name="msg_export_error">Dışa aktarma hatası.</string>
+    <string name="msg_export_error_detail">Dışa aktarma hatası: %1$s</string>
+    <string name="msg_import_error_detail">İçe aktarma hatası: %1$s</string>
+    <string name="msg_import_success">Verileriniz geri yüklendi.</string>
+    <string name="msg_import_invalid_file">Bu bir Marmarotay dışa aktarma dosyasına benzemiyor.</string>
     <string name="msg_journey_starting">Yolculuk başlatılıyor...</string>
     <string name="msg_journey_stopped">Yolculuk bitti.</string>
     <string name="msg_location_permission_denied">Konum izni verilmedi.</string>
@@ -575,6 +579,7 @@ Bindiğin durağı otomatik tanı</string>
     <!-- Localization fixes: previously missing Turkish translations -->
     <string name="exit">Çıkış</string>
     <string name="download_info">Verilerimi İndir (JSON)</string>
+    <string name="import_data">Verilerimi İçe Aktar (JSON)</string>
     <string name="feedback_thanks">Geri bildiriminiz için teşekkürler!</string>
     <string name="msg_feedback_fail">Geri bildirim gönderilemedi.</string>
     <string name="msg_data_send_error">Veri gönderim hatası.</string>

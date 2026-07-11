@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Marmaroty</string>
     <string name="download_info">Download My Data (JSON)</string>
+    <string name="import_data">Import Data (JSON)</string>
     <string name="msg_profile_update_error">Error: %1$s</string>
     <string name="sec_debugger_body">Debugger detected.</string>
     <string name="sec_adb_body">USB debugging is enabled.</string>
@@ -287,6 +288,10 @@
     <string name="msg_account_deleted">Deleted.</string>
     <string name="msg_device_not_found">Not found.</string>
     <string name="msg_export_error">Export error.</string>
+    <string name="msg_export_error_detail">Export error: %1$s</string>
+    <string name="msg_import_error_detail">Import error: %1$s</string>
+    <string name="msg_import_success">Your data has been restored.</string>
+    <string name="msg_import_invalid_file">This doesn\'t look like a Marmarotay export file.</string>
     <string name="msg_journey_starting">Starting...</string>
     <string name="msg_journey_stopped">Stopped.</string>
     <string name="msg_location_permission_denied">Denied.</string>

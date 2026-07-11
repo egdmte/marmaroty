@@ -1,19 +1,20 @@
 package com.avtgelt.marmaroty.ui.settings
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.data.local.AppDatabase
 import com.avtgelt.marmaroty.ui.auth.LoginActivity
-import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -29,6 +30,13 @@ class AccountActivity : BaseActivity() {
 
     private val avarIdRepo by lazy { AvarIdRepository(applicationContext) }
     private val BASE_URL = "https://api.avartech.net/api"
+
+    // Lets the user pick a previously-exported .json file to restore.
+    // Registered here (not lazily inside the click listener) because
+    // registerForActivityResult must be called before onCreate/onStart.
+    private val importFileLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importData(uri)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,6 +74,10 @@ class AccountActivity : BaseActivity() {
 
         findViewById<LinearLayout>(R.id.btnExport).setOnClickListener {
             exportData()
+        }
+
+        findViewById<LinearLayout>(R.id.btnImport).setOnClickListener {
+            importFileLauncher.launch(arrayOf("application/json"))
         }
 
         findViewById<LinearLayout>(R.id.btnSignOut).setOnClickListener {
@@ -181,22 +193,52 @@ class AccountActivity : BaseActivity() {
         }
     }
 
+    /**
+     * Downloads the real account export from the backend (profile fields,
+     * linked Marmarotay links, notifications — see GET /users/me/export)
+     * and hands it to the share sheet so the user can save it wherever they
+     * like. This used to just dump the local Room journey history under an
+     * "export" label, which wasn't actually the account data export at all.
+     */
     private fun exportData() {
         CoroutineScope(Dispatchers.IO).launch {
-            val dao = AppDatabase.getDatabase(applicationContext).journeyDao()
-            val allJourneys = dao.getAllJourneysSync()
+            val accessToken = avarIdRepo.getAccessToken()
+            if (accessToken == null) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@AccountActivity, R.string.msg_please_login_avar, Toast.LENGTH_SHORT).show()
+                }
+                return@launch
+            }
 
-            val gson = Gson()
-            val jsonData = gson.toJson(allJourneys)
+            try {
+                val url = URL("$BASE_URL/users/me/export")
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    setRequestProperty("Authorization", "Bearer $accessToken")
+                    connectTimeout = 15_000
+                    readTimeout = 15_000
+                }
 
-            withContext(Dispatchers.Main) {
-                try {
-                    val fileName = "marmaroty_backup_${System.currentTimeMillis()}.json"
-                    val file = File(getExternalFilesDir(null), fileName)
-                    FileWriter(file).use { it.write(jsonData) }
+                val responseCode = conn.responseCode
+                if (responseCode != 200) {
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@AccountActivity, getString(R.string.msg_export_error_detail, "HTTP $responseCode"), Toast.LENGTH_SHORT).show()
+                    }
+                    return@launch
+                }
+
+                val jsonData = conn.inputStream.bufferedReader().use { it.readText() }
+                val handle = avarIdRepo.getSavedUser()?.username?.takeIf { it.isNotBlank() } ?: "export"
+                val fileName = "marmarotay-data-$handle.json"
+                val file = File(getExternalFilesDir(null), fileName)
+                FileWriter(file).use { it.write(jsonData) }
+
+                withContext(Dispatchers.Main) {
                     shareFile(file)
-                } catch (e: Exception) {
-                    Toast.makeText(this@AccountActivity, getString(R.string.msg_export_error, e.message), Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@AccountActivity, getString(R.string.msg_export_error_detail, e.message), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -213,6 +255,79 @@ class AccountActivity : BaseActivity() {
         intent.putExtra(Intent.EXTRA_STREAM, uri)
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         startActivity(Intent.createChooser(intent, getString(R.string.download_info)))
+    }
+
+    /**
+     * Restores a previously-exported .json file by POSTing it back to
+     * /users/me/import. The backend is responsible for only ever writing
+     * into the requesting user's own account (see the endpoint's own
+     * comments) — the client doesn't get to say whose data this is.
+     */
+    private fun importData(uri: Uri) {
+        CoroutineScope(Dispatchers.IO).launch {
+            val accessToken = avarIdRepo.getAccessToken()
+            if (accessToken == null) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@AccountActivity, R.string.msg_please_login_avar, Toast.LENGTH_SHORT).show()
+                }
+                return@launch
+            }
+
+            try {
+                val jsonData = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                if (jsonData.isNullOrBlank()) {
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@AccountActivity, R.string.msg_import_invalid_file, Toast.LENGTH_SHORT).show()
+                    }
+                    return@launch
+                }
+
+                // Quick sanity check before sending anything to the server -
+                // must at least look like a file this app exported.
+                val looksValid = try {
+                    JSONObject(jsonData).has("user")
+                } catch (e: Exception) {
+                    false
+                }
+                if (!looksValid) {
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@AccountActivity, R.string.msg_import_invalid_file, Toast.LENGTH_SHORT).show()
+                    }
+                    return@launch
+                }
+
+                val url = URL("$BASE_URL/users/me/import")
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    setRequestProperty("Content-Type", "application/json")
+                    setRequestProperty("Authorization", "Bearer $accessToken")
+                    doOutput = true
+                    connectTimeout = 20_000
+                    readTimeout = 20_000
+                }
+                OutputStreamWriter(conn.outputStream).use { it.write(jsonData) }
+
+                val responseCode = conn.responseCode
+                withContext(Dispatchers.Main) {
+                    if (responseCode == 200) {
+                        Toast.makeText(this@AccountActivity, R.string.msg_import_success, Toast.LENGTH_SHORT).show()
+                        setupUI()
+                    } else {
+                        val errText = conn.errorStream?.bufferedReader()?.readText() ?: ""
+                        val errMsg = runCatching { JSONObject(errText).optString("error") }.getOrNull()
+                        Toast.makeText(
+                            this@AccountActivity,
+                            errMsg?.takeIf { it.isNotBlank() } ?: getString(R.string.msg_import_error_detail, "HTTP $responseCode"),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@AccountActivity, getString(R.string.msg_import_error_detail, e.message), Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 
     private fun showDeleteAccountDialog() {
