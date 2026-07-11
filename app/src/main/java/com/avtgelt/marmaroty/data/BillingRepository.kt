@@ -18,8 +18,18 @@ class BillingRepository(private val context: Context) {
     fun getLocalPlan(): String = prefs.getString("current_plan", "free") ?: "free"
 
     private fun saveLocalPlan(plan: String) {
-        prefs.edit().putString("current_plan", plan).apply()
+        prefs.edit().putString("current_plan", normalizePlan(plan)).apply()
     }
+
+    /**
+     * The backend omits the "plan" field entirely for a free user rather than
+     * sending "free" explicitly. org.json's optString("plan") then returns ""
+     * (not null) for that case, and "" != "free" reads as Pro everywhere
+     * getLocalPlan() is checked. Normalize any blank/whitespace plan to
+     * "free" before it ever reaches the cache, so a missing or unexpected
+     * field fails closed instead of silently unlocking every Pro feature.
+     */
+    private fun normalizePlan(plan: String): String = plan.trim().ifBlank { "free" }
 
     suspend fun linkPurchase(productId: String, purchaseToken: String): BillingResult = withContext(Dispatchers.IO) {
         val accessToken = avarIdRepo.getAccessToken()
@@ -52,7 +62,7 @@ class BillingRepository(private val context: Context) {
 
             if (responseCode == 200) {
                 val json = JSONObject(responseText)
-                val plan = json.optString("plan")
+                val plan = normalizePlan(json.optString("plan"))
                 saveLocalPlan(plan)
                 BillingResult.Success(
                     plan = plan,
@@ -91,7 +101,7 @@ class BillingRepository(private val context: Context) {
 
             if (responseCode == 200) {
                 val json = JSONObject(responseText)
-                val plan = json.optString("plan")
+                val plan = normalizePlan(json.optString("plan"))
                 saveLocalPlan(plan)
                 BillingResult.Success(
                     plan = plan,
