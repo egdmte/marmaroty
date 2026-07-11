@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.widget.RemoteViews
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.BillingRepository
@@ -38,37 +39,56 @@ class JourneyWidget : AppWidgetProvider() {
         val allWidgetIds = appWidgetManager.getAppWidgetIds(thisWidget)
 
         // Widgets are a Marmarotay+ (Pro) perk per the pricing page — free
-        // users see an upsell instead of live journey data.
-        val isPro = BillingRepository(context).getLocalPlan() != "free"
+        // users see an upsell instead of live journey data. If the plan
+        // check itself fails for any reason, fail closed to the free/locked
+        // view rather than letting an uncaught exception crash the widget
+        // provider (which is what leaves a widget stuck showing "Problem
+        // loading widget" until it's removed and re-added).
+        val isPro = isProSafe(context)
 
         for (widgetId in allWidgetIds) {
-            val views = getRemoteViews(context)
-            if (isPro) {
-                views.setTextViewText(R.id.widget_tv_current, current)
-                views.setTextViewText(
-                    R.id.widget_tv_next,
-                    context.getString(R.string.widget_next_format, next, distance.toInt())
-                )
-            } else {
-                views.setTextViewText(R.id.widget_tv_current, context.getString(R.string.widget_pro_locked_title))
-                views.setTextViewText(R.id.widget_tv_next, context.getString(R.string.widget_pro_locked_desc))
-            }
+            try {
+                val views = getRemoteViews(context)
+                if (isPro) {
+                    views.setTextViewText(R.id.widget_tv_current, current)
+                    views.setTextViewText(
+                        R.id.widget_tv_next,
+                        context.getString(R.string.widget_next_format, next, distance.toInt())
+                    )
+                } else {
+                    views.setTextViewText(R.id.widget_tv_current, context.getString(R.string.widget_pro_locked_title))
+                    views.setTextViewText(R.id.widget_tv_next, context.getString(R.string.widget_pro_locked_desc))
+                }
 
-            appWidgetManager.updateAppWidget(widgetId, views)
+                appWidgetManager.updateAppWidget(widgetId, views)
+            } catch (e: Exception) {
+                Log.e("JourneyWidget", "Failed to update widget $widgetId", e)
+            }
         }
     }
 
     companion object {
+        private fun isProSafe(context: Context): Boolean = try {
+            BillingRepository(context).getLocalPlan() != "free"
+        } catch (e: Exception) {
+            Log.e("JourneyWidget", "getLocalPlan failed, defaulting to free", e)
+            false
+        }
+
         fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
-            val isPro = BillingRepository(context).getLocalPlan() != "free"
-            val views = getRemoteViews(context)
+            try {
+                val isPro = isProSafe(context)
+                val views = getRemoteViews(context)
 
-            if (!isPro) {
-                views.setTextViewText(R.id.widget_tv_current, context.getString(R.string.widget_pro_locked_title))
-                views.setTextViewText(R.id.widget_tv_next, context.getString(R.string.widget_pro_locked_desc))
+                if (!isPro) {
+                    views.setTextViewText(R.id.widget_tv_current, context.getString(R.string.widget_pro_locked_title))
+                    views.setTextViewText(R.id.widget_tv_next, context.getString(R.string.widget_pro_locked_desc))
+                }
+
+                appWidgetManager.updateAppWidget(appWidgetId, views)
+            } catch (e: Exception) {
+                Log.e("JourneyWidget", "Failed to update widget $appWidgetId", e)
             }
-
-            appWidgetManager.updateAppWidget(appWidgetId, views)
         }
 
         private fun getRemoteViews(context: Context): RemoteViews {
