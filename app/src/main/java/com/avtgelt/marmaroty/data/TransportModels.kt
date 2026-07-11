@@ -1,6 +1,9 @@
 //TOUCHED: 1
 package com.avtgelt.marmaroty.data
 
+import android.content.Context
+import com.avtgelt.marmaroty.R
+
 // 1. Şehir Modeli
 data class City(
     val id: String, // "istanbul", "kocaeli"
@@ -34,9 +37,25 @@ data class Stop(
 )
 
 // 5. İstasyon Tarife Modeli
+// Direction is a code, not display text, so it can be localized at render
+// time instead of being baked into every row as hardcoded Turkish.
+enum class ScheduleDirection {
+    TOWARDS_HALKALI,
+    TOWARDS_GEBZE,
+    ARRIVAL_HALKALI,
+    ARRIVAL_GEBZE;
+
+    fun localizedLabel(context: Context): String = when (this) {
+        TOWARDS_HALKALI -> context.getString(R.string.station_direction_halkali)
+        TOWARDS_GEBZE -> context.getString(R.string.station_direction_gebze)
+        ARRIVAL_HALKALI -> context.getString(R.string.schedule_arrival_format, "Halkalı")
+        ARRIVAL_GEBZE -> context.getString(R.string.schedule_arrival_format, "Gebze")
+    }
+}
+
 data class StationSchedule(
     val stationName: String,
-    val direction: String, // "Halkalı Yönüne" veya "Gebze Yönüne"
+    val direction: ScheduleDirection,
     val firstTrain: String,
     val lastTrain: String,
     val weekendLastTrain: String

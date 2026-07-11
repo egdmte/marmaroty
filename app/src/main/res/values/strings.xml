@@ -363,6 +363,7 @@
     <string name="shortcut_start_trip_short">Start</string>
     <string name="station_direction_gebze">Gebze</string>
     <string name="station_direction_halkali">Halkali</string>
+    <string name="schedule_arrival_format">%1$s Arrival</string>
     <string name="station_name_placeholder">Station Name</string>
     <string name="station_status_calm">Calm</string>
     <string name="station_status_crowded">Crowded</string>

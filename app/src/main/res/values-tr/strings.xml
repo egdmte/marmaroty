@@ -435,6 +435,7 @@ Bindiğin durağı otomatik tanı</string>
     <string name="shortcut_start_trip_short">Başlat</string>
     <string name="station_direction_gebze">Gebze Yönü</string>
     <string name="station_direction_halkali">Halkalı Yönü</string>
+    <string name="schedule_arrival_format">%1$s Varış</string>
     <string name="station_name_placeholder">Durak Adı</string>
     <string name="station_status_calm">Sakin</string>
     <string name="station_status_crowded">Kalabalık</string>

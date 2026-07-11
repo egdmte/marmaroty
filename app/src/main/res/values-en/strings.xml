@@ -431,6 +431,7 @@
 
     <string name="station_times_header">SCHEDULE TIMES (FIRST / LAST)</string>
     <string name="station_direction_gebze">Towards Gebze</string>
+    <string name="schedule_arrival_format">%1$s Arrival</string>
     <string name="station_weekend_extra">Weekend: Extra Trips Available</string>
 
     <!-- Alarm Activity -->
