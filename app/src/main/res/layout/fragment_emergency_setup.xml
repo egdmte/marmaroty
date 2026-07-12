@@ -6,26 +6,43 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:padding="24dp"
         android:background="?android:attr/colorBackground">
 
-        <ImageView
-            android:id="@+id/ivMainIcon"
-            android:layout_width="140dp"
-            android:layout_height="140dp"
-            android:layout_marginTop="48dp"
-            android:contentDescription="@string/content_desc_logo"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
+        <!-- Hero video: bleeds under the status bar on purpose, roughly the
+             top half of the screen, like the fall-alert reference. The scrim
+             underneath just keeps the status bar icons legible regardless of
+             what's playing behind them. -->
+        <FrameLayout
+            android:id="@+id/videoHero"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_layers"
-            app:tint="#E53935" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHeight_percent="0.45">
+
+            <androidx.media3.ui.PlayerView
+                android:id="@+id/playerViewDemo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:use_controller="false"
+                app:resize_mode="zoom"
+                app:surface_type="texture_view"
+                android:background="@android:color/black" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="90dp"
+                android:background="@drawable/gradient_scrim_top" />
+
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tvTitle"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="28dp"
+            android:layout_marginHorizontal="24dp"
             android:fontFamily="@font/haskoy_bold"
             android:text="@string/emergency_setup_title"
             android:textAlignment="center"
@@ -33,13 +50,14 @@
             android:textSize="24sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/ivMainIcon" />
+            app:layout_constraintTop_toBottomOf="@+id/videoHero" />
 
         <TextView
             android:id="@+id/tvDescription"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:layout_marginHorizontal="24dp"
             android:fontFamily="@font/haskoy_medium"
             android:text="@string/emergency_setup_desc"
             android:textAlignment="center"
@@ -49,115 +67,12 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvTitle" />
 
-        <androidx.core.widget.NestedScrollView
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="40dp"
-            android:layout_marginBottom="24dp"
-            android:clipToPadding="false"
-            app:layout_constraintBottom_toTopOf="@+id/btnEnable"
-            app:layout_constraintTop_toBottomOf="@+id/tvDescription">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <!-- Özellik Maddeleri -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="?attr/colorSurface"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="2dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:contentDescription="@null"
-                        app:srcCompat="@drawable/ic_nearby_devices"
-                        app:tint="#E53935" />
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:fontFamily="@font/haskoy_medium"
-                        android:text="@string/emergency_perm_call_desc"
-                        android:textColor="?android:attr/textColorPrimary"
-                        android:textSize="13sp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="?attr/colorSurface"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="2dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:contentDescription="@null"
-                        app:srcCompat="@drawable/ic_location"
-                        app:tint="#E53935" />
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:fontFamily="@font/haskoy_medium"
-                        android:text="@string/emergency_sensors_desc"
-                        android:textColor="?android:attr/textColorPrimary"
-                        android:textSize="13sp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="?attr/colorSurface"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="2dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:contentDescription="@null"
-                        app:srcCompat="@drawable/ic_lock"
-                        app:tint="#E53935" />
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:fontFamily="@font/haskoy_medium"
-                        android:text="@string/emergency_privacy_desc"
-                        android:textColor="?android:attr/textColorPrimary"
-                        android:textSize="13sp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-        </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEnable"
             android:layout_width="match_parent"
             android:layout_height="64dp"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginBottom="24dp"
             android:backgroundTint="#E53935"
             android:fontFamily="@font/haskoy_bold"
             android:text="@string/btn_enable"
