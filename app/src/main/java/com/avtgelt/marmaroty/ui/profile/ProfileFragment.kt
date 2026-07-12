@@ -14,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.ui.auth.LoginActivity
+import com.avtgelt.marmaroty.ui.family.FamilyActivity
 import com.avtgelt.marmaroty.ui.settings.SettingsActivity
 
 class ProfileFragment : Fragment() {
@@ -49,6 +50,10 @@ class ProfileFragment : Fragment() {
 
         view.findViewById<View>(R.id.btnEmergencySetup).setOnClickListener {
             findNavController().navigate(R.id.emergencySetupFragment)
+        }
+
+        view.findViewById<View>(R.id.btnFamily).setOnClickListener {
+            startActivity(Intent(requireContext(), FamilyActivity::class.java))
         }
 
         view.findViewById<View>(R.id.btnLogout).setOnClickListener {

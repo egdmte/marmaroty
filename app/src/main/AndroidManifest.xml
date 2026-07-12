@@ -199,7 +199,10 @@
             android:launchMode="singleInstance"
             android:theme="@style/Theme.Marmaroty.NoActionBar" />
 
-
+        <activity
+            android:name=".ui.family.FamilyActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Marmaroty.NoActionBar" />
 
         <service
             android:name=".service.JourneyService"
