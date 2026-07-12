@@ -6,6 +6,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.avtgelt.marmaroty.R
@@ -25,6 +28,16 @@ class ProfileFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        // Same status-bar-aware top padding as MainFragment/ToolsFragment, so
+        // the "Profil" title sits at the same height as "Good evening" and
+        // "Araçlar" instead of tucking right under the status bar.
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, windowInsets ->
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val density = resources.displayMetrics.density
+            v.updatePadding(top = insets.top + (24 * density).toInt())
+            WindowInsetsCompat.CONSUMED
+        }
 
         view.findViewById<View>(R.id.btnLogin).setOnClickListener {
             startActivity(Intent(requireContext(), LoginActivity::class.java))
