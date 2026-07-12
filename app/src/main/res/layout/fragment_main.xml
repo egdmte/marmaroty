@@ -33,7 +33,7 @@
         android:id="@+id/tvWeather"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="80dp"
+        android:layout_marginTop="24dp"
         android:fontFamily="@font/haskoy"
         android:textColor="#80FFFFFF"
         android:textSize="14sp"
