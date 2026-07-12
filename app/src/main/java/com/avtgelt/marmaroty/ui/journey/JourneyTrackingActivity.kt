@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.avtgelt.marmaroty.JourneyAdapter
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.AppData
 import com.avtgelt.marmaroty.data.Station
 import com.avtgelt.marmaroty.service.JourneyService
@@ -48,6 +49,7 @@ class JourneyTrackingActivity : AppCompatActivity(), JourneyAdapter.OnStationCha
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_journey_tracking)
+        applyTopSystemBarPadding()
 
         // Aktif yolculukta ekranın kapanmaması (ayara bağlı)
         val prefs = getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
@@ -161,4 +163,4 @@ class JourneyTrackingActivity : AppCompatActivity(), JourneyAdapter.OnStationCha
             layoutManager.scrollToPositionWithOffset(position, 0)
         }
     }
-}
+}

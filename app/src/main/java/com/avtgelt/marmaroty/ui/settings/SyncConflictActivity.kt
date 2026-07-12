@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.SyncManager
 
 class SyncConflictActivity : AppCompatActivity() {
@@ -13,6 +14,7 @@ class SyncConflictActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_sync_conflict)
+        applyTopSystemBarPadding()
 
         val btnKeepLocal = findViewById<Button>(R.id.btnKeepLocal)
         val btnKeepRemote = findViewById<Button>(R.id.btnKeepRemote)

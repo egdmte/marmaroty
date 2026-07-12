@@ -8,6 +8,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.local.AppDatabase
 import com.avtgelt.marmaroty.databinding.ActivitySavedJourneysBinding
 import kotlinx.coroutines.flow.collectLatest
@@ -25,6 +26,7 @@ class SavedJourneysActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySavedJourneysBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyTopSystemBarPadding()
 
         binding.recyclerView.adapter = adapter
 

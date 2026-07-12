@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.DeviceAdapter
 import com.avtgelt.marmaroty.data.DeviceInfo
 import com.avtgelt.marmaroty.data.DeviceRepository
@@ -23,6 +24,7 @@ class ConnectedDevicesActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_connected_devices)
+        applyTopSystemBarPadding()
 
         val btnBack = findViewById<android.view.View>(R.id.btnBack)
         btnBack.setOnClickListener { finish() }

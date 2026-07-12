@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import androidx.navigation.fragment.findNavController
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.databinding.FragmentEmergencySetupBinding
@@ -25,6 +26,7 @@ class EmergencySetupFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applyTopSystemBarPadding()
 
         binding.btnEnable.setOnClickListener {
             findNavController().navigate(R.id.action_emergencySetup_to_permissions)

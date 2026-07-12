@@ -8,6 +8,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.viewpager2.widget.ViewPager2
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.databinding.ActivityAlarmDistanceBinding
 
 /**
@@ -31,6 +32,7 @@ class AlarmDistanceActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityAlarmDistanceBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyTopSystemBarPadding()
 
         prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
 

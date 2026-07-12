@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.GameRepository
 import kotlinx.coroutines.launch
 
@@ -43,6 +44,7 @@ class MemoryGameActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_memory)
+        applyTopSystemBarPadding()
 
         tvTimer      = findViewById(R.id.tvTimer)
         tvMoves      = findViewById(R.id.tvMoves)

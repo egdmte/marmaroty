@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.GameRepository
 import com.avtgelt.marmaroty.data.QuizQuestions
 import kotlinx.coroutines.launch
@@ -36,6 +37,7 @@ class QuizActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_quiz)
+        applyTopSystemBarPadding()
 
         tvProgress    = findViewById(R.id.tvProgress)
         tvQuestion    = findViewById(R.id.tvQuestion)

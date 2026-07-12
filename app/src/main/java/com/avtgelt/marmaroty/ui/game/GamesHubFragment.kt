@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.ui.auth.LoginActivity
 import com.google.android.material.card.MaterialCardView
@@ -21,6 +22,7 @@ class GamesHubFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applyTopSystemBarPadding()
 
         val layoutLoginRequired = view.findViewById<View>(R.id.layoutLoginRequired)
         val layoutGames         = view.findViewById<View>(R.id.layoutGames)

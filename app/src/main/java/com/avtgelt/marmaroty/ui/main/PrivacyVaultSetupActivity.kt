@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.util.CryptoManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -22,6 +23,7 @@ class PrivacyVaultSetupActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_privacy_vault_setup)
+        applyTopSystemBarPadding()
 
         val etPassphrase = findViewById<TextInputEditText>(R.id.etPassphrase)
         val etConfirm = findViewById<TextInputEditText>(R.id.etConfirm)

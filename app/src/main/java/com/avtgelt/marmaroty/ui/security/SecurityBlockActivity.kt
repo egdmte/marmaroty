@@ -8,6 +8,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.avtgelt.marmaroty.ui.main.MainActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.databinding.ActivitySecurityBlockBinding
 
 class SecurityBlockActivity : AppCompatActivity() {
@@ -18,6 +19,7 @@ class SecurityBlockActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySecurityBlockBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyTopSystemBarPadding()
 
         val title = intent.getStringExtra(EXTRA_TITLE)
         val message = intent.getStringExtra(EXTRA_MESSAGE)

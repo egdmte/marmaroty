@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.GameRepository
 import com.avtgelt.marmaroty.data.QuizQuestions
 import kotlinx.coroutines.launch
@@ -18,6 +19,7 @@ class DailyChallengeActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_daily_challenge)
+        applyTopSystemBarPadding()
 
         val dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
         val question  = QuizQuestions.getDailyQuestion(dayOfYear)

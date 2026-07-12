@@ -6,6 +6,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.google.android.material.button.MaterialButton
 
 class AnalyticsConsentActivity : AppCompatActivity() {
@@ -15,6 +16,7 @@ class AnalyticsConsentActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_analytics_consent)
+        applyTopSystemBarPadding()
 
         // Using same ViewModel as MainFragment to share consent logic
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]

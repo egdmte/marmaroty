@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.local.AppDatabase
 import com.google.android.material.button.MaterialButton
 import com.avtgelt.marmaroty.BuildConfig
@@ -38,6 +39,7 @@ class ChatManagementActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_chat_management)
+        applyTopSystemBarPadding()
 
         tvStatus = findViewById(R.id.tvStatus)
         tvLinkedAt = findViewById(R.id.tvLinkedAt)

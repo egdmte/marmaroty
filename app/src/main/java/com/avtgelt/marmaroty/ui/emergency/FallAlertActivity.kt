@@ -19,6 +19,7 @@ import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.databinding.ActivityFallAlertBinding
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -103,6 +104,7 @@ class FallAlertActivity : AppCompatActivity(), SensorEventListener {
 
         binding = ActivityFallAlertBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyTopSystemBarPadding()
 
         vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val vibratorManager = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager

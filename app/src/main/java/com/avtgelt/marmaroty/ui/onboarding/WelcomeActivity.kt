@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.ui.main.MainActivity
 
 class WelcomeActivity : AppCompatActivity() {
@@ -12,6 +13,7 @@ class WelcomeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_welcome)
+        applyTopSystemBarPadding()
 
         val btnStart = findViewById<Button>(R.id.btnStart)
         btnStart.setOnClickListener {

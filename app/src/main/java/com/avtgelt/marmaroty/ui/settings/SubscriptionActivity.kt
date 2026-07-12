@@ -11,6 +11,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.viewpager2.widget.ViewPager2
 import com.android.billingclient.api.ProductDetails
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.billing.BillingClientWrapper
 import com.avtgelt.marmaroty.data.BillingRepository
 import com.avtgelt.marmaroty.databinding.ActivitySubscriptionBinding
@@ -82,6 +83,7 @@ class SubscriptionActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySubscriptionBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyTopSystemBarPadding()
 
         billingRepository = BillingRepository(this)
         billingClientWrapper = BillingClientWrapper(this)

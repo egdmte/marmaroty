@@ -17,6 +17,7 @@ import androidx.core.app.NotificationCompat
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.BuildConfig
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.google.android.material.button.MaterialButton
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.CoroutineScope
@@ -50,6 +51,7 @@ class ChatSyncActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_chat_sync)
+        applyTopSystemBarPadding()
 
         tvSyncCode = findViewById(R.id.tvSyncCode)
         tvCountdown = findViewById(R.id.tvCountdown)

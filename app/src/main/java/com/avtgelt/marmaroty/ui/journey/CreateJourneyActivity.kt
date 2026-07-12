@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.ViewModelProvider
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.AppData
 import com.avtgelt.marmaroty.data.Stop
 import com.avtgelt.marmaroty.service.JourneyService
@@ -45,6 +46,7 @@ class CreateJourneyActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_create_journey)
+        applyTopSystemBarPadding()
 
         viewModel = ViewModelProvider(this)[CreateJourneyViewModel::class.java]
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)

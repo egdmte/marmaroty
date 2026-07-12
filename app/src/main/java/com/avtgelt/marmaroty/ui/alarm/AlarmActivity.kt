@@ -17,6 +17,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 
 class AlarmActivity : BaseActivity() {
 
@@ -43,6 +44,7 @@ class AlarmActivity : BaseActivity() {
         )
 
         setContentView(R.layout.activity_alarm)
+        applyTopSystemBarPadding()
 
         val stationName = intent.getStringExtra("station_name") ?: getString(R.string.default_last_station)
         findViewById<TextView>(R.id.tvStationName).text = stationName

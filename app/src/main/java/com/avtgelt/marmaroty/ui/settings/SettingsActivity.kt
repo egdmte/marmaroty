@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.avtgelt.marmaroty.BuildConfig
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -76,6 +77,7 @@ class SettingsActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
+        applyTopSystemBarPadding()
 
         // Initialize SyncManager
         val dao = AppDatabase.getDatabase(this).journeyDao()

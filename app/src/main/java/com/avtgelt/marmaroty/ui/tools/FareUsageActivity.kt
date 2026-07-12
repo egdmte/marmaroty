@@ -16,6 +16,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.BillingRepository
 import com.avtgelt.marmaroty.data.FareCalculator
 import com.avtgelt.marmaroty.data.local.AppDatabase
@@ -42,6 +43,7 @@ class FareUsageActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_fare_usage)
+        applyTopSystemBarPadding()
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
 

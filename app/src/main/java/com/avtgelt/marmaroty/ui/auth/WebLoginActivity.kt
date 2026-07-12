@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.AvarIdRepository
 import org.json.JSONObject
 
@@ -95,6 +96,7 @@ class WebLoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_web_login)
+        applyTopSystemBarPadding()
 
         val webView = findViewById<WebView>(R.id.webLoginView)
         val progressBar = findViewById<ProgressBar>(R.id.webLoginProgress)

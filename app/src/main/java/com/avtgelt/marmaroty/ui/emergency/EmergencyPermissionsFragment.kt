@@ -8,6 +8,7 @@ import android.Manifest
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import androidx.navigation.fragment.findNavController
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.databinding.FragmentEmergencyPermissionsBinding
@@ -40,6 +41,7 @@ class EmergencyPermissionsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applyTopSystemBarPadding()
 
         binding.btnYes.setOnClickListener {
             val permissions = mutableListOf(
