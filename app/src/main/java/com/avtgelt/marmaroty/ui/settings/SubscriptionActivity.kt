@@ -14,7 +14,6 @@ import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.billing.BillingClientWrapper
 import com.avtgelt.marmaroty.data.BillingRepository
 import com.avtgelt.marmaroty.databinding.ActivitySubscriptionBinding
-import com.avtgelt.marmaroty.util.playFromStartAfterDelay
 import kotlinx.coroutines.launch
 
 /**
@@ -264,7 +263,8 @@ class SubscriptionActivity : AppCompatActivity() {
     private fun playPage(position: Int) {
         players.forEachIndexed { index, player ->
             if (index == position) {
-                player.playFromStartAfterDelay()
+                player.seekTo(0)
+                player.playWhenReady = true
             } else {
                 player.playWhenReady = false
                 player.seekTo(0)

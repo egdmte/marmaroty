@@ -21,7 +21,6 @@ import com.avtgelt.marmaroty.data.FareCalculator
 import com.avtgelt.marmaroty.data.local.AppDatabase
 import com.avtgelt.marmaroty.data.local.JourneyLog
 import com.avtgelt.marmaroty.ui.settings.SubscriptionActivity
-import com.avtgelt.marmaroty.util.playFromStartAfterDelay
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -85,7 +84,8 @@ class FareUsageActivity : BaseActivity() {
                     findViewById<View>(R.id.layoutLocked).visibility = View.GONE
                     findViewById<View>(R.id.layoutProContent).visibility = View.GONE
                     findViewById<View>(R.id.layoutNoHistory).visibility = View.VISIBLE
-                    emptyStatePlayer?.playFromStartAfterDelay()
+                    emptyStatePlayer?.seekTo(0)
+                    emptyStatePlayer?.playWhenReady = true
                 } else {
                     findViewById<View>(R.id.layoutLocked).visibility = View.GONE
                     findViewById<View>(R.id.layoutNoHistory).visibility = View.GONE

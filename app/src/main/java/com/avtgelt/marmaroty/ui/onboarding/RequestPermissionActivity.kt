@@ -11,7 +11,6 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.avtgelt.marmaroty.R
-import com.avtgelt.marmaroty.util.playFromStartAfterDelay
 
 class RequestPermissionActivity : AppCompatActivity() {
 
@@ -31,7 +30,7 @@ class RequestPermissionActivity : AppCompatActivity() {
             setMediaItem(MediaItem.fromUri("android.resource://$packageName/${R.raw.transportationwarning}"))
             repeatMode = Player.REPEAT_MODE_OFF
             prepare()
-            playFromStartAfterDelay()
+            playWhenReady = true
         }
         findViewById<PlayerView>(R.id.illustration).player = illustrationPlayer
     }

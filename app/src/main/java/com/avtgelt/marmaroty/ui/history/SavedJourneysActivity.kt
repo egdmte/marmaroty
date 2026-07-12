@@ -10,7 +10,6 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.local.AppDatabase
 import com.avtgelt.marmaroty.databinding.ActivitySavedJourneysBinding
-import com.avtgelt.marmaroty.util.playFromStartAfterDelay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -46,7 +45,8 @@ class SavedJourneysActivity : BaseActivity() {
                 adapter.submitList(list)
                 if (list.isEmpty()) {
                     binding.layoutEmpty.visibility = View.VISIBLE
-                    emptyStatePlayer?.playFromStartAfterDelay()
+                    emptyStatePlayer?.seekTo(0)
+                    emptyStatePlayer?.playWhenReady = true
                 } else {
                     binding.layoutEmpty.visibility = View.GONE
                 }

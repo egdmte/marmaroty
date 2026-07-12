@@ -9,7 +9,6 @@ import androidx.viewpager2.widget.ViewPager2
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.databinding.ActivityAlarmDistanceBinding
-import com.avtgelt.marmaroty.util.playFromStartAfterDelay
 
 /**
  * Full-screen swipeable "Alarm Distance" picker: one page per distance option,
@@ -73,7 +72,8 @@ class AlarmDistanceActivity : BaseActivity() {
     private fun playPage(position: Int) {
         players.forEachIndexed { index, player ->
             if (index == position) {
-                player.playFromStartAfterDelay()
+                player.seekTo(0)
+                player.playWhenReady = true
             } else {
                 player.playWhenReady = false
                 player.seekTo(0)
