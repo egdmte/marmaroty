@@ -8,7 +8,9 @@ import android.Manifest
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
-import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.fragment.findNavController
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.databinding.FragmentEmergencyPermissionsBinding
@@ -17,6 +19,7 @@ class EmergencyPermissionsFragment : Fragment() {
 
     private var _binding: FragmentEmergencyPermissionsBinding? = null
     private val binding get() = _binding!!
+    private var infoPlayer: ExoPlayer? = null
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -41,7 +44,18 @@ class EmergencyPermissionsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        view.applyTopSystemBarPadding()
+
+        // Same full-bleed hero treatment as EmergencySetupFragment - no top
+        // inset padding here on purpose, the video is meant to run under the
+        // status bar.
+        infoPlayer = ExoPlayer.Builder(requireContext()).build().apply {
+            setMediaItem(MediaItem.fromUri("android.resource://${requireContext().packageName}/${R.raw.info}"))
+            repeatMode = Player.REPEAT_MODE_ALL
+            volume = 0f
+            prepare()
+            playWhenReady = true
+        }
+        binding.playerViewInfo.player = infoPlayer
 
         binding.btnYes.setOnClickListener {
             val permissions = mutableListOf(
@@ -63,6 +77,8 @@ class EmergencyPermissionsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        infoPlayer?.release()
+        infoPlayer = null
         super.onDestroyView()
         _binding = null
     }
