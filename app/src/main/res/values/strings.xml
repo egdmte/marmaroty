@@ -234,6 +234,12 @@
     <string name="emergency_full_notification_warning">If your contact\'s lock screen doesn\'t hide notification content, your medical information may be visible to anyone. We recommend Minimal or Standard.</string>
     <string name="emergency_send_test_notification_button">Send me a test</string>
     <string name="emergency_test_notification_sent">Test notification sent - check your notifications</string>
+    <string name="emergency_notification_level_minimal_title">Minimal</string>
+    <string name="emergency_notification_level_minimal_desc">Only the fact that you\'re in an emergency is shared. No location or health info is shown.</string>
+    <string name="emergency_notification_level_standart_title">Standart</string>
+    <string name="emergency_notification_level_standart_desc">Shows whether it was fall-detected or manually reported. Your health info doesn\'t appear in the notification.</string>
+    <string name="emergency_notification_level_full_title">Full</string>
+    <string name="emergency_notification_level_full_desc">Your blood group and medical notes are also shown in the notification. If your contact\'s lock screen doesn\'t hide notification content, your medical info may be visible to anyone. We recommend Minimal or Standard.</string>
     <string name="emergency_more_perms_desc">This feature works using your device\'s sensors, so it may trigger by mistake or may not trigger at all. By turning it on, you accept responsibility for any resulting issues that aren\'t caused by a system malfunction.</string>
     <string name="emergency_more_perms_title">Extra Perms</string>
     <string name="emergency_perm_call_desc">Call perm</string>

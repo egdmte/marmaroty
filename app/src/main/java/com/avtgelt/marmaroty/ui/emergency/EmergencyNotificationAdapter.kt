@@ -8,7 +8,8 @@ import com.avtgelt.marmaroty.databinding.ItemEmergencyNotificationPageBinding
 
 data class EmergencyNotificationPage(
     val detailLevel: String,
-    val label: String,
+    val title: String,
+    val description: String,
     val videoRawRes: Int
 )
 
@@ -17,7 +18,9 @@ data class EmergencyNotificationPage(
  * as SubscriptionOfferAdapter - each page owns a dedicated ExoPlayer instance
  * (created/released by the Fragment) so its preview video plays from the
  * start every time the page becomes visible, and is left frozen on its last
- * frame otherwise.
+ * frame otherwise. Unlike Subscription's pages, the title/description here
+ * are static per page (no live data to refresh in place), so there's no
+ * updatePages() equivalent.
  */
 class EmergencyNotificationAdapter(
     private val pages: List<EmergencyNotificationPage>,
@@ -33,7 +36,8 @@ class EmergencyNotificationAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val page = pages[position]
-        holder.binding.tvPageLabel.text = page.label
+        holder.binding.tvPageTitle.text = page.title
+        holder.binding.tvPageDescription.text = page.description
         holder.binding.playerView.player = playerFor(position)
     }
 

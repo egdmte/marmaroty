@@ -311,6 +311,12 @@ Bindiğin durağı otomatik tanı</string>
     <string name="emergency_full_notification_warning">Eğer aileniz kilit ekranında bildirimleri gizlemiyorsa tıbbi bilgileriniz herkese gözükebilir. Minimal veya Standart modu öneririz.</string>
     <string name="emergency_send_test_notification_button">Bana test bildirimi gönder</string>
     <string name="emergency_test_notification_sent">Test bildirimi gönderildi - bildirimlerinizi kontrol edin</string>
+    <string name="emergency_notification_level_minimal_title">Minimal</string>
+    <string name="emergency_notification_level_minimal_desc">Sadece acil durumda olduğunuz bilgisi paylaşılır. Konum veya sağlık bilgisi gösterilmez.</string>
+    <string name="emergency_notification_level_standart_title">Standart</string>
+    <string name="emergency_notification_level_standart_desc">Düşmenin algılandığı mı yoksa elle mi bildirildiği gösterilir. Sağlık bilgileriniz bildirimde yer almaz.</string>
+    <string name="emergency_notification_level_full_title">Full</string>
+    <string name="emergency_notification_level_full_desc">Kan grubunuz ve tıbbi notlarınız da bildirimde gösterilir. Eğer aileniz kilit ekranında bildirimleri gizlemiyorsa tıbbi bilgileriniz herkese gözükebilir. Minimal veya Standart modu öneririz.</string>
     <string name="emergency_more_perms_desc">Bu özellik, cihazınızın sensörlerine bağlı çalıştığı için yanlışlıkla tetiklenebilir veya hiç çalışmayabilir. Özelliği açarak kullanmanız ve bunun sonucunda oluşabilecek, sistemsel sorunlardan kaynaklı olmayan hatalardan siz sorumlusunuz.</string>
     <string name="emergency_more_perms_title">Ek İzinler</string>
     <string name="emergency_perm_call_desc">Arama izni</string>

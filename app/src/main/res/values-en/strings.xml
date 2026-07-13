@@ -538,6 +538,12 @@
     <string name="emergency_full_notification_warning">If your contact\'s lock screen doesn\'t hide notification content, your medical information may be visible to anyone. We recommend Minimal or Standard.</string>
     <string name="emergency_send_test_notification_button">Send me a test</string>
     <string name="emergency_test_notification_sent">Test notification sent - check your notifications</string>
+    <string name="emergency_notification_level_minimal_title">Minimal</string>
+    <string name="emergency_notification_level_minimal_desc">Only the fact that you\'re in an emergency is shared. No location or health info is shown.</string>
+    <string name="emergency_notification_level_standart_title">Standart</string>
+    <string name="emergency_notification_level_standart_desc">Shows whether it was fall-detected or manually reported. Your health info doesn\'t appear in the notification.</string>
+    <string name="emergency_notification_level_full_title">Full</string>
+    <string name="emergency_notification_level_full_desc">Your blood group and medical notes are also shown in the notification. If your contact\'s lock screen doesn\'t hide notification content, your medical info may be visible to anyone. We recommend Minimal or Standard.</string>
     <string name="emergency_allow_contacts">Allow access to contacts</string>
     <string name="btn_add_manual">Add manually</string>
 

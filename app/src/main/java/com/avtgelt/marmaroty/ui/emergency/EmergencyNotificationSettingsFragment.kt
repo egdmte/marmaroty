@@ -1,8 +1,6 @@
 package com.avtgelt.marmaroty.ui.emergency
 
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,11 +18,12 @@ import com.avtgelt.marmaroty.databinding.FragmentEmergencyNotificationSettingsBi
 import kotlinx.coroutines.launch
 
 /**
- * Stage 6 of the emergency setup flow. intro.mp4 plays once and pauses at
- * 0:02; at that point it's done for good and a swipeable pager (minimal /
- * standart / full) takes over completely, same mechanics as
- * SubscriptionActivity's offer carousel - one dedicated ExoPlayer per page,
- * played from the start whenever that page becomes current.
+ * Stage 6 of the emergency setup flow - notification detail-level picker.
+ * Same mechanics as SubscriptionActivity's offer carousel: one dedicated
+ * ExoPlayer per page (minimal / standart / full), each page laid out like
+ * EmergencySetupFragment (stage 1) - hero video up top, scrollable
+ * title/description below - played from the start whenever that page
+ * becomes current and left frozen on its last frame otherwise.
  *
  * Whichever page is showing when the user taps Continue is the detail level
  * that gets saved. "Send test" fires the exact same push a real contact
@@ -35,22 +34,32 @@ class EmergencyNotificationSettingsFragment : Fragment() {
     private var _binding: FragmentEmergencyNotificationSettingsBinding? = null
     private val binding get() = _binding!!
 
-    private var introPlayer: ExoPlayer? = null
-    private val introPauseHandler = Handler(Looper.getMainLooper())
-    private var introPauseCheckRunnable: Runnable? = null
-    private val introPauseAtMs = 2000L
-
-    private val pagePlayers = mutableListOf<ExoPlayer>()
-    private var currentPageIndex = 0
+    private var currentPageIndex = 1
     private var hintDismissed = false
-
-    private val pages = listOf(
-        EmergencyNotificationPage("minimal", "Minimal", R.raw.minimal),
-        EmergencyNotificationPage("standart", "Standart", R.raw.standart),
-        EmergencyNotificationPage("full", "Full", R.raw.full)
-    )
+    private val players = mutableListOf<ExoPlayer>()
 
     private val repository by lazy { EmergencyContactRepository(requireContext()) }
+
+    private fun buildPages(): List<EmergencyNotificationPage> = listOf(
+        EmergencyNotificationPage(
+            "minimal",
+            getString(R.string.emergency_notification_level_minimal_title),
+            getString(R.string.emergency_notification_level_minimal_desc),
+            R.raw.minimal
+        ),
+        EmergencyNotificationPage(
+            "standart",
+            getString(R.string.emergency_notification_level_standart_title),
+            getString(R.string.emergency_notification_level_standart_desc),
+            R.raw.standart
+        ),
+        EmergencyNotificationPage(
+            "full",
+            getString(R.string.emergency_notification_level_full_title),
+            getString(R.string.emergency_notification_level_full_desc),
+            R.raw.full
+        )
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -67,51 +76,40 @@ class EmergencyNotificationSettingsFragment : Fragment() {
         binding.btnSendTest.setOnClickListener { sendTest() }
         binding.btnContinueNotif.setOnClickListener { saveAndContinue() }
 
-        // Fetch the saved preference in parallel with the intro playing, so
-        // the correct starting page is already known by the time the pager
-        // is built - no flash of the wrong page.
-        var savedLevel: String? = null
+        binding.pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                currentPageIndex = position
+                playPage(position)
+                dismissHint()
+            }
+        })
+
+        setUpPagerShell()
+
+        // Preselect whatever's already saved, if anything, once it resolves -
+        // shown as soon as it arrives rather than blocking the pager on it.
         lifecycleScope.launch {
             when (val result = repository.getNotificationSettings()) {
-                is EmergencyContactRepository.EmergencyResult.Success -> savedLevel = result.data
-                is EmergencyContactRepository.EmergencyResult.Error -> { /* keep default */ }
-            }
-        }
-
-        playIntro { setupPager(savedLevel) }
-    }
-
-    private fun playIntro(onPausedAt2s: () -> Unit) {
-        introPlayer = ExoPlayer.Builder(requireContext()).build().apply {
-            setMediaItem(MediaItem.fromUri("android.resource://${requireContext().packageName}/${R.raw.intro}"))
-            repeatMode = Player.REPEAT_MODE_OFF
-            prepare()
-            playWhenReady = true
-        }
-        binding.playerViewIntro.player = introPlayer
-
-        val runnable = object : Runnable {
-            override fun run() {
-                val player = introPlayer ?: return
-                if (player.currentPosition >= introPauseAtMs) {
-                    player.pause()
-                    binding.introContainer.visibility = View.GONE
-                    binding.contentGroup.visibility = View.VISIBLE
-                    onPausedAt2s()
-                } else {
-                    introPauseHandler.postDelayed(this, 50)
+                is EmergencyContactRepository.EmergencyResult.Success -> {
+                    val pages = buildPages()
+                    val index = pages.indexOfFirst { it.detailLevel == result.data }
+                    if (index >= 0 && index != currentPageIndex) {
+                        binding.pager.setCurrentItem(index, false)
+                        currentPageIndex = index
+                        playPage(index)
+                    }
                 }
+                is EmergencyContactRepository.EmergencyResult.Error -> { /* keep the default */ }
             }
         }
-        introPauseCheckRunnable = runnable
-        introPauseHandler.postDelayed(runnable, 50)
     }
 
-    private fun setupPager(savedLevel: String?) {
-        releasePagePlayers()
+    private fun setUpPagerShell() {
+        releasePlayers()
 
+        val pages = buildPages()
         pages.forEach { page ->
-            pagePlayers.add(
+            players.add(
                 ExoPlayer.Builder(requireContext()).build().apply {
                     setMediaItem(MediaItem.fromUri("android.resource://${requireContext().packageName}/${page.videoRawRes}"))
                     repeatMode = Player.REPEAT_MODE_OFF
@@ -120,23 +118,13 @@ class EmergencyNotificationSettingsFragment : Fragment() {
             )
         }
 
-        currentPageIndex = pages.indexOfFirst { it.detailLevel == savedLevel }.takeIf { it >= 0 } ?: 1
-
-        binding.pager.adapter = EmergencyNotificationAdapter(pages) { position -> pagePlayers[position] }
+        binding.pager.adapter = EmergencyNotificationAdapter(pages) { position -> players[position] }
         binding.pager.setCurrentItem(currentPageIndex, false)
         playPage(currentPageIndex)
-
-        binding.pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                currentPageIndex = position
-                playPage(position)
-                dismissHint()
-            }
-        })
     }
 
     private fun playPage(position: Int) {
-        pagePlayers.forEachIndexed { index, player ->
+        players.forEachIndexed { index, player ->
             if (index == position) {
                 player.seekTo(0)
                 player.playWhenReady = true
@@ -145,7 +133,6 @@ class EmergencyNotificationSettingsFragment : Fragment() {
                 player.seekTo(0)
             }
         }
-        binding.tvFullWarning.visibility = if (pages[position].detailLevel == "full") View.VISIBLE else View.GONE
     }
 
     private fun dismissHint() {
@@ -156,7 +143,7 @@ class EmergencyNotificationSettingsFragment : Fragment() {
         }.start()
     }
 
-    private fun currentDetailLevel(): String = pages[currentPageIndex].detailLevel
+    private fun currentDetailLevel(): String = buildPages()[currentPageIndex].detailLevel
 
     private fun sendTest() {
         binding.btnSendTest.isEnabled = false
@@ -196,17 +183,13 @@ class EmergencyNotificationSettingsFragment : Fragment() {
         }
     }
 
-    private fun releasePagePlayers() {
-        pagePlayers.forEach { it.release() }
-        pagePlayers.clear()
+    private fun releasePlayers() {
+        players.forEach { it.release() }
+        players.clear()
     }
 
     override fun onDestroyView() {
-        introPauseCheckRunnable?.let { introPauseHandler.removeCallbacks(it) }
-        introPauseCheckRunnable = null
-        introPlayer?.release()
-        introPlayer = null
-        releasePagePlayers()
+        releasePlayers()
         super.onDestroyView()
         _binding = null
     }
