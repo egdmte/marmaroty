@@ -508,6 +508,7 @@
     <string name="label_route">Route</string>
     <!-- Emergency Setup -->
     <string name="emergency_setup_title">Set up emergency warning system</string>
+    <string name="emergency_imdat_badge">İMDAT</string>
     <string name="emergency_setup_desc">With the Emergency System, the people close to you can be automatically notified when you fall.</string>
     <string name="emergency_perm_call_desc">You need to give permissions for Marmarotay to call emergency services and talk by itself.</string>
     <string name="emergency_sensors_desc">This feature uses your phone sensors. The alert may misfire if they are faulty or it may not even work if you don\'t have them in the first place.</string>

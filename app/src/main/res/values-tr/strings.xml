@@ -325,6 +325,7 @@ Bindiğin durağı otomatik tanı</string>
     <string name="emergency_sensors_desc">Sensörleri kontrol et</string>
     <string name="emergency_setup_desc">Acil Durum Sistemi sayesinde düştüğünüzde otomatik olarak yakınlarınıza haber verilmesini sağlayabilirsiniz.</string>
     <string name="emergency_setup_title">Acil Durum Kurulumu</string>
+    <string name="emergency_imdat_badge">İMDAT</string>
     <string name="error_line_not_found">Hat bulunamadı.</string>
     <string name="error_route_general">Rota hatası.</string>
     <string name="error_route_stations_not_found">Duraklar bulunamadı.</string>

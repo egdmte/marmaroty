@@ -18,6 +18,10 @@ import java.net.URL
  *
  * This is what replaces raw SMS: an emergency contact here is always a
  * real Avar ID account reachable by push, not a phone number.
+ *
+ * The fall-detection -> alert pipeline this feeds is branded IMDAT
+ * internally (and in the push title itself) - see
+ * buildEmergencyAlertContent() on the backend.
  */
 class EmergencyContactRepository(private val context: Context) {
 

@@ -248,6 +248,7 @@
     <string name="emergency_sensors_desc">Check sensors</string>
     <string name="emergency_setup_desc">With the Emergency System, the people close to you can be automatically notified when you fall.</string>
     <string name="emergency_setup_title">Emergency Setup</string>
+    <string name="emergency_imdat_badge">İMDAT</string>
     <string name="error_line_not_found">Line not found.</string>
     <string name="error_route_general">Route error.</string>
     <string name="error_route_stations_not_found">Stations not found.</string>

@@ -24,6 +24,13 @@ import com.avtgelt.marmaroty.databinding.ActivityFallAlertBinding
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 
+/**
+ * Internally (and now in the push notification title itself) this whole
+ * fall-detection -> alert pipeline is branded IMDAT - Ivedi Mudahale ve
+ * Dusme Algilama Teknolojisi ("imdat" also just being the Turkish word
+ * for "help!"). See buildEmergencyAlertContent() on the backend for where
+ * the name actually surfaces to contacts.
+ */
 class FallAlertActivity : AppCompatActivity(), SensorEventListener {
 
     companion object {
