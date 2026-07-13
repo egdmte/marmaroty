@@ -698,4 +698,8 @@ Bindiğin durağı otomatik tanı</string>
     <string name="family_you_suffix"> (Sen)</string>
     <string name="family_error_format">Bir şeyler ters gitti: %1$s</string>
     <string name="family_remove_button">Kaldır</string>
+    <string name="emergency_manual_contact_dialog_title">Telefon numarası ekle</string>
+    <string name="emergency_manual_contact_hint">Telefon numarası</string>
+    <string name="emergency_manual_contact_label">Manuel kişi</string>
+    <string name="emergency_manual_contact_empty">Bir telefon numarası gir</string>
 </resources>

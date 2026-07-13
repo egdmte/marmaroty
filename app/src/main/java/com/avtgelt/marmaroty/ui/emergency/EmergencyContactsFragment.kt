@@ -1,12 +1,16 @@
 package com.avtgelt.marmaroty.ui.emergency
 
 import android.os.Bundle
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.provider.ContactsContract
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import androidx.navigation.fragment.findNavController
@@ -76,9 +80,45 @@ class EmergencyContactsFragment : Fragment() {
         }
 
         binding.btnAddManual.setOnClickListener {
-            // In a real app, show a dialog. For now, navigate to next step.
-            findNavController().navigate(R.id.action_emergencyContacts_to_medicalInfo)
+            showManualAddDialog()
         }
+    }
+
+    /**
+     * Typing a number in yourself — e.g. your own, for testing the alert
+     * flow — instead of only being able to pick from the device's contact
+     * list. This used to just skip straight to the next screen with no
+     * dialog at all.
+     */
+    private fun showManualAddDialog() {
+        val input = EditText(requireContext())
+        input.hint = getString(R.string.emergency_manual_contact_hint)
+        input.inputType = InputType.TYPE_CLASS_PHONE
+
+        val container = FrameLayout(requireContext())
+        val params = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        val margin16dp = (16 * resources.displayMetrics.density).toInt()
+        params.leftMargin = margin16dp
+        params.rightMargin = margin16dp
+        input.layoutParams = params
+        container.addView(input)
+
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.emergency_manual_contact_dialog_title)
+            .setView(container)
+            .setPositiveButton(R.string.btn_add_manual) { _, _ ->
+                val number = input.text.toString().trim()
+                if (number.isEmpty()) {
+                    Toast.makeText(requireContext(), R.string.emergency_manual_contact_empty, Toast.LENGTH_SHORT).show()
+                } else {
+                    saveContact(getString(R.string.emergency_manual_contact_label), number)
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun saveContact(name: String, number: String) {
@@ -87,7 +127,7 @@ class EmergencyContactsFragment : Fragment() {
         contacts.add(number) // Store number for calling
         prefs.edit().putStringSet("emergency_contacts", contacts).apply()
         Toast.makeText(requireContext(), "Added: $name ($number)", Toast.LENGTH_SHORT).show()
-        
+
         findNavController().navigate(R.id.action_emergencyContacts_to_medicalInfo)
     }
 

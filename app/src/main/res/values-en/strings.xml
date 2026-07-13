@@ -725,4 +725,8 @@
     <string name="family_you_suffix"> (You)</string>
     <string name="family_error_format">Something went wrong: %1$s</string>
     <string name="family_remove_button">Remove</string>
+    <string name="emergency_manual_contact_dialog_title">Add phone number</string>
+    <string name="emergency_manual_contact_hint">Phone number</string>
+    <string name="emergency_manual_contact_label">Manual contact</string>
+    <string name="emergency_manual_contact_empty">Enter a phone number</string>
 </resources>
