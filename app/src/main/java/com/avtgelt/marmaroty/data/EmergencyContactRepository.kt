@@ -288,8 +288,20 @@ class EmergencyContactRepository(private val context: Context) {
         return code to text
     }
 
+    /**
+     * Also surfaces an optional "detail" field some endpoints (like
+     * test-notification) include for the *underlying* cause - e.g. a Firebase
+     * Admin misconfiguration server-side - which otherwise gets silently
+     * dropped, showing up as a generic message with nothing in logcat since
+     * a clean non-2xx HTTP response never hits a catch block.
+     */
     private fun errorMessage(body: String, code: Int): String {
-        val fromServer = runCatching { JSONObject(body).optString("error") }.getOrNull()
-        return fromServer?.takeIf { it.isNotBlank() } ?: "HTTP $code"
+        val json = runCatching { JSONObject(body) }.getOrNull()
+        val fromServer = json?.optString("error")?.takeIf { it.isNotBlank() }
+        val detail = json?.optString("detail")?.takeIf { it.isNotBlank() }
+        val message = fromServer ?: "HTTP $code"
+        val full = if (detail != null) "$message ($detail)" else message
+        Log.e("EmergencyContactRepository", "server error [$code]: $full")
+        return full
     }
 }
