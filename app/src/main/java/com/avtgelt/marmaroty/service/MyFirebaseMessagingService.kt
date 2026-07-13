@@ -10,11 +10,15 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.ui.journey.CreateJourneyActivity
+import com.avtgelt.marmaroty.data.EmergencyContactRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MyFirebaseMessagingService : FirebaseMessagingService() {
 
@@ -142,6 +146,14 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         super.onNewToken(token)
         Log.d("FCM", "New token: $token")
         saveTokenToFirestore(token)
+
+        // Separate from the Firestore save above - this is what lets the
+        // emergency-contacts backend actually push alerts to this device.
+        // Not gated on being logged into Avar ID here; registerPushToken()
+        // itself no-ops with "User not logged in" if there's no session yet.
+        CoroutineScope(Dispatchers.IO).launch {
+            EmergencyContactRepository(applicationContext).registerPushToken(token)
+        }
     }
 
     private fun saveTokenToFirestore(token: String) {

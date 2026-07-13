@@ -15,6 +15,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.EmergencyContactRepository
 import com.avtgelt.marmaroty.databinding.FragmentEmergencyNotificationSettingsBinding
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.launch
 
 /**
@@ -75,6 +76,14 @@ class EmergencyNotificationSettingsFragment : Fragment() {
 
         binding.btnSendTest.setOnClickListener { sendTest() }
         binding.btnContinueNotif.setOnClickListener { saveAndContinue() }
+
+        // Covers installs where the FCM token was already issued before this
+        // feature existed - onNewToken() (MyFirebaseMessagingService) only
+        // fires on a genuinely new/rotated token, so an existing token would
+        // otherwise never get registered with the emergency-contacts backend.
+        FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+            lifecycleScope.launch { repository.registerPushToken(token) }
+        }
 
         binding.pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
