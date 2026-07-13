@@ -199,6 +199,61 @@ class EmergencyContactRepository(private val context: Context) {
         }
     }
 
+    /** GET /emergency-contacts/notification-settings - current detail-level preference. */
+    suspend fun getNotificationSettings(): EmergencyResult<String> = withContext(Dispatchers.IO) {
+        val accessToken = avarIdRepo.getAccessToken()
+            ?: return@withContext EmergencyResult.Error("User not logged in")
+
+        try {
+            val conn = openConnection("$BASE_URL/notification-settings", "GET", accessToken)
+            val (code, text) = readResponse(conn)
+            if (code != 200) return@withContext EmergencyResult.Error(errorMessage(text, code))
+            EmergencyResult.Success(JSONObject(text).optString("detail_level", "standart"))
+        } catch (e: Exception) {
+            Log.e("EmergencyContactRepository", "getNotificationSettings error", e)
+            EmergencyResult.Error(e.message ?: "Unknown error")
+        }
+    }
+
+    /** PATCH /emergency-contacts/notification-settings - detailLevel is one of "minimal"/"standart"/"full". */
+    suspend fun updateNotificationSettings(detailLevel: String): EmergencyResult<Unit> = withContext(Dispatchers.IO) {
+        val accessToken = avarIdRepo.getAccessToken()
+            ?: return@withContext EmergencyResult.Error("User not logged in")
+
+        try {
+            val conn = openConnection("$BASE_URL/notification-settings", "PATCH", accessToken, hasBody = true)
+            writeBody(conn, JSONObject().apply { put("detail_level", detailLevel) }.toString())
+            val (code, text) = readResponse(conn)
+            if (code != 200) return@withContext EmergencyResult.Error(errorMessage(text, code))
+            EmergencyResult.Success(Unit)
+        } catch (e: Exception) {
+            Log.e("EmergencyContactRepository", "updateNotificationSettings error", e)
+            EmergencyResult.Error(e.message ?: "Unknown error")
+        }
+    }
+
+    /**
+     * POST /emergency-contacts/test-notification - sends the exact push a real
+     * contact would get, to this device, so the owner can see it before
+     * committing to a detail level. Requires a push token to already be
+     * registered (registerPushToken()).
+     */
+    suspend fun sendTestNotification(detailLevel: String): EmergencyResult<String> = withContext(Dispatchers.IO) {
+        val accessToken = avarIdRepo.getAccessToken()
+            ?: return@withContext EmergencyResult.Error("User not logged in")
+
+        try {
+            val conn = openConnection("$BASE_URL/test-notification", "POST", accessToken, hasBody = true)
+            writeBody(conn, JSONObject().apply { put("detail_level", detailLevel) }.toString())
+            val (code, text) = readResponse(conn)
+            if (code != 200) return@withContext EmergencyResult.Error(errorMessage(text, code))
+            EmergencyResult.Success(JSONObject(text).optString("detail_level", detailLevel))
+        } catch (e: Exception) {
+            Log.e("EmergencyContactRepository", "sendTestNotification error", e)
+            EmergencyResult.Error(e.message ?: "Unknown error")
+        }
+    }
+
     private fun openConnection(urlStr: String, method: String, accessToken: String?, hasBody: Boolean = false): HttpURLConnection {
         val conn = URL(urlStr).openConnection() as HttpURLConnection
         conn.requestMethod = method

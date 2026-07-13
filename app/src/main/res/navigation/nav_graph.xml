@@ -69,6 +69,15 @@
         android:label="Medikal Bilgiler" >
         <action
             android:id="@+id/action_emergencyMedicalInfoFragment_to_emergencyCompleteFragment"
+            app:destination="@id/emergencyNotificationSettingsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/emergencyNotificationSettingsFragment"
+        android:name="com.avtgelt.marmaroty.ui.emergency.EmergencyNotificationSettingsFragment"
+        android:label="Bildirim Ayarlari" >
+        <action
+            android:id="@+id/action_emergencyNotificationSettings_to_complete"
             app:destination="@id/emergencyCompleteFragment" />
     </fragment>
 

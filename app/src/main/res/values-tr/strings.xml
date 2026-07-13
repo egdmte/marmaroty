@@ -305,6 +305,12 @@ Bindiğin durağı otomatik tanı</string>
     <string name="emergency_remove_contact_message">%1$s kişisini acil durum listenizden kaldırmak istiyor musunuz?</string>
     <string name="emergency_remove_contact_title">Kişiyi kaldır</string>
     <string name="emergency_share_invite_button">Davet bağlantısını paylaş</string>
+    <string name="emergency_notification_settings_title">Bildirim detay türü</string>
+    <string name="emergency_notification_settings_desc">Nasıl bir bildirim alacaklarını görebilmek için, onlara atılacak bildirimi size atacağız. Bildirim detay türünü değiştirerek hangisinin gönderileceğini seçebilirsiniz.</string>
+    <string name="emergency_notification_swipe_hint">Seçenekleri görmek için kaydır</string>
+    <string name="emergency_full_notification_warning">Eğer aileniz kilit ekranında bildirimleri gizlemiyorsa tıbbi bilgileriniz herkese gözükebilir. Minimal veya Standart modu öneririz.</string>
+    <string name="emergency_send_test_notification_button">Bana test bildirimi gönder</string>
+    <string name="emergency_test_notification_sent">Test bildirimi gönderildi - bildirimlerinizi kontrol edin</string>
     <string name="emergency_more_perms_desc">Bu özellik, cihazınızın sensörlerine bağlı çalıştığı için yanlışlıkla tetiklenebilir veya hiç çalışmayabilir. Özelliği açarak kullanmanız ve bunun sonucunda oluşabilecek, sistemsel sorunlardan kaynaklı olmayan hatalardan siz sorumlusunuz.</string>
     <string name="emergency_more_perms_title">Ek İzinler</string>
     <string name="emergency_perm_call_desc">Arama izni</string>

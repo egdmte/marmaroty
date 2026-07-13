@@ -228,6 +228,12 @@
     <string name="emergency_remove_contact_message">Remove %1$s from your emergency contacts?</string>
     <string name="emergency_remove_contact_title">Remove contact</string>
     <string name="emergency_share_invite_button">Share invite link</string>
+    <string name="emergency_notification_settings_title">Notification detail level</string>
+    <string name="emergency_notification_settings_desc">So you can see what kind of notification they\'ll receive, we\'ll send you the same notification. You can choose which one gets sent by changing the notification detail type.</string>
+    <string name="emergency_notification_swipe_hint">Swipe to see the options</string>
+    <string name="emergency_full_notification_warning">If your contact\'s lock screen doesn\'t hide notification content, your medical information may be visible to anyone. We recommend Minimal or Standard.</string>
+    <string name="emergency_send_test_notification_button">Send me a test</string>
+    <string name="emergency_test_notification_sent">Test notification sent - check your notifications</string>
     <string name="emergency_more_perms_desc">This feature works using your device\'s sensors, so it may trigger by mistake or may not trigger at all. By turning it on, you accept responsibility for any resulting issues that aren\'t caused by a system malfunction.</string>
     <string name="emergency_more_perms_title">Extra Perms</string>
     <string name="emergency_perm_call_desc">Call perm</string>
