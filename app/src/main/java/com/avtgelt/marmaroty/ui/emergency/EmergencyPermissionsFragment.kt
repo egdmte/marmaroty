@@ -58,9 +58,12 @@ class EmergencyPermissionsFragment : Fragment() {
         binding.playerViewInfo.player = infoPlayer
 
         binding.btnYes.setOnClickListener {
+            // SEND_SMS dropped: emergency contacts are now real Avar ID accounts
+            // notified by push, not raw phone numbers texted directly.
+            // CALL_PHONE stays - it's what lets us auto-dial 112 without the
+            // user needing to tap through the dialer.
             val permissions = mutableListOf(
                 Manifest.permission.CALL_PHONE,
-                Manifest.permission.SEND_SMS,
                 Manifest.permission.ACCESS_FINE_LOCATION
             )
             
