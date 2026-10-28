@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Motion durations (ms). The user gave only the curves; these lengths are mine. -->
+    <integer name="ds_motion_sheet_in">420</integer>
+    <integer name="ds_motion_sheet_out">300</integer>
+    <integer name="ds_motion_page">450</integer>
+</resources>

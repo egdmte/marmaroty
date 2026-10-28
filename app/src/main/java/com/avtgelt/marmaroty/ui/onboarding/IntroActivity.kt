@@ -49,7 +49,7 @@ class IntroActivity : BaseActivity() {
 
     private val backToWelcome = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
-            showPage(IntroWelcomeFragment())
+            showPage(IntroWelcomeFragment(), back = true)
         }
     }
 
@@ -123,12 +123,14 @@ class IntroActivity : BaseActivity() {
 
     private fun isLoggedIn() = avarIdRepo.getSavedUser() != null
 
-    private fun showPage(page: Fragment) {
+    private fun showPage(page: Fragment, back: Boolean = false) {
         // A page can finish its work (e.g. the device check) while we're stopped;
         // committing then would throw, and the page reruns its check when shown again
         if (supportFragmentManager.isStateSaved) return
         supportFragmentManager.commit {
-            setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+            // The same page slide as the nav bar tabs; back (sync → welcome) slides the other way
+            if (back) setCustomAnimations(R.anim.ds_page_enter_from_left, R.anim.ds_page_exit_to_right)
+            else setCustomAnimations(R.anim.ds_page_enter_from_right, R.anim.ds_page_exit_to_left)
             replace(R.id.introContainer, page)
         }
     }

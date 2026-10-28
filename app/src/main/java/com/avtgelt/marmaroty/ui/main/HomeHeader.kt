@@ -28,7 +28,7 @@ fun Fragment.bindHomeHeader(root: View, header: View) {
     }
 
     header.findViewById<View>(R.id.pillProfileStatus).setOnClickListener {
-        findNavController().navigate(R.id.profileFragment)
+        findNavController().slideTo(R.id.profileFragment)
     }
     header.findViewById<View>(R.id.btnSettings).setOnClickListener {
         startActivity(Intent(requireContext(), SettingsActivity::class.java))

@@ -114,7 +114,7 @@ class MainFragment : Fragment() {
                 // stays only for the FCM "start_journey" notification (PREFILL_* extras).
                 viewModel.onCreateJourneyNavigated()
                 if (findNavController().currentDestination?.id == R.id.mainFragment) {
-                    findNavController().navigate(R.id.journeyPlanFragment)
+                    findNavController().slideTo(R.id.journeyPlanFragment)
                 }
             }
         }

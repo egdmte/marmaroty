@@ -591,3 +591,44 @@ These are the issues left after this batch. Each needs a product or backend deci
 - **Change:** Both files normalised back to all-CRLF in the working copy (`sed 's/\r*$/\r/'`) and staged with `git -c core.autocrlf=false add`. The index is `i/crlf` again. The net diff against the commit before the trip panel is +21 lines per file (only the new trip strings); there is no content change against `8d543af`.
 - **Rule for future edits:** `values-tr/strings.xml` and `values-en/strings.xml` must stay fully CRLF; `values/strings.xml` is LF. When appending, write the matching ending, check with `git ls-files --eol` before committing, and stage these two with `git -c core.autocrlf=false add`. (The `ins()` helper used in this log writes `\r\n` for them; only the failed `sed` broke it.)
 - Committed separately, right after `8d543af`.
+
+### 2026-10-28 — Motion: the user's cubic-bezier curves on the station sheet and page switches
+- **User spec (CSS curves):**
+  - Station list slide-in: `cubic-bezier(.12,.84,.36,1.03)`
+  - Station list slide-out: `cubic-bezier(.36,-0.01,0,1)`
+  - Page switch slide (nav bar selection): `cubic-bezier(.84,-0.01,0,1)`
+  - The user also asked to use them "anywhere that could benefit".
+- **Translation:** Android `pathInterpolator` with the same four control points is the exact equivalent of CSS `cubic-bezier()`. New `res/interpolator/ds_sheet_in.xml`, `ds_sheet_out.xml`, `ds_page_slide.xml`. The in-curve's y2 = 1.03 overshoots by only about 0.3% of the distance (about 1dp for the sheet).
+- **Durations are mine** (the user gave only curves), in `res/values/integers.xml`: sheet in 420ms, sheet out 300ms, page 450ms.
+- **Station sheet** (`StationPickerSheet`):
+  - The dialog's window animation is turned off (new style `Animation.Marmaroty.None`, set in `onCreateDialog` before `show()`).
+  - The sheet slides up by its own height with `ds_sheet_in`, only on the first show (not when the app returns to the foreground).
+  - It slides down with `ds_sheet_out` before the dialog goes away, for all exits: picking a station (fragment `dismiss()`), plus back and tapping outside (the dialog's `cancel()`, overridden).
+  - A drag to the bottom is already off screen, so it closes without the extra slide. A second exit during the slide is ignored. Dismissing after the state is saved uses `dismissAllowingStateLoss`.
+- **Page slide:**
+  - New `res/anim/ds_page_enter_from_right/left`, `ds_page_exit_to_left/right` (translate 100%, `ds_page_slide`, no fade).
+  - New `ui/main/PageSlide.kt`: `NavController.slideTo(dest, popUpToInclusive)`. Pages are ordered like the nav bar: Tools 0, the automations tab 1 (still opens Games), main 2, "Nereye?" 2.5, Profile 3; other pages count as home. The new page comes in from the side of the tapped tab, and back reverses it.
+  - Used by the four nav tabs (`MainActivity`), the header profile chip (`HomeHeader`) and "Seyahat başlat" → "Nereye?" (`MainFragment`).
+- **Behaviour change:** the Home tab now does `navigate(main, popUpTo main inclusive)` instead of `popBackStack(main)`. A multi-step pop would slide in the direction of the page under the current one, not toward Home. **Effect:** the main screen is rebuilt when you return to it (its routes reload in `onResume` anyway). The other tabs still push onto the back stack as before.
+- **Also applied:** intro pages (`IntroActivity.showPage`) slide instead of fading: forward = in from the right; sync → welcome on back = in from the left. The first page still appears without animation.
+- **Left alone:**
+  - Old screens that will be replaced (ToolsFragment → Games, EmergencyComplete → main) keep plain `navigate`.
+  - Activity transitions (trip screen, settings) are unchanged.
+  - The unused old `res/anim/slide_*` files are untouched.
+- **Verification:** `./gradlew :app:assembleDebug` passes. **Not seen on a device yet:** the phone was not connected (adb only listed an offline emulator). Still to check:
+  - the sheet in/out feel and the 1dp overshoot gap
+  - that tab slides go the right way, including Home from "Nereye?" and from Profile
+  - that `popUpTo` + navigate animates the outgoing page
+- **Security check:** animation only; no new permissions, network, exported components or stored data.
+
+### 2026-10-28 — Motion verified on device + committed
+- **Completes** the "Not seen on a device yet" part of the motion entry above.
+- **How:** `adb shell screenrecord` (about 120 fps on the Infinix), frames pulled with OpenCV (`py -3`; cv2 is installed, ffmpeg is not). Plain `screencap` bursts are too slow (about 300ms per frame) to catch a 450ms slide.
+- **Seen:**
+  - **Tabs:** Home → Profile slides left (Profile in from the right); Profile → Tools slides right. Your curve's slow start is visible: almost no movement in the first frames, then a fast middle. About 380ms of visible motion.
+  - **"Nereye?":** main → "Nereye?" comes in from the right; Home and back both bring main back in from the left.
+  - **Home tab stack:** checked on a fresh start with `dumpsys activity top`. Home → Profile → Tools → Home leaves only a new MainFragment, and so does "Nereye?" → Home.
+  - **Station sheet:** slides up with a fast start that settles (about 190ms of visible motion out of 420ms). It slides down on back and on tapping outside. The out-curve (`.36,-0.01,0,1`) moves almost all of the way in the first ~130ms of its 300ms, so the close reads as a quick drop. That's the curve, not a bug; `ds_motion_sheet_out` can be lengthened if it feels too fast. The sheet passes through the system nav bar area on its way out, as a sheet leaving through the bottom edge does.
+- **Not checked on device:** the intro page slides (they need a fresh intro; clearing app data was avoided) and the drag-down close.
+- **Note:** one recording showed extra Tools/Profile slides. The user said they were touching the phone at the time, so it wasn't a bug; the clean rerun above confirms it.
+- **Change:** committed on branch `redesign` with the motion entry above: "Motion: user cubic-bezier curves on station sheet and page switches". Not pushed.

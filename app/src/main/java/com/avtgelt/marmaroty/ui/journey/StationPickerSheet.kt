@@ -1,11 +1,13 @@
 package com.avtgelt.marmaroty.ui.journey
 
+import android.app.Dialog
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AnimationUtils
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -20,6 +22,7 @@ import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.databinding.ItemStationRowBinding
 import com.avtgelt.marmaroty.databinding.SheetStationPickerBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 /**
@@ -54,6 +57,8 @@ class StationPickerSheet : BottomSheetDialogFragment() {
     // Only a finger-driven scroll moves the chip mark; a chip jump near the end of the
     // list can't scroll its section to the top, which would otherwise flip the mark back
     private var userScrolling = false
+    private var hasSlidIn = false
+    private var leaving = false
 
     private val chips: Map<PickerLine, TextView>
         get() = mapOf(
@@ -103,6 +108,22 @@ class StationPickerSheet : BottomSheetDialogFragment() {
         if (hint != null) layoutManager.scrollToPositionWithOffset(StationCatalog.firstIndexOf(hint), 0)
     }
 
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
+        object : BottomSheetDialog(requireContext(), theme) {
+            // Back, a tap outside and a drag to the bottom all cancel the dialog
+            override fun cancel() = slideOutThen { super.cancel() }
+        }.apply {
+            // The default window slide would run on top of ours. Set before show(),
+            // which DialogFragment calls in onStart.
+            window?.setWindowAnimations(R.style.Animation_Marmaroty_None)
+        }
+
+    /** The sheet slides out with its own curve before the dialog goes away. */
+    override fun dismiss() = slideOutThen {
+        if (!isAdded) return@slideOutThen
+        if (isStateSaved) super.dismissAllowingStateLoss() else super.dismiss()
+    }
+
     override fun onStart() {
         super.onStart()
         // No dim: Figma shows the plan screen unchanged behind the sheet. The sheet is
@@ -112,11 +133,15 @@ class StationPickerSheet : BottomSheetDialogFragment() {
             @Suppress("DEPRECATION")
             navigationBarColor = ContextCompat.getColor(requireContext(), R.color.ds_sheet)
         }
-        val sheet = dialog?.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+        val sheet = sheetView() ?: return
         // The Material container re-applies its surface colour as a tinted shape; a
         // transparent tint keeps only our rounded black background visible
         sheet.background = null
         ViewCompat.setBackgroundTintList(sheet, ColorStateList.valueOf(Color.TRANSPARENT))
+        // Keep the sheet off screen until it slides in (only on the first show, not
+        // every time the app comes back to the foreground)
+        val slideIn = !hasSlidIn
+        if (slideIn) sheet.translationY = resources.displayMetrics.heightPixels.toFloat()
         sheet.post {
             // Put the sheet's top edge at the Figma position measured on the whole screen
             val screenHeight = requireActivity().window.decorView.height
@@ -131,7 +156,37 @@ class StationPickerSheet : BottomSheetDialogFragment() {
                 skipCollapsed = true
                 state = BottomSheetBehavior.STATE_EXPANDED
             }
+            if (slideIn) {
+                hasSlidIn = true
+                sheet.translationY = sheet.layoutParams.height.toFloat()
+                sheet.animate()
+                    .translationY(0f)
+                    .setDuration(resources.getInteger(R.integer.ds_motion_sheet_in).toLong())
+                    .setInterpolator(AnimationUtils.loadInterpolator(requireContext(), R.interpolator.ds_sheet_in))
+                    .start()
+            }
         }
+    }
+
+    private fun sheetView(): FrameLayout? =
+        dialog?.findViewById(com.google.android.material.R.id.design_bottom_sheet)
+
+    private fun slideOutThen(done: () -> Unit) {
+        if (leaving) return
+        val sheet = sheetView()
+        // Already off screen (dragged down) or never shown: nothing to animate
+        if (sheet == null || !sheet.isLaidOut || BottomSheetBehavior.from(sheet).state == BottomSheetBehavior.STATE_HIDDEN) {
+            done()
+            return
+        }
+        leaving = true
+        sheet.animate().cancel()
+        sheet.animate()
+            .translationY(sheet.height.toFloat())
+            .setDuration(resources.getInteger(R.integer.ds_motion_sheet_out).toLong())
+            .setInterpolator(AnimationUtils.loadInterpolator(requireContext(), R.interpolator.ds_sheet_out))
+            .withEndAction(done)
+            .start()
     }
 
     override fun onDestroyView() {

@@ -87,30 +87,16 @@ class MainActivity : BaseActivity() {
     }
 
     private fun setupCustomBottomNav(navController: androidx.navigation.NavController) {
-        binding.tabTools.setOnClickListener {
-            if (navController.currentDestination?.id != R.id.toolsFragment) {
-                navController.navigate(R.id.toolsFragment)
-            }
-        }
-        binding.tabAuto.setOnClickListener {
-            if (navController.currentDestination?.id != R.id.gamesHubFragment) {
-                navController.navigate(R.id.gamesHubFragment)
-            }
-        }
+        // Tab switches slide toward the tapped tab (PageSlide.kt)
+        binding.tabTools.setOnClickListener { navController.slideTo(R.id.toolsFragment) }
+        binding.tabAuto.setOnClickListener { navController.slideTo(R.id.gamesHubFragment) }
         binding.tabHome.setOnClickListener {
-            // From a home-tab screen like "Nereye?", go back to the main screen
-            // instead of stacking a second copy of it
-            if (navController.currentDestination?.id != R.id.mainFragment &&
-                !navController.popBackStack(R.id.mainFragment, false)
-            ) {
-                navController.navigate(R.id.mainFragment)
-            }
+            // Clears the stack down to a fresh main screen instead of stacking a second
+            // copy (a plain popBackStack would slide in the direction of the page
+            // under the current one, not toward Home)
+            navController.slideTo(R.id.mainFragment, popUpToInclusive = R.id.mainFragment)
         }
-        binding.tabProfile.setOnClickListener {
-            if (navController.currentDestination?.id != R.id.profileFragment) {
-                navController.navigate(R.id.profileFragment)
-            }
-        }
+        binding.tabProfile.setOnClickListener { navController.slideTo(R.id.profileFragment) }
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
             updateBottomNavIcons(destination.id)
