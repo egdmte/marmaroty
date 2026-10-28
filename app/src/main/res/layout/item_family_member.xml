@@ -55,8 +55,26 @@
         app:layout_constraintEnd_toStartOf="@id/btnRemove"
         app:layout_constraintStart_toEndOf="@id/badge"
         app:layout_constraintTop_toBottomOf="@id/tvMemberName"
-        app:layout_constraintBottom_toBottomOf="@id/badge"
         tools:text="Owner" />
+
+    <!-- Only visible when this member has explicitly opted into station
+         sharing (see FamilyRepository.FamilyMember.currentStation) - gone
+         entirely otherwise, not just empty text. -->
+    <TextView
+        android:id="@+id/tvMemberStation"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="@font/haskoy_medium"
+        android:textColor="#E53935"
+        android:textSize="13sp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toStartOf="@id/btnRemove"
+        app:layout_constraintStart_toEndOf="@id/badge"
+        app:layout_constraintTop_toBottomOf="@id/tvMemberRole"
+        app:layout_constraintBottom_toBottomOf="@id/badge"
+        tools:text="Şu an: Sirkeci"
+        tools:visibility="visible" />
 
     <ImageView
         android:id="@+id/btnRemove"

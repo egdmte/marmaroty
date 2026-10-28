@@ -14,24 +14,7 @@
 # Ignore all warnings (helps bypass non-fatal R8 issues with missing optional libraries)
 -ignorewarnings
 
-# MongoDB / BSON / Reactor / Micrometer
-# These are often used in the MongoDB Kotlin driver and cause R8 errors if not handled
--keep class org.bson.** { *; }
--keep class com.mongodb.** { *; }
--dontwarn org.bson.**
--dontwarn com.mongodb.**
--dontwarn com.mongodb.client.**
 -dontwarn javax.annotation.**
--dontwarn com.mongodb.reactivestreams.client.**
--dontwarn io.micrometer.**
--dontwarn reactor.core.publisher.FluxMetrics**
--dontwarn reactor.util.Metrics**
--dontwarn reactor.core.publisher.MonoMetrics**
--dontwarn reactor.core.publisher.ParallelFluxMetrics**
--dontwarn io.micrometer.context.**
--dontwarn reactor.util.context.ReactorContextAccessor
--dontwarn reactor.blockhound.**
--dontwarn reactor.core.scheduler.ReactorBlockHoundIntegration
 
 # Kotlin Coroutines
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
@@ -42,10 +25,7 @@
 -keep class kotlinx.coroutines.** { *; }
 -dontwarn kotlinx.coroutines.**
 
-# Retrofit & OkHttp
--keep class retrofit2.** { *; }
--keep interface retrofit2.** { *; }
--dontwarn retrofit2.**
+# OkHttp (pulled in transitively by Firebase/gRPC)
 -keep class okhttp3.** { *; }
 -dontwarn okhttp3.**
 -dontwarn okio.**

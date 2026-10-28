@@ -1,0 +1,47 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Secondary circle (dark with subtle pulse/ecg wave) in the background -->
+    <path
+        android:fillColor="#1E1E22"
+        android:pathData="M80,48m-28,0a28,28 0,1 1,56 0a28,28 0,1 1,-56 0" />
+    <path
+        android:strokeColor="#52525B"
+        android:strokeWidth="1.5"
+        android:pathData="M80,48m-28,0a28,28 0,1 1,56 0a28,28 0,1 1,-56 0" />
+    <!-- Pulse/ECG line inside secondary circle -->
+    <path
+        android:strokeColor="#A1A1AA"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M66,48 L73,48 L76,41 L81,55 L85,45 L88,48 L94,48" />
+
+    <!-- Main white circle in the foreground -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M52,62m-36,0a36,36 0,1 1,72 0a36,36 0,1 1,-72 0" />
+
+    <!-- Book/Journal with heart icon inside -->
+    <path
+        android:strokeColor="#09090B"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M40,48 C40,46.3 41.3,45 43,45 L61,45 C62.7,45 64,46.3 64,48 L64,74 C64,75.7 62.7,77 61,77 L43,77 C41.3,77 40,75.7 40,74 Z" />
+    <path
+        android:strokeColor="#09090B"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M44,45 L44,77" />
+    <!-- Heart inside the book -->
+    <path
+        android:strokeColor="#09090B"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M52,57 C50.5,54.5 47,55 46.5,57.5 C46,60 52,65 52,65 C52,65 58,60 57.5,57.5 C57,55 53.5,54.5 52,57 Z" />
+</vector>

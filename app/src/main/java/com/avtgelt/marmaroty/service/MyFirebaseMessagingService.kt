@@ -144,7 +144,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      */
     override fun onNewToken(token: String) {
         super.onNewToken(token)
-        Log.d("FCM", "New token: $token")
+        Log.d("FCM", "New FCM token received")
         saveTokenToFirestore(token)
 
         // Separate from the Firestore save above - this is what lets the

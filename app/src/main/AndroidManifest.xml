@@ -4,6 +4,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="com.android.vending.BILLING" />
 
 
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -141,6 +142,11 @@
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 
         <activity
+            android:name=".ui.automation.AutomationActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
+
+        <activity
             android:name=".ui.game.DailyChallengeActivity"
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>
@@ -207,6 +213,11 @@
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar" />
 
+        <activity
+            android:name=".ui.family.FamilyLiveActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Marmaroty.NoActionBar" />
+
         <service
             android:name=".service.JourneyService"
             android:enabled="true"
@@ -221,10 +232,13 @@
             </intent-filter>
         </service>
 
+        <!-- Not exported: Play services delivers geofence events through our own
+             explicit PendingIntent, which works fine without exporting. Exported,
+             any app could forge an arrival and fire the alarm. -->
         <receiver
             android:name=".service.GeofenceBroadcastReceiver"
             android:enabled="true"
-            android:exported="true" />
+            android:exported="false" />
 
         <receiver
             android:name=".widget.JourneyWidget"

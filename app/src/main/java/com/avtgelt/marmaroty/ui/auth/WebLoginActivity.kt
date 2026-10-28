@@ -71,6 +71,15 @@ class WebLoginActivity : AppCompatActivity() {
         @JavascriptInterface
         fun onLoginSuccess(token: String?, refreshToken: String?, userJsonStr: String?) {
             runOnUiThread {
+                // addJavascriptInterface exposes this bridge to whatever page/frame
+                // is loaded, so only accept a session while the top-level page is
+                // still our https login site. (An iframe on that page could still
+                // reach it - the full fix is WebViewCompat.addWebMessageListener
+                // with an origin allow-list, which needs the web page to switch to
+                // postMessage. See PROJECT_LOG.md.)
+                if (!isTrustedUrl(webView?.url)) {
+                    return@runOnUiThread
+                }
                 if (token.isNullOrBlank() || userJsonStr.isNullOrBlank()) {
                     setResult(Activity.RESULT_CANCELED)
                     finish()
@@ -92,6 +101,13 @@ class WebLoginActivity : AppCompatActivity() {
         }
     }
 
+    private var webView: WebView? = null
+
+    private fun isTrustedUrl(url: String?): Boolean {
+        val uri = url?.let { Uri.parse(it) } ?: return false
+        return uri.scheme == "https" && TRUSTED_HOSTS.contains(uri.host)
+    }
+
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,6 +115,7 @@ class WebLoginActivity : AppCompatActivity() {
         applyTopSystemBarPadding()
 
         val webView = findViewById<WebView>(R.id.webLoginView)
+        this.webView = webView
         val progressBar = findViewById<ProgressBar>(R.id.webLoginProgress)
         val backButton = findViewById<ImageView>(R.id.btnWebLoginBack)
 
@@ -115,6 +132,10 @@ class WebLoginActivity : AppCompatActivity() {
          */
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
+        // The login page never needs local files/content providers or plain-http subresources
+        webView.settings.allowFileAccess = false
+        webView.settings.allowContentAccess = false
+        webView.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
         webView.addJavascriptInterface(AndroidAuthBridge(), "AndroidAuth")
 
         // The app itself is forced into dark mode everywhere, but this WebView
@@ -135,7 +156,10 @@ class WebLoginActivity : AppCompatActivity() {
                  * Checks if this is a trusted link.
                  * If not, launch Chrome to cut app connection.
                  */
-                if (!TRUSTED_HOSTS.contains(uri.host)) {
+                // Plain http to our own host is treated as untrusted too: on an
+                // unencrypted page anyone on the network could inject script that
+                // reaches the AndroidAuth bridge.
+                if (!isTrustedUrl(uri.toString())) {
                     try {
                         startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri))
                     } catch (e: Exception) {

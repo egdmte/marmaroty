@@ -3,6 +3,7 @@ package com.avtgelt.marmaroty.ui.settings
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.MediaItem
@@ -111,7 +112,51 @@ class SubscriptionActivity : AppCompatActivity() {
 
         setUpPagerShell()
         observeProductDetails()
+        observePurchaseLinkEvents()
         checkSubscriptionStatus()
+    }
+
+    /**
+     * Google's own purchase result isn't the last word - our backend still
+     * has to accept the purchase before the user actually gets the plan
+     * (see BillingClientWrapper.PurchaseLinkEvent). Previously this step
+     * only logged on failure with nothing shown on screen, which is exactly
+     * how someone could pay, have Google confirm it, and still find a
+     * feature like Aile Planı locked with no explanation anywhere.
+     */
+    private fun observePurchaseLinkEvents() {
+        lifecycleScope.launch {
+            billingClientWrapper.purchaseLinkEvents.collect { event ->
+                when (event) {
+                    is BillingClientWrapper.PurchaseLinkEvent.Success -> showPurchaseConfirmation(event.plan)
+                    is BillingClientWrapper.PurchaseLinkEvent.Error -> showPurchaseLinkError(event.message)
+                }
+            }
+        }
+    }
+
+    private fun showPurchaseConfirmation(plan: String) {
+        val planLabel = when (plan) {
+            "aylik" -> getString(R.string.subscription_period_monthly)
+            "yillik" -> getString(R.string.subscription_period_yearly)
+            else -> plan
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.subscription_confirm_title)
+            .setMessage(getString(R.string.subscription_confirm_message, planLabel))
+            .setCancelable(false)
+            .setPositiveButton(R.string.btn_ok) { _, _ -> finish() }
+            .show()
+    }
+
+    private fun showPurchaseLinkError(message: String) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.subscription_link_error_title)
+            .setMessage(getString(R.string.subscription_link_error_message, message))
+            .setCancelable(false)
+            .setPositiveButton(R.string.subscription_link_retry) { _, _ -> billingClientWrapper.retryLinkPurchase() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     /**
@@ -161,10 +206,10 @@ class SubscriptionActivity : AppCompatActivity() {
 
     private fun buildOffers(productDetailsList: List<ProductDetails>) {
         val monthlyCandidates = productDetailsList.filter {
-            it.productId == "marmtmonth" || it.productId == "marmt-newusertier-monthly"
+            it.productId == "mart_plus_month"
         }
         val yearlyCandidates = productDetailsList.filter {
-            it.productId == "mart-yearly-sub" || it.productId == "yearly-discount"
+            it.productId == "mart_plus_yearly"
         }
         val oneTime = productDetailsList.firstOrNull { it.productId == "ontimpurch" }
 

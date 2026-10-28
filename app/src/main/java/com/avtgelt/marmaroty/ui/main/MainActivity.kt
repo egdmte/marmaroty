@@ -8,6 +8,11 @@ import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.databinding.ActivityMainBinding
 
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.avtgelt.marmaroty.data.BillingRepository
 import kotlinx.coroutines.launch
@@ -25,7 +30,55 @@ class MainActivity : BaseActivity() {
             .findFragmentById(R.id.navHostFragment) as NavHostFragment
         val navController = navHost.navController
 
-        binding.bottomNav.setupWithNavController(navController)
+        setupCustomBottomNav(navController)
+
+        // Handle navigation bar insets so the bottom navigation card sits cleanly
+        // above the device's system gesture/button bar without squashing icons
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNavCard) { _, windowInsets ->
+            val navBars = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            binding.bottomNavCard.updatePadding(bottom = navBars.bottom)
+            binding.navHostFragment.updateLayoutParams<CoordinatorLayout.LayoutParams> {
+                bottomMargin = (76 * resources.displayMetrics.density).toInt() + navBars.bottom
+            }
+            windowInsets
+        }
+    }
+
+    private fun setupCustomBottomNav(navController: androidx.navigation.NavController) {
+        binding.tabTools.setOnClickListener {
+            if (navController.currentDestination?.id != R.id.toolsFragment) {
+                navController.navigate(R.id.toolsFragment)
+            }
+        }
+        binding.tabAuto.setOnClickListener {
+            if (navController.currentDestination?.id != R.id.gamesHubFragment) {
+                navController.navigate(R.id.gamesHubFragment)
+            }
+        }
+        binding.tabHome.setOnClickListener {
+            if (navController.currentDestination?.id != R.id.mainFragment) {
+                navController.navigate(R.id.mainFragment)
+            }
+        }
+        binding.tabProfile.setOnClickListener {
+            if (navController.currentDestination?.id != R.id.profileFragment) {
+                navController.navigate(R.id.profileFragment)
+            }
+        }
+
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            updateBottomNavIcons(destination.id)
+        }
+    }
+
+    private fun updateBottomNavIcons(activeDestinationId: Int) {
+        val activeAlpha = 1.0f
+        val inactiveAlpha = 0.5f
+
+        binding.ivTabTools.alpha = if (activeDestinationId == R.id.toolsFragment) activeAlpha else inactiveAlpha
+        binding.ivTabAuto.alpha = if (activeDestinationId == R.id.gamesHubFragment) activeAlpha else inactiveAlpha
+        binding.ivTabHome.alpha = if (activeDestinationId == R.id.mainFragment) activeAlpha else inactiveAlpha
+        binding.ivTabProfile.alpha = if (activeDestinationId == R.id.profileFragment) activeAlpha else inactiveAlpha
     }
 
     override fun onResume() {
@@ -41,7 +94,7 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // Deep link handling: MainFragment kendi içinde handle eder
         val navHost = supportFragmentManager

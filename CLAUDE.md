@@ -11,3 +11,5 @@ Be conversational and be precise.
 is BETTER than.
 "The btn_login component calls BuyFunction() because rebound() is not integrated."
 
+Read PROJECT_LOG.md before starting any work: it holds core project info and every change made so far. After each change or decision, append a new entry at the bottom of it. It is append-only: never edit or delete existing entries; to correct something, append a new entry that says what it corrects.
+

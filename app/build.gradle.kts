@@ -7,6 +7,7 @@ plugins {
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
     id("com.google.firebase.firebase-perf")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 // local.properties'ten güvenli key okuma
@@ -17,7 +18,9 @@ val localProps = Properties().apply {
 
 android {
     namespace = "com.avtgelt.marmaroty"
-    compileSdk = 34
+    // 35+ required: lifecycle-*-compose 2.9.0 (pulled in by navigation 2.9.x)
+    // fails checkDebugAarMetadata on anything lower.
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.avtgelt.marmaroty"
@@ -61,6 +64,7 @@ android {
         viewBinding = true
         dataBinding = true
         buildConfig = true
+        compose = true
     }
 
     lint {
@@ -107,10 +111,6 @@ dependencies {
     // Gson
     implementation("com.google.code.gson:gson:2.10.1")
 
-    // Retrofit
-    implementation("com.squareup.retrofit2:retrofit:2.9.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
-
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:32.7.0"))
     implementation("com.google.firebase:firebase-auth-ktx")
@@ -122,15 +122,11 @@ dependencies {
     implementation("com.google.android.gms:play-services-auth:20.7.0")
 
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.mongodb.driver.kotlin.coroutine)
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
 
     // Konum
     implementation("com.google.android.gms:play-services-location:21.0.1")
-
-    // Logging
-    implementation("org.slf4j:slf4j-android:1.7.36")
 
     // Room Database
     val room_version = "2.8.4"
@@ -150,7 +146,11 @@ dependencies {
     // Google App Actions
     implementation("androidx.core:core-google-shortcuts:1.1.0")
 
-    // Google Play Billing
+    // Google Play Billing - v8+ required: BillingClientWrapper.kt uses
+    // enableAutoServiceReconnection() and the QueryProductDetailsResult
+    // callback shape, both introduced in 8.0.0 (7.1.1 doesn't have them,
+    // which is what caused the "Unresolved reference" build errors). Also
+    // Google requires v8+ for all app updates starting Aug 31, 2026.
     implementation("com.android.billingclient:billing-ktx:8.3.0")
 
     // Swipeable pages (Alarm Distance picker)
@@ -159,4 +159,17 @@ dependencies {
     // Video playback (Alarm Distance picker animations)
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
+
+    // Jetpack Compose
+    val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
+    implementation(composeBom)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    debugImplementation("androidx.compose.ui:ui-tooling")
 }

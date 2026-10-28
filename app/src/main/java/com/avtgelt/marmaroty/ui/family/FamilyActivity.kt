@@ -20,6 +20,7 @@ import com.avtgelt.marmaroty.data.FamilyRepository
 import com.avtgelt.marmaroty.ui.settings.SubscriptionActivity
 import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.launch
 
 /**
@@ -141,6 +142,14 @@ class FamilyActivity : BaseActivity() {
             tvTracking.setTextColor(0xFFF44336.toInt())
         }
 
+        val switchShareStation = findViewById<MaterialSwitch>(R.id.switchShareStation)
+        // Clear any listener before setting the checked state from the server
+        // response, so restoring the real value doesn't itself fire a PATCH
+        // call back to the server.
+        switchShareStation.setOnCheckedChangeListener(null)
+        switchShareStation.isChecked = status.shareStationEnabled
+        switchShareStation.setOnCheckedChangeListener { _, isChecked -> toggleStationSharing(isChecked) }
+
         renderMembers(status)
 
         findViewById<MaterialButton>(R.id.btnInvite).visibility =
@@ -176,6 +185,14 @@ class FamilyActivity : BaseActivity() {
                 getString(R.string.family_role_member)
             }
 
+            val tvStation = row.findViewById<TextView>(R.id.tvMemberStation)
+            if (!member.currentStation.isNullOrBlank()) {
+                tvStation.text = getString(R.string.family_member_current_station_format, member.currentStation)
+                tvStation.visibility = View.VISIBLE
+            } else {
+                tvStation.visibility = View.GONE
+            }
+
             val btnRemove = row.findViewById<View>(R.id.btnRemove)
             if (status.isOwner && !isSelf) {
                 btnRemove.visibility = View.VISIBLE
@@ -185,6 +202,26 @@ class FamilyActivity : BaseActivity() {
             }
 
             container.addView(row)
+        }
+    }
+
+    /**
+     * PATCHes the explicit station-sharing opt-in. On failure, flips the
+     * switch back and shows the real error rather than leaving the UI
+     * showing a state the backend never actually accepted.
+     */
+    private fun toggleStationSharing(enabled: Boolean) {
+        lifecycleScope.launch {
+            when (val result = familyRepository.updateStationSharing(enabled)) {
+                is FamilyRepository.FamilyResult.Success -> { /* local cache already updated by the repository */ }
+                is FamilyRepository.FamilyResult.Error -> {
+                    showError(result.message)
+                    val switchShareStation = findViewById<MaterialSwitch>(R.id.switchShareStation)
+                    switchShareStation.setOnCheckedChangeListener(null)
+                    switchShareStation.isChecked = !enabled
+                    switchShareStation.setOnCheckedChangeListener { _, isChecked -> toggleStationSharing(isChecked) }
+                }
+            }
         }
     }
 

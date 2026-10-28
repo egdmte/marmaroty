@@ -18,8 +18,10 @@ import android.os.IBinder
 import android.os.Looper
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
+import com.avtgelt.marmaroty.BuildConfig
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AppData
+import com.avtgelt.marmaroty.data.FamilyRepository
 import com.avtgelt.marmaroty.data.Station
 import com.avtgelt.marmaroty.data.local.AppDatabase
 import com.avtgelt.marmaroty.data.local.JourneyLog
@@ -48,6 +50,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         const val CHANNEL_ID = "journey_channel"
         const val CHANNEL_ALERTS_ID = "journey_alerts_channel"
         const val NOTIFICATION_ID = 1
+        const val FALL_ALERT_NOTIFICATION_ID = 5
+        private const val FALL_ALERT_TIMEOUT_MS = 10 * 60 * 1000L
 
         const val EXTRA_START_STATION = "start_station"
         const val EXTRA_TARGET_STATION = "target_station"
@@ -58,6 +62,10 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var geofencingClient: GeofencingClient
     private lateinit var locationCallback: LocationCallback
+
+    // Aile Takibi station sharing - explicit opt-in, checked locally (no
+    // network call in this hot path) before ever pushing a station update.
+    private val familyRepository by lazy { FamilyRepository(this) }
 
     private var activeRoute: List<Station> = emptyList()
     private var targetStations: List<String> = emptyList()
@@ -83,6 +91,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
         }
     }
+    private var isTestReceiverRegistered = false
 
     private lateinit var voiceManager: VoiceManager
     private var fallDetector: FallDetector? = null
@@ -106,10 +115,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         fallDetector?.start {
             val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
             if (prefs.getBoolean("emergency_enabled", false)) {
-                val intent = Intent(this, FallAlertActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                startActivity(intent)
+                launchFallAlert()
             }
         }
 
@@ -121,11 +127,18 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         geofencingClient = LocationServices.getGeofencingClient(this)
         createNotificationChannel()
 
-        val filter = IntentFilter("com.avtgelt.marmaroty.ACTION_TEST_FALL")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(testReceiver, filter, Context.RECEIVER_EXPORTED)
-        } else {
-            registerReceiver(testReceiver, filter)
+        // Debug-only: this receiver has to be exported so `adb shell am broadcast`
+        // can reach it, which also means any installed app could send it and
+        // fire a real IMDAT alert (112 call + push to every emergency contact).
+        // Never register it in release builds.
+        if (BuildConfig.DEBUG) {
+            val filter = IntentFilter("com.avtgelt.marmaroty.ACTION_TEST_FALL")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(testReceiver, filter, Context.RECEIVER_EXPORTED)
+            } else {
+                registerReceiver(testReceiver, filter)
+            }
+            isTestReceiverRegistered = true
         }
 
         locationCallback = object : LocationCallback() {
@@ -345,6 +358,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (currentStationName == station.name && nextStationIndex > 0 && activeRoute[nextStationIndex-1].name == station.name) return
         
         currentStationName = station.name
+        pushStationToFamilyIfSharing(station.name)
         val isTarget = targetStations.any { it.equals(station.name, ignoreCase = true) }
         val isFinalDestination = station.name.equals(targetStations.lastOrNull(), ignoreCase = true)
         
@@ -392,6 +406,19 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }
     }
 
+    /**
+     * Pushes the current station to the backend for Aile Takibi, but only if
+     * the user has explicitly turned station sharing on (isStationSharingEnabledLocal
+     * defaults closed, so a user who's never touched the toggle - or isn't
+     * even in a family - never triggers a network call here at all).
+     */
+    private fun pushStationToFamilyIfSharing(stationName: String) {
+        if (!familyRepository.isStationSharingEnabledLocal()) return
+        CoroutineScope(Dispatchers.IO).launch {
+            familyRepository.pushCurrentStation(stationName, currentLineId)
+        }
+    }
+
     private fun triggerArrivalAlert(station: Station, alarmMode: Boolean) {
         val manager = getSystemService(NotificationManager::class.java)
         if (alarmMode) {
@@ -424,6 +451,43 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
         } else {
             manager.notify(2, createAlertNotification(getString(R.string.notif_target_reached_title), getString(R.string.notif_target_reached_body, station.name)))
+        }
+    }
+
+    /**
+     * A bare startActivity() from this service is blocked on Android 10+ while
+     * the app is in the background (phone in a pocket, screen off), which is
+     * exactly when a fall happens. Post a full-screen-intent notification like
+     * triggerArrivalAlert() does, so the system brings FallAlertActivity up over
+     * the lock screen; the direct start is still tried for the foreground case.
+     * FallAlertActivity cancels this notification when it closes.
+     */
+    private fun launchFallAlert() {
+        val alertIntent = Intent(this, FallAlertActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val pendingIntent = PendingIntent.getActivity(this, 101, alertIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+        val notification = NotificationCompat.Builder(this, CHANNEL_ALERTS_ID)
+            .setContentTitle(getString(R.string.fall_alert_detected))
+            .setContentText(getString(R.string.fall_alert_warning_desc))
+            .setSmallIcon(R.drawable.ic_train)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setFullScreenIntent(pendingIntent, true)
+            .setContentIntent(pendingIntent)
+            .setOngoing(true)
+            // If the system refuses the full-screen launch (Android 14+ without the
+            // permission), don't leave a tap-to-start-a-112-countdown sitting around
+            // for hours - expire it after the window where it could still matter.
+            .setTimeoutAfter(FALL_ALERT_TIMEOUT_MS)
+            .build()
+        getSystemService(NotificationManager::class.java).notify(FALL_ALERT_NOTIFICATION_ID, notification)
+
+        try {
+            startActivity(alertIntent)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
@@ -536,7 +600,10 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     }
 
     override fun onDestroy() {
-        unregisterReceiver(testReceiver)
+        if (isTestReceiverRegistered) {
+            unregisterReceiver(testReceiver)
+            isTestReceiverRegistered = false
+        }
         fallDetector?.stop()
         stopLocationUpdates()
         if (::voiceManager.isInitialized) voiceManager.release()

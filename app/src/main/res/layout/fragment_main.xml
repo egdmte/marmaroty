@@ -1,117 +1,160 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#030303">
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <ImageView
-        android:id="@+id/headerLogo"
-        android:layout_width="140dp"
-        android:layout_height="20dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="32dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/freelogo" />
-
-    <ImageView
-        android:id="@+id/btnSettings"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="24dp"
-        android:layout_marginEnd="16dp"
-        android:padding="8dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_settings"
-        app:tint="#FFFFFF" />
-
-    <TextView
-        android:id="@+id/tvWeather"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:fontFamily="@font/haskoy"
-        android:textColor="#80FFFFFF"
-        android:textSize="14sp"
-        android:letterSpacing="0.05"
-        app:layout_constraintStart_toStartOf="@+id/headerLogo"
-        app:layout_constraintTop_toBottomOf="@+id/headerLogo"
-        tools:text="İstanbul • 24°C" />
-
-    <TextView
-        android:id="@+id/tvGreeting"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="24dp"
-        android:fontFamily="@font/haskoy_bold"
-        tools:text="Kaldığımız yerden devam mı?"
-        android:textColor="#FFFFFF"
-        android:textSize="32sp"
-        android:textStyle="bold"
-        android:lineHeight="38sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/headerLogo"
-        app:layout_constraintTop_toBottomOf="@+id/tvWeather" />
-
-    <TextView
-        android:id="@+id/tvSavedJourneysTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="48dp"
-        android:fontFamily="@font/haskoy_bold"
-        android:text="@string/home_saved_routes_title"
-        android:textColor="#FFFFFF"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="@+id/headerLogo"
-        app:layout_constraintTop_toBottomOf="@+id/tvGreeting" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerSavedJourneys"
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="160dp"
-        android:layout_marginTop="16dp"
-        android:clipToPadding="false"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvSavedJourneysTitle"
-        tools:listitem="@layout/item_saved_journey" />
+        android:layout_height="match_parent"
+        android:background="#030303"
+        android:paddingHorizontal="24dp">
 
-    <TextView
-        android:id="@+id/tvNewJourneyTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:fontFamily="@font/haskoy"
-        android:text="@string/home_new_journey_hint"
-        android:textColor="#4DFFFFFF"
-        android:textSize="14sp"
-        app:layout_constraintBottom_toTopOf="@+id/btnAction"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        <!-- ================= TOP BAR ================= -->
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnAction"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginBottom="48dp"
-        android:fontFamily="@font/haskoy_bold"
-        android:text="@string/home_start_journey_button"
-        android:textAllCaps="false"
-        android:textSize="18sp"
-        android:textColor="#000000"
-        android:backgroundTint="#FFFFFF"
-        app:cornerRadius="32dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        <!-- Left Status Pill (Profile + Offline/Sync) -->
+        <LinearLayout
+            android:id="@+id/pillProfileStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_pill_header"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+            <!-- Profile Avatar Placeholder -->
+            <ImageView
+                android:id="@+id/ivHeaderProfile"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/account_placeholder" />
+
+            <View
+                android:layout_width="8dp"
+                android:layout_height="1dp" />
+
+            <!-- Cloud/Offline Slash Icon -->
+            <ImageView
+                android:id="@+id/ivHeaderSync"
+                android:layout_width="17dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="4dp"
+                android:src="@drawable/nosync_ic" />
+        </LinearLayout>
+
+        <!-- Right Settings Button -->
+        <ImageView
+            android:id="@+id/btnSettings"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_circle_header"
+            android:padding="10dp"
+            android:src="@drawable/set_ic"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- ================= GREETING HEADER ================= -->
+
+        <!-- Heading: 22sp / Bold -->
+        <TextView
+            android:id="@+id/tvGreeting"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="36dp"
+            android:fontFamily="@font/haskoy_bold"
+            android:text="İyi akşamlar, Misafir."
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/pillProfileStatus" />
+
+        <!-- Paragraph: 13sp / Regular / #8E8E93 -->
+        <TextView
+            android:id="@+id/tvDescription"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="@font/haskoy_regular"
+            android:lineSpacingExtra="3dp"
+            android:text="Kayıtlı rotalarınız yok. Seyahat oluşturma ekranında seçtiğiniz iki durak arasını kaydedebilirsiniz."
+            android:textColor="#8E8E93"
+            android:textSize="13sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvGreeting" />
+
+        <!-- ================= EMPTY STATE ================= -->
+
+        <LinearLayout
+            android:id="@+id/layoutEmptyState"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toTopOf="@id/btnStartTrip"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvDescription"
+            app:layout_constraintVertical_bias="0.45">
+
+            <!-- Empty Bus + Pin Icon -->
+            <ImageView
+                android:id="@+id/ivEmptyIllustration"
+                android:layout_width="220dp"
+                android:layout_height="160dp"
+                android:adjustViewBounds="true"
+                android:src="@drawable/save_illus" />
+
+            <!-- Empty State Subtitle: 13sp / #585858 -->
+            <TextView
+                android:id="@+id/tvEmptySubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:fontFamily="@font/haskoy_regular"
+                android:gravity="center"
+                android:text="Kaydedilmiş rotalarınızı burada bulacaksınız."
+                android:textColor="#585858"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Saved Journeys RecyclerView (Visible when routes exist) -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerSavedJourneys"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvDescription" />
+
+        <!-- ================= CALL TO ACTION BUTTON ================= -->
+
+        <!-- 15sp Semibold / White Pill / Black Text -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStartTrip"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginBottom="16dp"
+            android:backgroundTint="#FFFFFF"
+            android:elevation="0dp"
+            android:fontFamily="@font/haskoy_semibold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:stateListAnimator="@null"
+            android:text="Seyahat başlat"
+            android:textAllCaps="false"
+            android:textColor="#000000"
+            android:textSize="15sp"
+            app:cornerRadius="28dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

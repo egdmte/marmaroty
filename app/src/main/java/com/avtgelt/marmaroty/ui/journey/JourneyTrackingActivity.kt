@@ -6,19 +6,27 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.avtgelt.marmaroty.JourneyAdapter
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.AppData
+import com.avtgelt.marmaroty.data.AvarIdRepository
+import com.avtgelt.marmaroty.data.FamilyRepository
 import com.avtgelt.marmaroty.data.Station
 import com.avtgelt.marmaroty.service.JourneyService
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 class JourneyTrackingActivity : AppCompatActivity(), JourneyAdapter.OnStationChangedListener {
 
@@ -28,6 +36,19 @@ class JourneyTrackingActivity : AppCompatActivity(), JourneyAdapter.OnStationCha
     private lateinit var tvStatus: TextView
     private lateinit var btnStop: Button
     private var stations: List<Station> = emptyList()
+
+    // Other family members' live stations, flagged directly on the station
+    // timeline below (same "mark this row" idea as the current-station dot
+    // and target-station innerDot already use) rather than a separate
+    // summary row. Polled while this screen is visible since there's no
+    // push channel for it yet.
+    private val familyRepository by lazy { FamilyRepository(this) }
+    private val avarIdRepo by lazy { AvarIdRepository(this) }
+    private var familyPollJob: Job? = null
+
+    companion object {
+        private const val FAMILY_POLL_INTERVAL_MS = 15_000L
+    }
 
     private val updateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -148,11 +169,50 @@ class JourneyTrackingActivity : AppCompatActivity(), JourneyAdapter.OnStationCha
         } else {
             registerReceiver(updateReceiver, filter)
         }
+        startFamilyLivePolling()
     }
 
     override fun onPause() {
         super.onPause()
         unregisterReceiver(updateReceiver)
+        familyPollJob?.cancel()
+    }
+
+    private fun startFamilyLivePolling() {
+        familyPollJob?.cancel()
+        familyPollJob = lifecycleScope.launch {
+            while (isActive) {
+                loadFamilyLive()
+                delay(FAMILY_POLL_INTERVAL_MS)
+            }
+        }
+    }
+
+    private suspend fun loadFamilyLive() {
+        if (!::journeyAdapter.isInitialized) return
+
+        val result = familyRepository.getStatus()
+        val status = (result as? FamilyRepository.FamilyResult.Success)?.data
+        if (status == null || !status.inFamily) {
+            journeyAdapter.updateFamilyStations(emptyMap())
+            return
+        }
+
+        val myUserId = avarIdRepo.getSavedUser()?.userId
+        val liveMembers = status.members.filter {
+            !it.currentStation.isNullOrBlank() && it.userId != myUserId
+        }
+
+        val byStation = mutableMapOf<String, MutableList<String>>()
+        for (member in liveMembers) {
+            val label = member.displayName?.takeIf { it.isNotBlank() }
+                ?: member.handle?.takeIf { it.isNotBlank() }
+                ?: getString(R.string.user_name_placeholder)
+            val initial = label.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+            val stationKey = member.currentStation!!
+            byStation.getOrPut(stationKey) { mutableListOf() }.add(initial)
+        }
+        journeyAdapter.updateFamilyStations(byStation)
     }
 
     override fun onStationChanged(stationName: String) {

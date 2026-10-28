@@ -3,17 +3,22 @@
 
     <item
         android:id="@+id/toolsFragment"
-        android:icon="@drawable/ic_wrench"
+        android:icon="@drawable/tools_ic_ns"
+        android:title="" />
+
+    <item
+        android:id="@+id/gamesHubFragment"
+        android:icon="@drawable/auto_ic_ns"
         android:title="" />
 
     <item
         android:id="@+id/mainFragment"
-        android:icon="@drawable/ic_home"
+        android:icon="@drawable/home_ic_s"
         android:title="" />
 
     <item
         android:id="@+id/profileFragment"
-        android:icon="@drawable/ic_account_circle"
+        android:icon="@drawable/acc_plc_ns"
         android:title="" />
 
 </menu>

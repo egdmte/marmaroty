@@ -7,13 +7,28 @@ import com.android.billingclient.api.*
 import com.avtgelt.marmaroty.data.BillingRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class BillingClientWrapper(
     private val context: Context
 ) : PurchasesUpdatedListener {
+
+    /**
+     * Outcome of linking an acknowledged purchase to our backend
+     * (billingRepository.linkPurchase). Used to be Log.e-only on failure
+     * with zero UI feedback - a purchase could go through with Google and
+     * silently fail to grant the plan with nothing shown to the user. Now
+     * surfaced as a one-off event so the UI can show a real confirmation
+     * or an error with a retry option.
+     */
+    sealed class PurchaseLinkEvent {
+        data class Success(val plan: String) : PurchaseLinkEvent()
+        data class Error(val message: String) : PurchaseLinkEvent()
+    }
 
     private val billingRepository = BillingRepository(context)
     private val scope = CoroutineScope(Dispatchers.IO)
@@ -31,6 +46,13 @@ class BillingClientWrapper(
     // Mevcut satın alımları tutmak için
     private val _purchases = MutableStateFlow<List<Purchase>>(emptyList())
     val purchases = _purchases.asStateFlow()
+
+    // Event, not state - a UI observer should react once per outcome, not
+    // replay the last result to every new collector (e.g. on rotation).
+    private val _purchaseLinkEvents = MutableSharedFlow<PurchaseLinkEvent>(extraBufferCapacity = 1)
+    val purchaseLinkEvents = _purchaseLinkEvents.asSharedFlow()
+
+    private var lastFailedPurchase: Purchase? = null
 
     fun startConnection() {
         billingClient.startConnection(object : BillingClientStateListener {
@@ -58,55 +80,45 @@ class BillingClientWrapper(
 
     private fun queryProductDetails() {
         val subsList = listOf(
+            "mart_plus_month", "mart_plus_yearly"
+        ).map {
             QueryProductDetailsParams.Product.newBuilder()
-                .setProductId("marmtmonth")
-                .setProductType(BillingClient.ProductType.SUBS)
-                .build(),
-            QueryProductDetailsParams.Product.newBuilder()
-                .setProductId("marmt-newusertier-monthly")
-                .setProductType(BillingClient.ProductType.SUBS)
-                .build(),
-            QueryProductDetailsParams.Product.newBuilder()
-                .setProductId("mart-yearly-sub")
-                .setProductType(BillingClient.ProductType.SUBS)
-                .build(),
-            QueryProductDetailsParams.Product.newBuilder()
-                .setProductId("yearly-discount")
+                .setProductId(it)
                 .setProductType(BillingClient.ProductType.SUBS)
                 .build()
-        )
+        }
 
         val inAppList = listOf(
+            "ontimpurch"
+        ).map {
             QueryProductDetailsParams.Product.newBuilder()
-                .setProductId("ontimpurch")
+                .setProductId(it)
                 .setProductType(BillingClient.ProductType.INAPP)
                 .build()
-        )
+        }
+
+        // Use a map to prevent race conditions between async callbacks
+        val allFetchedDetails = mutableMapOf<String, ProductDetails>()
 
         val subsParams = QueryProductDetailsParams.newBuilder().setProductList(subsList).build()
-        val inAppParams = QueryProductDetailsParams.newBuilder().setProductList(inAppList).build()
-
-        val allFetchedDetails = mutableListOf<ProductDetails>()
-
-        // Query Subscriptions
         billingClient.queryProductDetailsAsync(subsParams) { billingResult, result ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                allFetchedDetails.addAll(result.productDetailsList)
-                _productDetails.value = allFetchedDetails.toList()
-                Log.d("BillingClient", "Subscriptions queried: ${result.productDetailsList.joinToString { it.productId }}")
+                result.productDetailsList?.forEach { allFetchedDetails[it.productId] = it }
+                _productDetails.value = allFetchedDetails.values.toList()
+                Log.d("BillingClient", "Subs found: ${result.productDetailsList?.size ?: 0}")
             } else {
-                Log.e("BillingClient", "Failed to query subscriptions: ${billingResult.debugMessage}")
+                Log.e("BillingClient", "Subs query failed: ${billingResult.debugMessage}")
             }
         }
 
-        // Query In-App Products
+        val inAppParams = QueryProductDetailsParams.newBuilder().setProductList(inAppList).build()
         billingClient.queryProductDetailsAsync(inAppParams) { billingResult, result ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                allFetchedDetails.addAll(result.productDetailsList)
-                _productDetails.value = allFetchedDetails.toList()
-                Log.d("BillingClient", "In-app products queried: ${result.productDetailsList.joinToString { it.productId }}")
+                result.productDetailsList?.forEach { allFetchedDetails[it.productId] = it }
+                _productDetails.value = allFetchedDetails.values.toList()
+                Log.d("BillingClient", "In-app found: ${result.productDetailsList?.size ?: 0}")
             } else {
-                Log.e("BillingClient", "Failed to query in-app products: ${billingResult.debugMessage}")
+                Log.e("BillingClient", "In-app query failed: ${billingResult.debugMessage}")
             }
         }
     }
@@ -179,10 +191,22 @@ class BillingClientWrapper(
             val result = billingRepository.linkPurchase(productId, purchase.purchaseToken)
             if (result is BillingRepository.BillingResult.Success) {
                 Log.d("BillingClient", "Purchase linked to backend: ${result.plan}")
+                lastFailedPurchase = null
+                _purchaseLinkEvents.emit(PurchaseLinkEvent.Success(result.plan))
             } else if (result is BillingRepository.BillingResult.Error) {
                 Log.e("BillingClient", "Failed to link purchase to backend: ${result.message}")
+                // Google already has the money and the purchase is acknowledged -
+                // keep it around so the user can retry linking without having to
+                // repurchase (Play would just report it as already owned anyway).
+                lastFailedPurchase = purchase
+                _purchaseLinkEvents.emit(PurchaseLinkEvent.Error(result.message))
             }
         }
+    }
+
+    /** Retries linking whichever purchase last failed to reach our backend. */
+    fun retryLinkPurchase() {
+        lastFailedPurchase?.let { linkPurchaseToBackend(it) }
     }
     
     fun queryPurchases() {

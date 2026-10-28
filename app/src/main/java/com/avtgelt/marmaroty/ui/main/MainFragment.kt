@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSnapHelper
@@ -20,20 +21,13 @@ import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.SavedJourneyAdapter
 import com.avtgelt.marmaroty.data.AppData
 import com.avtgelt.marmaroty.data.SavedJourney
-import com.avtgelt.marmaroty.remote.WeatherService
 import com.avtgelt.marmaroty.service.JourneyService
 import com.avtgelt.marmaroty.ui.journey.CreateJourneyActivity
 import com.avtgelt.marmaroty.ui.journey.JourneyTrackingActivity
 import com.avtgelt.marmaroty.ui.settings.SettingsActivity
-import com.avtgelt.marmaroty.ui.settings.SubscriptionActivity
 import com.avtgelt.marmaroty.util.ShakeDetector
 import com.google.android.material.button.MaterialButton
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 
 class MainFragment : Fragment() {
 
@@ -52,7 +46,6 @@ class MainFragment : Fragment() {
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
         setupUI(view)
         setupObservers(view)
-        fetchWeather(view)
         checkNavigation()
     }
 
@@ -68,8 +61,8 @@ class MainFragment : Fragment() {
         ViewCompat.setOnApplyWindowInsetsListener(view) { v, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             val density = resources.displayMetrics.density
-            v.updatePadding(top = insets.top + (24 * density).toInt())
-            WindowInsetsCompat.CONSUMED
+            v.updatePadding(top = insets.top + (16 * density).toInt())
+            windowInsets
         }
 
         adapter = SavedJourneyAdapter { journey -> startSavedJourney(journey) }
@@ -87,17 +80,19 @@ class MainFragment : Fragment() {
             it.adapter = adapter
         }
 
+        view.findViewById<View>(R.id.pillProfileStatus)?.setOnClickListener {
+            findNavController().navigate(R.id.profileFragment)
+        }
+
         view.findViewById<View>(R.id.btnSettings)?.setOnClickListener {
             startActivity(Intent(requireContext(), SettingsActivity::class.java))
         }
 
-        view.findViewById<View>(R.id.headerLogo)?.setOnClickListener {
-            startActivity(Intent(requireContext(), SubscriptionActivity::class.java))
-        }
-
-        view.findViewById<MaterialButton>(R.id.btnAction)?.setOnClickListener {
+        val onActionClick = View.OnClickListener {
             viewModel.onActionButtonClick()
         }
+        view.findViewById<MaterialButton>(R.id.btnStartTrip)?.setOnClickListener(onActionClick)
+        view.findViewById<MaterialButton>(R.id.btnAction)?.setOnClickListener(onActionClick)
 
         val prefs = requireContext().getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
         if (prefs.getBoolean("pref_shake_to_report", true)) {
@@ -113,6 +108,9 @@ class MainFragment : Fragment() {
 
         viewModel.savedJourneys.observe(viewLifecycleOwner) { journeys ->
             adapter.submitList(journeys)
+            val hasJourneys = !journeys.isNullOrEmpty()
+            view.findViewById<View>(R.id.layoutEmptyState)?.visibility = if (hasJourneys) View.GONE else View.VISIBLE
+            view.findViewById<View>(R.id.recyclerSavedJourneys)?.visibility = if (hasJourneys) View.VISIBLE else View.GONE
         }
 
         viewModel.journeyActive.observe(viewLifecycleOwner) { active ->
@@ -148,29 +146,6 @@ class MainFragment : Fragment() {
 
     private fun showAnalyticsConsentDialog() {
         startActivity(Intent(requireContext(), AnalyticsConsentActivity::class.java))
-    }
-
-    private fun fetchWeather(view: View) {
-        val retrofit = Retrofit.Builder()
-            .baseUrl("https://wttr.in/")
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-        val weatherService = retrofit.create(WeatherService::class.java)
-
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                val weather = weatherService.getWeather("Istanbul", "j1")
-                val temp = weather.current_condition.firstOrNull()?.temp_C
-                if (temp != null) {
-                    withContext(Dispatchers.Main) {
-                        try {
-                            view.findViewById<TextView>(R.id.tvWeather)?.text =
-                                getString(R.string.weather_template, temp)
-                        } catch (_: Exception) {}
-                    }
-                }
-            } catch (_: Exception) {}
-        }
     }
 
     private fun startSavedJourney(journey: SavedJourney) {
