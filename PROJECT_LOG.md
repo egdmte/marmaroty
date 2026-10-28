@@ -585,3 +585,9 @@ These are the issues left after this batch. Each needs a product or backend deci
 ### 2026-10-28 — Committed trip panel + trip-state fix
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: trip panel; stopped trips no longer resume". It holds everything from the "Redesign screen 7" entry and the fix above. Find it with `git log --oneline -- PROJECT_LOG.md`.
 - **Kept on purpose / avoided:** Not pushed. Root `*.mp4`, `hp/` and `marmarotay_app_map.html` are still untracked. The diff was scanned for secrets; nothing found.
+
+### 2026-10-28 — Line-ending fix for values-tr / values-en strings.xml (no content change)
+- **Problem:** Commit `8d543af` showed about 1,600 changed lines each in `res/values-tr/strings.xml` and `res/values-en/strings.xml`, but the real change was 21 lines each. These two files are stored with **CRLF** in git, unlike most of the repo (`git ls-files --eol`: values/strings.xml is LF). A CRLF-aware `sed` of mine during the trip panel work failed and left them mixed. With `core.autocrlf=true`, git then stored them almost entirely as LF (4 CRs left in the TR blob, 798 before), so history showed every line as changed.
+- **Change:** Both files normalised back to all-CRLF in the working copy (`sed 's/\r*$/\r/'`) and staged with `git -c core.autocrlf=false add`. The index is `i/crlf` again. The net diff against the commit before the trip panel is +21 lines per file (only the new trip strings); there is no content change against `8d543af`.
+- **Rule for future edits:** `values-tr/strings.xml` and `values-en/strings.xml` must stay fully CRLF; `values/strings.xml` is LF. When appending, write the matching ending, check with `git ls-files --eol` before committing, and stage these two with `git -c core.autocrlf=false add`. (The `ins()` helper used in this log writes `\r\n` for them; only the failed `sed` broke it.)
+- Committed separately, right after `8d543af`.
