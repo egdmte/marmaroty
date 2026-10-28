@@ -31,6 +31,7 @@ import com.avtgelt.marmaroty.databinding.ActivityAutomationEditorBinding
 import com.avtgelt.marmaroty.databinding.ItemAutomationStepBinding
 import com.avtgelt.marmaroty.ui.journey.StationCatalog
 import com.avtgelt.marmaroty.ui.journey.StationPickerSheet
+import com.avtgelt.marmaroty.ui.main.ListMotion
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.util.Locale
@@ -50,6 +51,7 @@ class AutomationEditorActivity : BaseActivity() {
         private const val EXTRA_RULE_ID = "ruleId"
         private const val STATE_STEPS = "steps"
         private const val STATION_TARGET_PREFIX = "step_"
+        private const val KEY_ADD_BOX = "add"
 
         /** A new automation named on the name page. */
         fun newAutomation(context: Context, name: String) =
@@ -98,8 +100,11 @@ class AutomationEditorActivity : BaseActivity() {
             val kind = result.getString(AutomationStepSheet.RESULT_KIND)?.let { StepKind.valueOf(it) }
             val type = result.getString(AutomationStepSheet.RESULT_TYPE)
             if (kind != null && type != null && kind in AutomationChain.allowedNext(steps)) {
+                // The new row comes in, the dashed box moves down (user's "add new item" curve)
+                val before = ListMotion.snapshot(keyedViews(steps.indices.toList()))
                 steps = steps + AutomationStep(kind, type)
                 render()
+                ListMotion.playAdd(before, keyedViews(steps.indices.toList()))
             }
         }
         supportFragmentManager.setFragmentResultListener(StationPickerSheet.REQUEST_KEY, this) { _, result ->
@@ -199,12 +204,28 @@ class AutomationEditorActivity : BaseActivity() {
             }
         }
         row.root.setOnLongClickListener {
-            steps = AutomationChain.removeAt(steps, index)
-            render()
+            // The rows below fill the gap one after another (user's "lower items aligning" curve),
+            // then the list is rebuilt
+            val kept = AutomationChain.keptAfterRemoving(steps, index)
+            val rows = (0 until binding.stepsContainer.childCount).map { binding.stepsContainer.getChildAt(it) }
+            // With no step left the list hides and the box sits 27dp under the text instead of 30
+            val boxShift = if (kept.isEmpty()) binding.btnAdd.top - (binding.tvBody.bottom + (27 * resources.displayMetrics.density).toInt()) else null
+            val newSteps = kept.map { steps[it] }
+            ListMotion.removeRows(rows, steps.indices.toSet() - kept.toSet(), listOf(binding.btnAdd), boxShift) {
+                steps = newSteps
+                render()
+            }
             Toast.makeText(this, R.string.automa_step_removed, Toast.LENGTH_SHORT).show()
             true
         }
         row.root.contentDescription = "${row.tvTitle.text}, ${row.tvSubtitle.text}. ${getString(R.string.automa_cd_remove_hint)}"
+    }
+
+    /** Rows keyed by [keys] (one per row, in order) plus the dashed box, for ListMotion. */
+    private fun keyedViews(keys: List<Int>): Map<Any, android.view.View> {
+        val views = mutableMapOf<Any, android.view.View>(KEY_ADD_BOX to binding.btnAdd)
+        keys.forEachIndexed { row, key -> binding.stepsContainer.getChildAt(row)?.let { views[key] = it } }
+        return views
     }
 
     private fun stationText(step: AutomationStep): String {

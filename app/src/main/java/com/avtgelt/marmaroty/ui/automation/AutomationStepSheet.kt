@@ -20,6 +20,7 @@ import com.avtgelt.marmaroty.data.automation.StepKind
 import com.avtgelt.marmaroty.databinding.ItemStationRowBinding
 import com.avtgelt.marmaroty.databinding.SheetAutomationStepsBinding
 import com.avtgelt.marmaroty.ui.main.DsBottomSheet
+import com.avtgelt.marmaroty.ui.main.smoothScrollToTop
 
 /**
  * Step sheet of the automation editor. Lists every block of the catalogue under its section;
@@ -130,8 +131,7 @@ class AutomationStepSheet : DsBottomSheet() {
                 setOnClickListener {
                     userScrolling = false
                     markChip(section)
-                    (binding.blockList.layoutManager as LinearLayoutManager)
-                        .scrollToPositionWithOffset(items.indexOf(Item.Header(section)), 0)
+                    binding.blockList.smoothScrollToTop(items.indexOf(Item.Header(section)))
                 }
             }
             chips[section] = chip

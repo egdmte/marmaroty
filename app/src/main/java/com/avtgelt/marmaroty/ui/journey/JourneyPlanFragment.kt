@@ -23,6 +23,7 @@ import com.avtgelt.marmaroty.data.Stop
 import com.avtgelt.marmaroty.databinding.FragmentJourneyPlanBinding
 import com.avtgelt.marmaroty.databinding.ItemStationRowBinding
 import com.avtgelt.marmaroty.service.JourneyService
+import com.avtgelt.marmaroty.ui.main.ListMotion
 import com.avtgelt.marmaroty.ui.main.bindHomeHeader
 import com.avtgelt.marmaroty.ui.onboarding.RequestPermissionActivity
 import com.google.android.gms.location.LocationServices
@@ -48,6 +49,8 @@ class JourneyPlanFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewModel: JourneyPlanViewModel by viewModels()
     private var busy = false
+    /** Extra stops on screen (-1 before the first render: no motion then). */
+    private var shownExtras = -1
     private var locationRequest: CancellationTokenSource? = null
 
     // RequestPermissionActivity is the app's existing location permission screen
@@ -95,6 +98,7 @@ class JourneyPlanFragment : Fragment() {
     override fun onDestroyView() {
         locationRequest?.cancel()
         locationRequest = null
+        shownExtras = -1
         super.onDestroyView()
         _binding = null
     }
@@ -111,6 +115,10 @@ class JourneyPlanFragment : Fragment() {
         binding.rowFrom.tvSubtitle.text = state.from?.let { describe(it) } ?: getString(R.string.plan_from_auto)
         binding.rowTo.tvSubtitle.text = state.to?.let { describe(it) } ?: getString(R.string.plan_to_pick)
 
+        // An added stop comes in with the user's "add new item" curve (removal: see tvAction)
+        val oldCount = shownExtras
+        val before = if (oldCount >= 0) ListMotion.snapshot(extraViews((0 until oldCount).toList())) else null
+
         binding.extrasContainer.removeAllViews()
         state.extras.forEachIndexed { index, choice ->
             val row = ItemStationRowBinding.inflate(layoutInflater, binding.extrasContainer, false)
@@ -118,15 +126,32 @@ class JourneyPlanFragment : Fragment() {
             row.tvSubtitle.text = describe(choice)
             row.tvAction.visibility = View.VISIBLE
             row.tvAction.setText(R.string.plan_remove_stop)
-            row.tvAction.setOnClickListener { viewModel.removeExtra(index) }
+            row.tvAction.setOnClickListener {
+                // The stops below fill the gap one after another, then the list is rebuilt
+                val rows = (0 until binding.extrasContainer.childCount).map { binding.extrasContainer.getChildAt(it) }
+                ListMotion.removeRows(rows, setOf(index), listOf(binding.btnAddStop)) {
+                    if (_binding != null) viewModel.removeExtra(index)
+                }
+            }
             row.root.setOnClickListener { openSheet(TARGET_EXTRA_PREFIX + index) }
             row.root.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = dp(11)
             }
             binding.extrasContainer.addView(row.root)
         }
+        shownExtras = state.extras.size
+        if (before != null && state.extras.size == oldCount + 1) {
+            ListMotion.playAdd(before, extraViews(state.extras.indices.toList()))
+        }
 
         binding.btnStartTrip.isEnabled = state.to != null && !busy
+    }
+
+    /** Extra-stop rows keyed by [keys] (one per row, in order) plus the dashed box. */
+    private fun extraViews(keys: List<Int>): Map<Any, View> {
+        val views = mutableMapOf<Any, View>("add" to binding.btnAddStop)
+        keys.forEachIndexed { row, key -> binding.extrasContainer.getChildAt(row)?.let { views[key] = it } }
+        return views
     }
 
     private fun describe(choice: StationChoice): String {

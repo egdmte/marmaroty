@@ -842,3 +842,39 @@ These are the issues left after this batch. Each needs a product or backend deci
 
 ### 2026-10-28 — Committed automation setting pickers
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: automation setting pickers". It holds the "Automation setting pickers" entry above. Not pushed. The diff was scanned for secrets; nothing found.
+
+### 2026-10-28 — Micro-interactions: the user's four curves
+- **User spec:**
+  - **Rows below a deleted one** realign: 0.7s `cubic-bezier(.98,-0.01,.23,1.08)`, each row 0.2s after the one above (top first).
+  - **Digit change:** 0.5s `(.66,-0.12,0,1.2)`.
+  - **Add new item:** 0.5s `(.41,0,.12,1.08)`.
+  - **Scroll using chips:** 0.5s `(.63,-0.01,.16,1.14)`.
+  - Then a clarification: "the items (while still in their place) slowly fill that gap. They won't reappear, they will move".
+- **Resources:** `interpolator/ds_list_realign`, `ds_digit_change`, `ds_item_add`, `ds_chip_scroll`; `integers.xml`: `ds_motion_list_realign` 700, `_stagger` 200, `ds_motion_digit` 500, `ds_motion_item_add` 500, `ds_motion_chip_scroll` 500.
+- **Where:**
+  - **Delete:** automation editor (long-press a step) and "Nereye?" ("Kaldır" on an added stop). The rows below and the dashed box fill the gap, staggered.
+  - **Add:** a new editor step and a new "Nereye?" stop. The new row slides 16dp down into place while fading in; the dashed box moves down.
+  - **Digit:** the number card's value. On +, the new value rises from 20dp below; on − it drops from above. Alpha 0.4 → 1.
+  - **Chips:** the station sheet and the automation step sheet. `RecyclerView.smoothScrollToTop()`: the distance to off-screen rows is estimated from the rows on screen, then corrected with a 200ms finishing scroll. The initial jump when a sheet opens stays instant.
+- **Code:**
+  - `ui/main/ListMotion.kt`:
+    - `removeRows(rows, removed, below, belowShift, onDone)`
+    - `snapshot()` + `playAdd()`
+    - `RecyclerView.smoothScrollToTop()`
+  - `AutomationChain.keptAfterRemoving()` (which old steps survive, for the motion); `removeAt` now uses it.
+- **How the delete works, and why** (three failed attempts on the device):
+  - I first rebuilt the list and slid the rows from their old places. The list had already shrunk, and rows still below its new end were not drawn: they "disappeared and reappeared" (the user saw this too). Turning off `clipChildren` up to the scroll view, and holding the scroll content's height, did not help.
+  - **Now:** the removed rows turn invisible and leave their gap. The rows below translate up into it inside the list's current bounds, staggered. Only after the last one arrives is the list rebuilt (exactly where they stopped), and the dashed box's translation is reset in the same frame. Taps on the rows and the box are off during the motion (up to ~1.3s for 4 moving items).
+  - When the last editor step is removed, the box's extra 3dp (the hidden list's margin) is included via `belowShift`.
+- **Chain fix found while testing:** removing a connector between two triggers (e.g. the "Ve" in "İnerken Ve Bindiğimde") left two triggers touching, which the user's rules forbid. `keptAfterRemoving` now also drops the step after that connector (**my choice**; delete is still undesigned).
+- **Verification on device** (screen recordings, frames compared):
+  - **Delete:** removing the first trigger (İnerken + the leading Ve) leaves the gap; Bindiğimde, Ve, Şehir değiştirdiğimde and the box slide up one after another, all visible the whole time; the rebuilt list lands without a jump.
+  - **Chips:** Karşılaştırma → Eylemler scroll in ~0.5s, landing with the heading at the top.
+  - **Add:** a Ve step fades/slides in and the box moves down with a slight overshoot.
+  - **Digit:** "1" → "2" rises in and settles.
+  - **Not recorded:** the "Nereye?" add/remove (same helper, built and installed).
+- **Test data:** nothing saved; the user's automation "Benim ilk otomasyonum" (Şu istasyonda → Fazladan alarm çal) is unchanged.
+- **Security check:** animation only.
+
+### 2026-10-28 — Committed micro-interactions
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Motion: delete realign, add, digit change, chip scroll". It holds the "Micro-interactions" entry above. Not pushed. The diff was scanned for secrets; nothing found.

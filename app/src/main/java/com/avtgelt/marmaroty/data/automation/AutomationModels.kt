@@ -124,23 +124,32 @@ object AutomationChain {
             steps.last().kind != StepKind.LOGIC
 
     /** Removes one step and any connector that no longer joins two steps of the same kind. */
-    fun removeAt(steps: List<AutomationStep>, index: Int): List<AutomationStep> {
-        val remaining = steps.filterIndexed { i, _ -> i != index }
-        val out = mutableListOf<AutomationStep>()
-        for (step in remaining) {
+    fun removeAt(steps: List<AutomationStep>, index: Int): List<AutomationStep> =
+        keptAfterRemoving(steps, index).map { steps[it] }
+
+    /** The old indices of the steps [removeAt] keeps, in order (the editor animates them). */
+    fun keptAfterRemoving(steps: List<AutomationStep>, index: Int): List<Int> {
+        val out = mutableListOf<Int>()
+        for (i in steps.indices) {
+            if (i == index) continue
+            val step = steps[i]
             if (step.kind == StepKind.LOGIC) {
                 // A connector needs a step before it, and two connectors never touch
-                if (out.lastOrNull()?.let { it.kind != StepKind.LOGIC } == true) out += step
+                if (out.lastOrNull()?.let { steps[it].kind != StepKind.LOGIC } == true) out += i
                 continue
             }
-            val last = out.lastOrNull()
+            val last = out.lastOrNull()?.let { steps[it] }
             if (last?.kind == StepKind.LOGIC) {
-                val before = out.getOrNull(out.lastIndex - 1)
+                val before = out.getOrNull(out.lastIndex - 1)?.let { steps[it] }
                 val joinsSameKind = before?.kind == step.kind &&
                     !(step.kind == StepKind.ACTION && last.type == LogicOperatorType.NOT.name)
                 if (!joinsSameKind) out.removeAt(out.lastIndex)
+            } else if (last != null && last.kind == step.kind) {
+                // Its connector was the removed step: two triggers (or two actions) can't touch,
+                // so the step after the removed connector goes too
+                continue
             }
-            out += step
+            out += i
         }
         return out
     }

@@ -4,4 +4,10 @@
     <integer name="ds_motion_sheet_in">420</integer>
     <integer name="ds_motion_sheet_out">300</integer>
     <integer name="ds_motion_page">450</integer>
+    <!-- Micro-interactions: durations given by the user with their curves -->
+    <integer name="ds_motion_list_realign">700</integer>
+    <integer name="ds_motion_list_realign_stagger">200</integer>
+    <integer name="ds_motion_digit">500</integer>
+    <integer name="ds_motion_item_add">500</integer>
+    <integer name="ds_motion_chip_scroll">500</integer>
 </resources>

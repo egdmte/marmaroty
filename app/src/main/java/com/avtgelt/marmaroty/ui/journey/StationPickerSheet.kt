@@ -17,6 +17,7 @@ import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.databinding.ItemStationRowBinding
 import com.avtgelt.marmaroty.databinding.SheetStationPickerBinding
 import com.avtgelt.marmaroty.ui.main.DsBottomSheet
+import com.avtgelt.marmaroty.ui.main.smoothScrollToTop
 
 /**
  * Station sheet (Figma selectionb 624:317). Lists every station of the offered lines;
@@ -79,7 +80,7 @@ class StationPickerSheet : DsBottomSheet() {
             chip.setOnClickListener {
                 userScrolling = false
                 markChip(line)
-                layoutManager.scrollToPositionWithOffset(StationCatalog.firstIndexOf(line), 0)
+                binding.stationList.smoothScrollToTop(StationCatalog.firstIndexOf(line))
             }
         }
         binding.stationList.addOnScrollListener(object : RecyclerView.OnScrollListener() {

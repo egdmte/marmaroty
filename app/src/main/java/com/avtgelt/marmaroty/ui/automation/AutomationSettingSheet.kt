@@ -17,6 +17,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.animation.AnimationUtils
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -185,18 +186,29 @@ class AutomationSettingSheet : DsBottomSheet() {
             setTextColor(ContextCompat.getColor(context, R.color.ds_text_primary))
             includeFontPadding = false
         }
-        fun show() {
-            valueView.text = spec.format?.let { getString(it, value) } ?: value.toString()
+        val digitCurve = AnimationUtils.loadInterpolator(requireContext(), R.interpolator.ds_digit_change)
+        val digitDuration = resources.getInteger(R.integer.ds_motion_digit).toLong()
+        /** [direction] +1 / -1: the new value rolls in from below / above (user's digit-change curve). */
+        fun show(direction: Int = 0) {
+            val text = spec.format?.let { getString(it, value) } ?: value.toString()
+            if (text == valueView.text.toString()) return
+            valueView.text = text
+            if (direction == 0) return
+            valueView.animate().cancel()
+            valueView.translationY = direction * dp(20).toFloat()
+            valueView.alpha = 0.4f
+            valueView.animate().translationY(0f).alpha(1f)
+                .setInterpolator(digitCurve).setDuration(digitDuration).start()
         }
         show()
         val row = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(stepperButton("−", R.string.automa_cd_decrease) { value = (value - spec.step).coerceAtLeast(spec.min); show() })
+            addView(stepperButton("−", R.string.automa_cd_decrease) { value = (value - spec.step).coerceAtLeast(spec.min); show(-1) })
             addView(valueView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 marginStart = dp(24); marginEnd = dp(24)
             })
-            addView(stepperButton("+", R.string.automa_cd_increase) { value = (value + spec.step).coerceAtMost(spec.max); show() })
+            addView(stepperButton("+", R.string.automa_cd_increase) { value = (value + spec.step).coerceAtMost(spec.max); show(+1) })
         }
         binding.content.addView(row, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL or Gravity.TOP))
         // Design: the value's digits are centred 171dp below the sheet top

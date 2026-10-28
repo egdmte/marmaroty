@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A new row coming into a list (0.5s). CSS cubic-bezier(0.41, 0, 0.12, 1.08) (user spec, 2026-10-28). -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.41"
+    android:controlY1="0"
+    android:controlX2="0.12"
+    android:controlY2="1.08" />

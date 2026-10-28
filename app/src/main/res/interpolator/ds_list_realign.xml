@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rows below a deleted one sliding up (0.7s, each row 0.2s after the one above). CSS cubic-bezier(0.98, -0.01, 0.23, 1.08) (user spec, 2026-10-28). -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.98"
+    android:controlY1="-0.01"
+    android:controlX2="0.23"
+    android:controlY2="1.08" />
