@@ -921,4 +921,32 @@
     <string name="automa_v_custom">A set time</string>
     <string name="automa_v_custom_d">Taxi, e-scooter, etc.</string>
     <plurals name="automa_backup_left"><item quantity="one">You can back up %d more automation.</item><item quantity="other">You can back up %d more automations.</item></plurals>
+
+    <!-- Automations: setting pickers (number, wheels, contacts, web request) -->
+    <string name="automa_set_continue">Continue</string>
+    <string name="automa_set_manual">Enter manually</string>
+    <string name="automa_set_done">Done</string>
+    <string name="automa_set_title_every_n">Every how many stations?</string>
+    <string name="automa_set_title_distance">How far before the last stop?</string>
+    <string name="automa_set_title_seconds">Still for how many seconds?</string>
+    <string name="automa_set_title_speed">Above what speed?</string>
+    <string name="automa_unit_m">%dm</string>
+    <string name="automa_unit_s">%d s</string>
+    <string name="automa_unit_kmh">%d km/h</string>
+    <string name="automa_am">AM</string>
+    <string name="automa_pm">PM</string>
+    <string name="automa_set_endpoint_hint">Site/endpoint</string>
+    <string name="automa_set_body_hint">Request body</string>
+    <string name="automa_set_phone_hint">Phone number</string>
+    <string name="automa_set_more">…</string>
+    <string name="automa_set_no_contacts">No access to your contacts.</string>
+    <string name="automa_set_empty_contacts">No contacts with a phone number.</string>
+    <string name="automa_cd_decrease">Decrease</string>
+    <string name="automa_cd_increase">Increase</string>
+    <string name="automa_val_every_n">Every %d stations →</string>
+    <string name="automa_val_distance">%dm before the last stop →</string>
+    <string name="automa_val_seconds">Still for %d s →</string>
+    <string name="automa_val_speed">Above %d km/h →</string>
+    <string name="automa_val_plain">%s →</string>
+    <string name="automa_val_web">%1$s · %2$s →</string>
 </resources>

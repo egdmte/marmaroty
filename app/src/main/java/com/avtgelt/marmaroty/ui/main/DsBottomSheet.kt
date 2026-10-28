@@ -9,6 +9,7 @@ import android.view.animation.AnimationUtils
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.avtgelt.marmaroty.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -23,7 +24,14 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 abstract class DsBottomSheet : BottomSheetDialogFragment() {
 
     /** Where the sheet's top edge sits, as a fraction of the screen height (Figma y / 852). */
-    protected abstract val topFraction: Float
+    protected open val topFraction: Float = 0.5f
+
+    /**
+     * The sheet's height in px; by default from [topFraction]. [parentBottom] is where the
+     * sheet's bottom edge sits on screen, [navInset] the navigation bar height under it.
+     */
+    protected open fun sheetHeight(parentBottom: Int, screenHeight: Int, navInset: Int): Int =
+        parentBottom - (screenHeight * topFraction).toInt()
 
     private var hasSlidIn = false
     private var leaving = false
@@ -68,8 +76,10 @@ abstract class DsBottomSheet : BottomSheetDialogFragment() {
             val location = IntArray(2)
             parent.getLocationOnScreen(location)
             val parentBottom = location[1] + parent.height
+            val navInset = ViewCompat.getRootWindowInsets(requireActivity().window.decorView)
+                ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
             sheet.layoutParams = sheet.layoutParams.apply {
-                height = parentBottom - (screenHeight * topFraction).toInt()
+                height = sheetHeight(parentBottom, screenHeight, navInset)
             }
             BottomSheetBehavior.from(sheet).apply {
                 skipCollapsed = true

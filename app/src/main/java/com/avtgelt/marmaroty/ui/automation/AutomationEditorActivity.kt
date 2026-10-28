@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -32,6 +33,7 @@ import com.avtgelt.marmaroty.ui.journey.StationCatalog
 import com.avtgelt.marmaroty.ui.journey.StationPickerSheet
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import java.util.Locale
 
 /**
  * Automation editor (user's screenshots "Otomasyon düzenleniyor"). Works like "Nereye?":
@@ -115,6 +117,15 @@ class AutomationEditorActivity : BaseActivity() {
             render()
         }
 
+        supportFragmentManager.setFragmentResultListener(AutomationSettingSheet.REQUEST_KEY, this) { _, result ->
+            val index = result.getInt(AutomationSettingSheet.RESULT_INDEX, -1)
+            val picked = result.getBundle(AutomationSettingSheet.RESULT_PARAMS) ?: return@setFragmentResultListener
+            if (index !in steps.indices) return@setFragmentResultListener
+            val values = picked.keySet().associateWith { picked.getString(it).orEmpty() }
+            steps = steps.mapIndexed { i, step -> if (i == index) step.copy(params = step.params + values) else step }
+            render()
+        }
+
         binding.btnAdd.setOnClickListener { openStepSheet() }
         binding.btnSave.setOnClickListener { save() }
         render()
@@ -159,10 +170,10 @@ class AutomationEditorActivity : BaseActivity() {
         row.ivIcon.setImageResource(info.icon)
         row.tvTitle.setText(info.title)
         row.tvSubtitle.text = when {
-            info.setting == BlockSetting.STATION && !missing -> stationText(step)
-            info.setting == BlockSetting.STATION -> getString(R.string.automa_station_missing)
+            info.setting == BlockSetting.STATION && missing -> getString(R.string.automa_station_missing)
             missing -> getString(R.string.automa_setting_missing)
-            else -> getString(info.description)
+            info.setting == BlockSetting.NONE -> getString(info.description)
+            else -> settingText(info.setting, step)
         }
         row.circle.backgroundTintList = if (missing) ColorStateList.valueOf(color(R.color.ds_alert_circle)) else null
         row.tvTitle.setTextColor(color(if (missing) R.color.ds_alert_text else R.color.ds_text_body))
@@ -170,12 +181,20 @@ class AutomationEditorActivity : BaseActivity() {
         row.ivArrow.isVisible = info.setting != BlockSetting.NONE
         ImageViewCompat.setImageTintList(row.ivArrow, ColorStateList.valueOf(color(if (missing) R.color.ds_alert_arrow else R.color.ds_text_hint)))
 
-        // Stations are picked with the station sheet; the other settings have no design yet
-        if (info.setting == BlockSetting.STATION) {
-            row.root.setOnClickListener {
+        // Stations use the station sheet, the rest AutomationSettingSheet; Takvim and Sesli oku
+        // have no picker design yet
+        when (info.setting) {
+            BlockSetting.NONE, BlockSetting.UNDESIGNED -> Unit
+            BlockSetting.STATION -> row.root.setOnClickListener {
                 if (supportFragmentManager.findFragmentByTag(StationPickerSheet.TAG) == null) {
                     StationPickerSheet.newInstance(STATION_TARGET_PREFIX + index, step.params[AutomationBlocks.PARAM_LINE_ID])
                         .show(supportFragmentManager, StationPickerSheet.TAG)
+                }
+            }
+            else -> row.root.setOnClickListener {
+                if (supportFragmentManager.findFragmentByTag(AutomationSettingSheet.TAG) == null) {
+                    AutomationSettingSheet.newInstance(index, info.setting, step.params)
+                        .show(supportFragmentManager, AutomationSettingSheet.TAG)
                 }
             }
         }
@@ -194,6 +213,31 @@ class AutomationEditorActivity : BaseActivity() {
             step.params[AutomationBlocks.PARAM_LINE_ID].orEmpty()
         ) ?: return getString(R.string.automa_station_missing)
         return getString(R.string.plan_station_value, option.stop.name, getString(option.pickerLine.chipLabel))
+    }
+
+    /** The chosen value under the step's name, e.g. "Son durağa 500m kala →". */
+    private fun settingText(setting: BlockSetting, step: AutomationStep): String {
+        val p = step.params
+        val value = p[AutomationBlocks.PARAM_VALUE]?.toIntOrNull() ?: 0
+        return when (setting) {
+            BlockSetting.STATION -> stationText(step)
+            BlockSetting.EVERY_N -> getString(R.string.automa_val_every_n, value)
+            BlockSetting.DISTANCE -> getString(R.string.automa_val_distance, value)
+            BlockSetting.SECONDS -> getString(R.string.automa_val_seconds, value)
+            BlockSetting.SPEED -> getString(R.string.automa_val_speed, value)
+            BlockSetting.DURATION -> getString(R.string.automa_val_plain,
+                "%02d:%02d:%02d".format(Locale.ROOT, value / 3600, value / 60 % 60, value % 60))
+            BlockSetting.TIME -> {
+                val (h, m) = p[AutomationBlocks.PARAM_TIME].orEmpty().split(":").map { it.toIntOrNull() ?: 0 } + listOf(0, 0)
+                val half = getString(if (h >= 12) R.string.automa_pm else R.string.automa_am)
+                getString(R.string.automa_val_plain, "%s %d:%02d".format(Locale.ROOT, half, if (h % 12 == 0) 12 else h % 12, m))
+            }
+            BlockSetting.CONTACT -> getString(R.string.automa_val_plain,
+                p[AutomationBlocks.PARAM_NAME].takeUnless { it.isNullOrEmpty() } ?: p[AutomationBlocks.PARAM_PHONE].orEmpty())
+            BlockSetting.WEB -> getString(R.string.automa_val_web, p[AutomationBlocks.PARAM_METHOD].orEmpty(),
+                Uri.parse(p[AutomationBlocks.PARAM_URL].orEmpty()).host ?: p[AutomationBlocks.PARAM_URL].orEmpty())
+            BlockSetting.NONE, BlockSetting.UNDESIGNED -> getString(R.string.automa_setting_missing)
+        }
     }
 
     // ---------------------------------------------------------------- actions

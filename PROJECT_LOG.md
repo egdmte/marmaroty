@@ -770,3 +770,75 @@ These are the issues left after this batch. Each needs a product or backend deci
 
 ### 2026-10-28 — Committed automations list, editor and step sheet
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: automations list, editor and step sheet". It holds the "Redesign screens 9-11" entry and the plan entry above it. Not pushed. The diff was scanned for secrets; nothing found.
+
+### 2026-10-28 — Automation setting pickers (user's 7 cards)
+- **Source:** two user screenshots of picker cards (381x345 frames; the second image is drawn at 0.711 scale):
+  - integer − / +
+  - metres − / +
+  - HH:MM:SS wheel
+  - ÖÖ/ÖS time wheel
+  - contacts list + "Elle gir"
+  - web request ("Site/endpoint" + POST / GET / …)
+  - "Yönerge" box + "Tamam"
+- **User decisions:**
+  - Seconds and speed use the integer card with a unit.
+  - "Yönerge" is the **web request body**.
+  - I write the titles (the cards say "Question integer"/"Question meter").
+  - Micro-interaction bezier curves will come later; motion is plain until then.
+- **Mapping:**
+  - Şu kadar istasyonda bir → integer (1-20, step 1)
+  - Son durağa şu kadar mesafede → metres (50-5000, step 50, default 500)
+  - hareketsiz → seconds (10-600, step 10, default 60, "sn")
+  - hız → km/h (10-250, step 10, default 80, "km/sa")
+  - Zamanlayıcı → HH:MM:SS (default 00:05:00, can't be 0)
+  - belirli zamanda → ÖÖ/ÖS wheel (opens at the current time; saved as 24h "HH:mm")
+  - Numara ara → contacts / "Elle gir"
+  - İnternet isteği → endpoint + method; POST/PUT/PATCH go on to "Yönerge", GET/DELETE save directly; "…" adds PUT, PATCH, DELETE
+- **Ranges, steps and defaults are mine.** Titles (TR/EN), also mine: "Kaç istasyonda bir?", "Son durağa ne kadar kala?", "Kaç saniye hareketsiz kalınca?", "Hangi hızın üzerinde?".
+- **Measured:**
+  - frame 345dp: handle +15, title box +55 (20sp)
+  - value digits centred at +171 (43dp tall → 60sp SemiBold, measured 42 on the device)
+  - − / + 30dp #4C4C4C circles with #E9E9E9 signs
+  - wheel rows 64dp, unselected #2F2F2F, colons only on the middle row, middle digits centred at +158; "00:00:01" is 232dp wide (columns unpadded to match)
+  - contacts rows 30dp, 14sp SemiBold white + "→", 47dp from the left
+  - endpoint pill 44dp at +63 (28/30dp from the edges); method rows 26dp, 13sp SemiBold
+  - body box 202dp at +55, 8dp corners
+  - button secondary, 19dp from the bottom
+- **No Sesli oku or Takvim card yet:** those steps stay red and block saving.
+- **Code:**
+  - `ui/automation/AutomationSettingSheet.kt` (one DsBottomSheet, a mode per card) + `sheet_automation_setting.xml`
+  - `ui/automation/WheelColumn.kt` (snapping RecyclerView column, middle row white)
+  - `AutomationBlocks.BlockSetting` gained EVERY_N / DISTANCE / SECONDS / SPEED / DURATION / TIME / CONTACT / WEB, plus param keys `value`, `time`, `phone`, `name`, `url`, `method`, `body`
+  - **Editor:** tapping a step opens its picker; the value shows under the name ("Her 3 istasyonda bir →", "ÖS 10:13 →", "00:05:00 →", "POST · example.com →", the contact name or number)
+  - `DsBottomSheet.sheetHeight()` hook
+  - new tokens `ds_stepper`, `ds_on_stepper`, `ds_wheel_dim`
+  - shapes `bg_ds_stepper`, `bg_ds_input_box`
+  - `color/ds_on_button_secondary_state` (inactive button text dimmed; not in the design)
+  - 26 TR/EN strings `automa_set_*`, `automa_unit_*`, `automa_val_*`
+- **Fixed on device:**
+  1. **Only the first wheel column worked; the others dragged the sheet** (user report). The sheet's drag only knows its first scrolling child. Every column now calls `requestDisallowInterceptTouchEvent` on touch-down. Verified: the hour and minute columns scroll and the sheet stays put.
+  2. **The wheels' bottom row ran under "Devam".** Material pads the sheet's bottom by the nav bar (40dp on the Infinix) and I had added the nav bar again. The height now counts that padding.
+  3. **The keyboard covered the endpoint/phone/body fields.** A manual lift never ran: the insets don't reach the sheet's views, not even with a listener on the dialog decor in "adjust nothing" mode. Now the dialog uses "adjust resize": Material adds the keyboard to the sheet's bottom padding, and the sheet grows by that padding (`followPadding`), so the card rises above the keyboard at full size. Verified for the endpoint field and the body box.
+  4. A single-digit hour sat away from its colon ("ÖS  8 :19"); the hour column is now right-aligned.
+- **Verification on device** (Infinix, 360dp): every card opened from its step, matching the design layout:
+  - number + −/+ → "Her 3 istasyonda bir →"
+  - time and duration wheels
+  - web: URL typed, POST, body "ok=1", Tamam → "POST · example.com →"
+  - "Elle gir" → phone keypad → "05551234567 →"
+  - Kaydet enabled with a complete chain
+- **Not on device:**
+  - **the contacts list itself.** Android's contacts prompt was dismissed with Back, so the permission is still not granted (confirmed with `dumpsys package`); the card showed "Kişilerinize erişim izni yok." and "Elle gir" worked.
+  - the dimmed-"Devam" build (installed, no screenshot).
+- **Test data:** nothing saved. The user's own automation ("Benim ilk otomasyonum", created 21:50 by the user: Şu istasyonda → Fazladan alarm çal) is untouched, confirmed after the tests.
+- **Security check:**
+  - **contacts** are read only on the device, only after the user allows `READ_CONTACTS` (already declared in the manifest), to pick a number; only the chosen number and name are saved in the automation.
+  - **URLs** must be http(s) and match `Patterns.WEB_URL` (https is added when no scheme is typed); nothing is sent yet, since requests run in the functionality phase.
+  - **Open:** consider requiring https and excluding the automation prefs from backups once requests run (bodies may hold tokens).
+- **Open (user):**
+  - bezier curves for the micro-interactions
+  - Sesli oku and Takvim pickers
+  - check my titles, ranges and defaults
+  - where Değişkenler plug in
+
+### 2026-10-28 — Committed automation setting pickers
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: automation setting pickers". It holds the "Automation setting pickers" entry above. Not pushed. The diff was scanned for secrets; nothing found.

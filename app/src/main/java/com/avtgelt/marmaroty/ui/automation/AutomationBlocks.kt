@@ -18,8 +18,11 @@ enum class BlockSection(@StringRes val label: Int, val kind: StepKind?) {
     VARIABLES(R.string.automa_cat_variables, null)
 }
 
-/** What a step needs before the automation can be saved. */
-enum class BlockSetting { NONE, STATION, UNDESIGNED }
+/**
+ * What a step needs before the automation can be saved, and which picker sets it
+ * (AutomationSettingSheet; stations use the station sheet). UNDESIGNED = no picker design yet.
+ */
+enum class BlockSetting { NONE, STATION, EVERY_N, DISTANCE, SECONDS, SPEED, DURATION, TIME, CONTACT, WEB, UNDESIGNED }
 
 class BlockInfo(
     val section: BlockSection,
@@ -35,36 +38,36 @@ class BlockInfo(
 /**
  * The step catalogue (user's screenshot "Tetikleyiciler / Karşılaştırma / Eylemler /
  * Değişkenler"). Icons are the user's exports named after their row; the train rows share
- * ic_automa_train. Only the station setting has a picker so far; the other settings
- * (BlockSetting.UNDESIGNED) wait for their designs and keep the step red.
+ * ic_automa_train. Takvim and Sesli oku have no picker design yet (BlockSetting.UNDESIGNED):
+ * those steps stay red and the automation can't be saved.
  */
 object AutomationBlocks {
 
     val all: List<BlockInfo> = listOf(
         BlockInfo(BlockSection.TRIGGERS, TriggerType.AT_STATION.name, R.drawable.ic_automa_train, R.string.automa_t_at_station, R.string.automa_t_at_station_d, BlockSetting.STATION),
-        BlockInfo(BlockSection.TRIGGERS, TriggerType.EVERY_N_STATIONS.name, R.drawable.ic_automa_train, R.string.automa_t_every_n, R.string.automa_t_every_n_d, BlockSetting.UNDESIGNED),
+        BlockInfo(BlockSection.TRIGGERS, TriggerType.EVERY_N_STATIONS.name, R.drawable.ic_automa_train, R.string.automa_t_every_n, R.string.automa_t_every_n_d, BlockSetting.EVERY_N),
         BlockInfo(BlockSection.TRIGGERS, TriggerType.ON_EXIT.name, R.drawable.ic_automa_train, R.string.automa_t_on_exit, R.string.automa_t_on_exit_d),
         BlockInfo(BlockSection.TRIGGERS, TriggerType.ON_BOARDING.name, R.drawable.ic_automa_train, R.string.automa_t_on_boarding, R.string.automa_t_on_boarding_d),
-        BlockInfo(BlockSection.TRIGGERS, TriggerType.DISTANCE_TO_DESTINATION.name, R.drawable.ic_xmeterfromendstation, R.string.automa_t_distance, R.string.automa_t_distance_d, BlockSetting.UNDESIGNED),
+        BlockInfo(BlockSection.TRIGGERS, TriggerType.DISTANCE_TO_DESTINATION.name, R.drawable.ic_xmeterfromendstation, R.string.automa_t_distance, R.string.automa_t_distance_d, BlockSetting.DISTANCE),
         BlockInfo(BlockSection.TRIGGERS, TriggerType.CITY_CHANGE.name, R.drawable.ic_intercity, R.string.automa_t_city, R.string.automa_t_city_d),
         BlockInfo(BlockSection.TRIGGERS, TriggerType.WRONG_DIRECTION.name, R.drawable.ic_reversed, R.string.automa_t_wrong_dir, R.string.automa_t_wrong_dir_d),
-        BlockInfo(BlockSection.TRIGGERS, TriggerType.IMMOBILE_SECONDS.name, R.drawable.ic_stationary, R.string.automa_t_immobile, R.string.automa_t_immobile_d, BlockSetting.UNDESIGNED),
-        BlockInfo(BlockSection.TRIGGERS, TriggerType.SPECIFIC_TIME_IN_JOURNEY.name, R.drawable.ic_clock_duringtimeinjourney, R.string.automa_t_time, R.string.automa_t_time_d, BlockSetting.UNDESIGNED),
-        BlockInfo(BlockSection.TRIGGERS, TriggerType.SPEED_ABOVE.name, R.drawable.ic_speedtrig, R.string.automa_t_speed, R.string.automa_t_speed_d, BlockSetting.UNDESIGNED),
+        BlockInfo(BlockSection.TRIGGERS, TriggerType.IMMOBILE_SECONDS.name, R.drawable.ic_stationary, R.string.automa_t_immobile, R.string.automa_t_immobile_d, BlockSetting.SECONDS),
+        BlockInfo(BlockSection.TRIGGERS, TriggerType.SPECIFIC_TIME_IN_JOURNEY.name, R.drawable.ic_clock_duringtimeinjourney, R.string.automa_t_time, R.string.automa_t_time_d, BlockSetting.TIME),
+        BlockInfo(BlockSection.TRIGGERS, TriggerType.SPEED_ABOVE.name, R.drawable.ic_speedtrig, R.string.automa_t_speed, R.string.automa_t_speed_d, BlockSetting.SPEED),
 
         BlockInfo(BlockSection.LOGIC, LogicOperatorType.OR.name, R.drawable.ic_logic_or, R.string.automa_l_or, R.string.automa_l_or_d),
         BlockInfo(BlockSection.LOGIC, LogicOperatorType.AND.name, R.drawable.ic_logic_and, R.string.automa_l_and, R.string.automa_l_and_d),
         BlockInfo(BlockSection.LOGIC, LogicOperatorType.NOT.name, R.drawable.ic_logic_not, R.string.automa_l_not, R.string.automa_l_not_d),
 
         BlockInfo(BlockSection.ACTIONS, ActionType.MANAGE_SCREEN.name, R.drawable.ic_automa_accessibility, R.string.automa_a_screen, R.string.automa_a_screen_d, available = false),
-        BlockInfo(BlockSection.ACTIONS, ActionType.CALL_NUMBER.name, R.drawable.ic_callnum, R.string.automa_a_call, R.string.automa_a_call_d, BlockSetting.UNDESIGNED),
+        BlockInfo(BlockSection.ACTIONS, ActionType.CALL_NUMBER.name, R.drawable.ic_callnum, R.string.automa_a_call, R.string.automa_a_call_d, BlockSetting.CONTACT),
         BlockInfo(BlockSection.ACTIONS, ActionType.EDIT_CALENDAR.name, R.drawable.ic_calendar, R.string.automa_a_calendar, R.string.automa_a_calendar_d, BlockSetting.UNDESIGNED),
         BlockInfo(BlockSection.ACTIONS, ActionType.TTS_SPEAK.name, R.drawable.ic_readaloud, R.string.automa_a_tts, R.string.automa_a_tts_d, BlockSetting.UNDESIGNED),
         BlockInfo(BlockSection.ACTIONS, ActionType.EARLY_ALARM_STOP.name, R.drawable.ic_dismiss, R.string.automa_a_early_alarm, R.string.automa_a_early_alarm_d),
         BlockInfo(BlockSection.ACTIONS, ActionType.EXTRA_ALARM_CONTINUE.name, R.drawable.ic_addmore, R.string.automa_a_extra_alarm, R.string.automa_a_extra_alarm_d),
-        BlockInfo(BlockSection.ACTIONS, ActionType.HTTP_WEBHOOK.name, R.drawable.ic_post, R.string.automa_a_webhook, R.string.automa_a_webhook_d, BlockSetting.UNDESIGNED),
+        BlockInfo(BlockSection.ACTIONS, ActionType.HTTP_WEBHOOK.name, R.drawable.ic_post, R.string.automa_a_webhook, R.string.automa_a_webhook_d, BlockSetting.WEB),
         BlockInfo(BlockSection.ACTIONS, ActionType.START_STOPWATCH.name, R.drawable.ic_clock, R.string.automa_a_stopwatch, R.string.automa_a_stopwatch_d),
-        BlockInfo(BlockSection.ACTIONS, ActionType.START_TIMER.name, R.drawable.ic_clock, R.string.automa_a_timer, R.string.automa_a_timer_d, BlockSetting.UNDESIGNED),
+        BlockInfo(BlockSection.ACTIONS, ActionType.START_TIMER.name, R.drawable.ic_clock, R.string.automa_a_timer, R.string.automa_a_timer_d, BlockSetting.DURATION),
 
         BlockInfo(BlockSection.VARIABLES, VariableType.TRANSFER_DEPARTURE_TIME.name, R.drawable.ic_automa_train, R.string.automa_v_transfer, R.string.automa_v_transfer_d),
         BlockInfo(BlockSection.VARIABLES, VariableType.NEXT_TRAIN_TIME.name, R.drawable.ic_automa_train, R.string.automa_v_next_train, R.string.automa_v_next_train_d),
@@ -76,11 +79,26 @@ object AutomationBlocks {
 
     /** A step whose setting is still empty (shown red; the automation can't be saved). */
     fun isMissingSetting(step: AutomationStep): Boolean = when (of(step)?.setting) {
+        null, BlockSetting.NONE -> false
         BlockSetting.STATION -> step.params[PARAM_STOP_ID].isNullOrEmpty()
+        BlockSetting.EVERY_N, BlockSetting.DISTANCE, BlockSetting.SECONDS, BlockSetting.SPEED,
+        BlockSetting.DURATION -> step.params[PARAM_VALUE]?.toIntOrNull() == null
+        BlockSetting.TIME -> step.params[PARAM_TIME].isNullOrEmpty()
+        BlockSetting.CONTACT -> step.params[PARAM_PHONE].isNullOrEmpty()
+        BlockSetting.WEB -> step.params[PARAM_URL].isNullOrEmpty() || step.params[PARAM_METHOD].isNullOrEmpty()
         BlockSetting.UNDESIGNED -> true
-        else -> false
     }
 
     const val PARAM_STOP_ID = "stopId"
     const val PARAM_LINE_ID = "lineId"
+    /** Whole number: stations, metres, seconds, km/h, or the timer length in seconds. */
+    const val PARAM_VALUE = "value"
+    /** Time of day, "HH:mm" (24h). */
+    const val PARAM_TIME = "time"
+    const val PARAM_PHONE = "phone"
+    /** Contact name shown in the editor; empty when the number was typed in. */
+    const val PARAM_NAME = "name"
+    const val PARAM_URL = "url"
+    const val PARAM_METHOD = "method"
+    const val PARAM_BODY = "body"
 }

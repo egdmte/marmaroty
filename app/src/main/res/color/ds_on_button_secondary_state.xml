@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Secondary button text (#C9C9C9), dimmed while the button can't be used yet (not in the design) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/ds_on_save_disabled" android:state_enabled="false" />
+    <item android:color="@color/ds_on_button_secondary" />
+</selector>

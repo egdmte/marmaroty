@@ -894,4 +894,32 @@ Bindiğin durağı otomatik tanı</string>
     <string name="automa_v_custom">Belirli bir zaman</string>
     <string name="automa_v_custom_d">Taksi, elektrikli scooter vb.</string>
     <plurals name="automa_backup_left"><item quantity="one">%d tane daha otomasyon yedekleyebilirsiniz.</item><item quantity="other">%d tane daha otomasyon yedekleyebilirsiniz.</item></plurals>
+
+    <!-- Automations: setting pickers (number, wheels, contacts, web request) -->
+    <string name="automa_set_continue">Devam</string>
+    <string name="automa_set_manual">Elle gir</string>
+    <string name="automa_set_done">Tamam</string>
+    <string name="automa_set_title_every_n">Kaç istasyonda bir?</string>
+    <string name="automa_set_title_distance">Son durağa ne kadar kala?</string>
+    <string name="automa_set_title_seconds">Kaç saniye hareketsiz kalınca?</string>
+    <string name="automa_set_title_speed">Hangi hızın üzerinde?</string>
+    <string name="automa_unit_m">%dm</string>
+    <string name="automa_unit_s">%d sn</string>
+    <string name="automa_unit_kmh">%d km/sa</string>
+    <string name="automa_am">ÖÖ</string>
+    <string name="automa_pm">ÖS</string>
+    <string name="automa_set_endpoint_hint">Site/endpoint</string>
+    <string name="automa_set_body_hint">Yönerge</string>
+    <string name="automa_set_phone_hint">Telefon numarası</string>
+    <string name="automa_set_more">…</string>
+    <string name="automa_set_no_contacts">Kişilerinize erişim izni yok.</string>
+    <string name="automa_set_empty_contacts">Telefon numarası olan kişi yok.</string>
+    <string name="automa_cd_decrease">Azalt</string>
+    <string name="automa_cd_increase">Artır</string>
+    <string name="automa_val_every_n">Her %d istasyonda bir →</string>
+    <string name="automa_val_distance">Son durağa %dm kala →</string>
+    <string name="automa_val_seconds">%d sn hareketsiz →</string>
+    <string name="automa_val_speed">%d km/sa üzerinde →</string>
+    <string name="automa_val_plain">%s →</string>
+    <string name="automa_val_web">%1$s · %2$s →</string>
 </resources>
