@@ -941,3 +941,8 @@ These are the issues left after this batch. Each needs a product or backend deci
 
 ### 2026-10-29 — Committed Plus paywall
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: Plus paywall and automations upsell". It holds the paywall entry above (and the 2026-10-28 design-drift decision entry). Not pushed. The diff was scanned for secrets; nothing found.
+
+### 2026-10-29 — CORRECTION: line endings restored on 4 files (no content change)
+- **Problem:** Many files in this repo are stored with **CRLF** in git (most of `data/`, `service/`, several `ui/` files, `nav_graph.xml`); others are LF. My Python/sed edits rewrote 4 CRLF files with LF, so history showed every line as changed: `GamesHubFragment.kt` (33b84c6), `MainActivity.kt` and `nav_graph.xml` (since the Automations commits), and `FareUsageActivity.kt` (9429419, 240/240 lines for a one-line change). The 2026-10-28 rule covered only the TR/EN strings files.
+- **Change:** All 4 are CRLF again, staged with `git -c core.autocrlf=false add`. Against 0a3a15b, only the real edits remain.
+- **Rule for future edits (replaces the strings-only rule):** before editing a file, check `git ls-files --eol <file>`. For `i/crlf` files, keep CRLF when rewriting (read and write bytes, or `newline=""`) and stage them with `git -c core.autocrlf=false add`. Before each commit, check `git show --stat` for suspicious full-file rewrites.
