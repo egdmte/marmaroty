@@ -89,7 +89,7 @@ class MainActivity : BaseActivity() {
     private fun setupCustomBottomNav(navController: androidx.navigation.NavController) {
         // Tab switches slide toward the tapped tab (PageSlide.kt)
         binding.tabTools.setOnClickListener { navController.slideTo(R.id.toolsFragment) }
-        binding.tabAuto.setOnClickListener { navController.slideTo(R.id.gamesHubFragment) }
+        binding.tabAuto.setOnClickListener { navController.slideTo(R.id.automationNameFragment) }
         binding.tabHome.setOnClickListener {
             // Clears the stack down to a fresh main screen instead of stacking a second
             // copy (a plain popBackStack would slide in the direction of the page
@@ -112,8 +112,10 @@ class MainActivity : BaseActivity() {
         val normal = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ds_nav_icon))
         val selected = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ds_nav_icon_selected))
 
-        ImageViewCompat.setImageTintList(binding.ivTabTools, if (activeDestinationId == R.id.toolsFragment) selected else normal)
-        ImageViewCompat.setImageTintList(binding.ivTabAuto, if (activeDestinationId == R.id.gamesHubFragment) selected else normal)
+        // Games opens from Tools → Oyunlar, so it counts as the Tools tab
+        val toolsTab = activeDestinationId == R.id.toolsFragment || activeDestinationId == R.id.gamesHubFragment
+        ImageViewCompat.setImageTintList(binding.ivTabTools, if (toolsTab) selected else normal)
+        ImageViewCompat.setImageTintList(binding.ivTabAuto, if (activeDestinationId == R.id.automationNameFragment) selected else normal)
         val homeTab = activeDestinationId == R.id.mainFragment || activeDestinationId == R.id.journeyPlanFragment
         ImageViewCompat.setImageTintList(binding.ivTabHome, if (homeTab) selected else normal)
         binding.ivTabProfile.alpha = if (activeDestinationId == R.id.profileFragment) 1f else 0.61f

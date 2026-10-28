@@ -93,6 +93,22 @@ fun PlayerView.liftBlackToBackground() {
     (videoSurfaceView as? TextureView)?.setLayerPaint(Paint().apply { colorFilter = ColorMatrixColorFilter(matrix) })
 }
 
+/**
+ * Muted player that plays a raw "vid_*" resource without the loop flag once and stays
+ * on its last frame. Release it with the view.
+ */
+fun PlayerView.playRawOnce(@RawRes resId: Int): ExoPlayer {
+    val exoPlayer = ExoPlayer.Builder(context).build().apply {
+        setMediaItem(MediaItem.fromUri("android.resource://${context.packageName}/$resId"))
+        repeatMode = Player.REPEAT_MODE_OFF
+        volume = 0f
+        prepare()
+        playWhenReady = true
+    }
+    player = exoPlayer
+    return exoPlayer
+}
+
 /** Muted, gapless-looping player for a raw "vid_*_loopseamless" resource. Release it in onStop. */
 fun PlayerView.playLoopingRaw(@RawRes resId: Int): ExoPlayer {
     val exoPlayer = ExoPlayer.Builder(context).build().apply {

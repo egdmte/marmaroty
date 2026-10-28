@@ -110,4 +110,7 @@
     <color name="ds_sos">#F00000</color>
     <color name="ds_text_muted">#939393</color>
     <color name="ds_text_dim">#7E7E7E</color>
+    <!-- Automations name page (measured from the screenshot): field outline and placeholder -->
+    <color name="ds_input_border">#717171</color>
+    <color name="ds_text_placeholder">#838383</color>
 </resources>

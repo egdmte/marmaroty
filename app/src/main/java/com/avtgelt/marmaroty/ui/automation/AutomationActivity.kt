@@ -21,10 +21,13 @@ class AutomationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         repository = AutomationRepository.getInstance(applicationContext)
+        // Named on the redesigned Automations tab: go straight to the builder
+        val presetName = intent.getStringExtra(EXTRA_RULE_NAME)?.takeIf { it.isNotBlank() }
 
         setContent {
             MarmarotyTheme {
                 AutomationNavGraph(
+                    presetName = presetName,
                     onFinish = { finish() },
                     onRuleSaved = { rule ->
                         repository.addOrUpdateRule(rule)
@@ -37,8 +40,11 @@ class AutomationActivity : ComponentActivity() {
     }
 
     companion object {
-        fun start(context: Context) {
+        private const val EXTRA_RULE_NAME = "rule_name"
+
+        fun start(context: Context, ruleName: String? = null) {
             val intent = Intent(context, AutomationActivity::class.java)
+                .putExtra(EXTRA_RULE_NAME, ruleName)
             context.startActivity(intent)
         }
     }
@@ -51,11 +57,14 @@ private enum class AutomationScreenState {
 
 @Composable
 fun AutomationNavGraph(
+    presetName: String? = null,
     onFinish: () -> Unit,
     onRuleSaved: (com.avtgelt.marmaroty.data.automation.AutomationRule) -> Unit
 ) {
-    var screenState by remember { mutableStateOf(AutomationScreenState.INTRO) }
-    var currentRuleName by remember { mutableStateOf("Benim ilk otomasyonum") }
+    var screenState by remember {
+        mutableStateOf(if (presetName != null) AutomationScreenState.BUILDER else AutomationScreenState.INTRO)
+    }
+    var currentRuleName by remember { mutableStateOf(presetName ?: "Benim ilk otomasyonum") }
 
     when (screenState) {
         AutomationScreenState.INTRO -> {
@@ -71,7 +80,8 @@ fun AutomationNavGraph(
         AutomationScreenState.BUILDER -> {
             AutomationBuilderScreen(
                 initialRuleName = currentRuleName,
-                onBack = { screenState = AutomationScreenState.INTRO },
+                // Opened from the Automations tab: back returns to its name page
+                onBack = { if (presetName != null) onFinish() else screenState = AutomationScreenState.INTRO },
                 onSaveRule = { rule ->
                     onRuleSaved(rule)
                 }

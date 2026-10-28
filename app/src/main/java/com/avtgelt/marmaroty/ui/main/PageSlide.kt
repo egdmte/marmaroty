@@ -15,7 +15,8 @@ private const val HOME_POSITION = 2f
 
 private fun pagePosition(destinationId: Int?): Float = when (destinationId) {
     R.id.toolsFragment -> 0f
-    R.id.gamesHubFragment -> 1f // the automations tab icon (still opens Games)
+    R.id.gamesHubFragment -> 0.5f // opened from Tools → Oyunlar
+    R.id.automationNameFragment -> 1f
     R.id.mainFragment -> HOME_POSITION
     R.id.journeyPlanFragment -> 2.5f
     R.id.profileFragment -> 3f

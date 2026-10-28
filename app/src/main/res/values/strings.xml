@@ -730,4 +730,10 @@
     <string name="trip_stop">Stop trip</string>
     <string name="trip_cd_sos">SOS: start an emergency alert</string>
     <string name="trip_ended">There is no active trip.</string>
+
+    <!-- Automations tab: name page (no automations yet) -->
+    <string name="automation_name_title">Create your first automation</string>
+    <string name="automation_name_body">Enter a name so you can edit your automation later. We do not use your automations for marketing or advertising.</string>
+    <string name="automation_name_default">My first automation</string>
+    <string name="automation_name_next">Next →</string>
 </resources>

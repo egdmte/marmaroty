@@ -843,4 +843,10 @@
     <!-- Trip panel distances, written like the design ("250m") -->
     <string name="trip_distance_m">%1$dm</string>
     <string name="trip_distance_km">%1$.1fkm</string>
+
+    <!-- Automations tab: name page (no automations yet) -->
+    <string name="automation_name_title">Create your first automation</string>
+    <string name="automation_name_body">Enter a name so you can edit your automation later. We do not use your automations for marketing or advertising.</string>
+    <string name="automation_name_default">My first automation</string>
+    <string name="automation_name_next">Next →</string>
 </resources>

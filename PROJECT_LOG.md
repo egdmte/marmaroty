@@ -632,3 +632,59 @@ These are the issues left after this batch. Each needs a product or backend deci
 - **Not checked on device:** the intro page slides (they need a fresh intro; clearing app data was avoided) and the drag-down close.
 - **Note:** one recording showed extra Tools/Profile slides. The user said they were touching the phone at the time, so it wasn't a bug; the clean rerun above confirms it.
 - **Change:** committed on branch `redesign` with the motion entry above: "Motion: user cubic-bezier curves on station sheet and page switches". Not pushed.
+
+### 2026-10-28 — Redesign screen 8: Automations tab, name page (user's screenshot; replaces Figma 486:167)
+- **Source:** the user's 1x screenshot (393x852) and `vid_automa_namefirstone.mp4` from Downloads (138x118, 2s, 30fps). In the video the book icon swaps with the heart-rate icon. No `loopseamless` flag, so it **plays once and stays on its last frame**.
+- **User decisions:**
+  - This page is what the tab shows **when there are no automations**. It **overrides** the Figma "Otomasyon oluştur" intro (486:167), which is not built.
+  - **Tab 2 now opens Automations.** Games is reached only through Tools → "Oyunlar".
+  - "İleri" opens the **existing old-design Compose builder** with the name, until the next automation pages are designed.
+  - **Empty name:** "Benim ilk otomasyonum" is used.
+- **Deviation (explained to the user):** they picked "save the name, then open the builder", but nothing is saved on this page. The builder already saves the automation under the passed name on "Kaydet". Saving here too would leave an empty automation (no trigger/action) whenever someone backs out, and a duplicate otherwise.
+- **Measured** (screenshot, header top 36):
+  - title box 139 (SemiBold 20 white; stroke weight compared on device, within 3%)
+  - video 275-393 at 1:1
+  - body box 396 (13sp `ds_text_body`, 3 lines; 306dp wide keeps the screenshot's line breaks, which need 297-315)
+  - field 469-512: 333x44 pill, 30dp from the edges, 1dp **#717171** outline, placeholder **#838383** 14sp. New tokens `ds_input_border`, `ds_text_placeholder`.
+  - button 720-767 = `ds_button_secondary` #292929 / #C9C9C9, 16dp above the nav bar.
+- **Files:**
+  - `layout/fragment_automation_name.xml`; `ui/automation/AutomationNameFragment.kt`
+  - `drawable/bg_ds_input_pill.xml`, `bg_ds_cursor.xml`; `raw/vid_automa_namefirstone.mp4`
+  - strings `automation_name_*` (EN/TR)
+  - `IntroUi.playRawOnce()` (sits next to `playLoopingRaw`)
+  - nav_graph destination `automationNameFragment`
+- **Behaviour:**
+  - Typed text is #DFDFDF (my choice; not in the design). Max 40 characters, one line, sentence caps.
+  - Keyboard "Done" = "İleri". A double tap opens the builder only once.
+  - **Keyboard:** the page is edge-to-edge, so Android didn't move it and the keyboard covered the field (seen on the device). The title-to-field block now rises until the field is 16dp above the keyboard (`ds_sheet_in` curve, 250ms). On short screens, the title fades out if it would hit the header. The keyboard is closed when you leave the page.
+  - The video plays each time the page view is created (tab visits). Coming back from the builder keeps the last frame.
+- **Old code touched:**
+  - `AutomationActivity.start(context, ruleName)`: with a name it opens straight into the builder, and back closes it (returns to the tab).
+  - The old Compose `AutomationIntroScreen` is now unreachable (nothing starts the activity without a name); delete it with the old screens.
+- **Nav:**
+  - `tabAuto` → `automationNameFragment`, and its icon is white there.
+  - The Tools tab counts Games as its page (lit on Games).
+  - PageSlide positions: Games 0.5, Automations 1.
+- **Pre-existing crash fixed:** opening Games crashed the app. The crash log shows it at 20:41 too, before this change, when Games was still on tab 2. `GamesHubFragment` read the game cards as `MaterialCardView`, but the layout's cards are `ConstraintLayout`s (ClassCastException at line 29). The cards are now read as plain `View`s (only click listeners are set). Games now opens on the device and shows the existing login gate (the known Firebase-login problem).
+- **Verification on device** (Infinix, 360dp):
+  - The layout matches the screenshot: same line breaks; elements were about 2dp low, so the content top went 103 → 101dp. The field is 300x44 and the button 16dp above the bar.
+  - The video starts on the book frame and ends on the heart-rate frame.
+  - With the keyboard open the field is fully visible. Typed "Sabah otomasyonu", then Done → the old builder opened titled "Sabah otomasyonu". Back → tab page, keyboard closed, name kept.
+  - Tools → Oyunlar opens Games.
+  - **Not saved:** no automation was saved on the user's phone; "Kaydet" in the builder wasn't pressed.
+  - A gray box seen behind the profile chip came from adb key events (keyboard-navigation focus ring); it's gone after a normal tap.
+- **Security check:**
+  - The name stays on the device; the old builder stores it in its existing prefs.
+  - The intent extra goes to the non-exported `AutomationActivity`, and the name is length-limited.
+  - No new permissions, network calls or exported components.
+- **Open (user):**
+  - With one or more automations saved, the tab still shows this "İlk otomasyonunuzu oluşturun" page: the list page (Figma 571:2178 / 571:2254) isn't built yet.
+  - The typed-text colour is my choice.
+  - The builder after "İleri" is still the old design.
+
+### 2026-10-28 — CORRECTION: the default strings locale is English, not Turkish
+- **Corrects** the "Core information → Known open issues → Strings" line ("TR is the default (`values/` and `values-tr/` ...)").
+- **Fact:** `res/values/strings.xml` holds **English** (e.g. `msg_journey_stopped` = "Stopped.", `app_name` aside), and Turkish is in `values-tr/`. All redesign strings so far follow this: EN in `values/` and `values-en/`, TR in `values-tr/`. A phone in a language other than TR/EN therefore shows English.
+
+### 2026-10-28 — Committed Automations name page + Games crash fix
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: Automations tab name page; Games via Tools". It holds the "Redesign screen 8" entry and the locale correction above. Not pushed. The diff was scanned for secrets; nothing found.

@@ -9,7 +9,6 @@ import androidx.fragment.app.Fragment
 import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.ui.auth.LoginActivity
-import com.google.android.material.card.MaterialCardView
 import com.google.firebase.auth.FirebaseAuth
 
 class GamesHubFragment : Fragment() {
@@ -26,9 +25,9 @@ class GamesHubFragment : Fragment() {
 
         val layoutLoginRequired = view.findViewById<View>(R.id.layoutLoginRequired)
         val layoutGames         = view.findViewById<View>(R.id.layoutGames)
-        val cardQuiz            = view.findViewById<MaterialCardView>(R.id.cardQuiz)
-        val cardMemory          = view.findViewById<MaterialCardView>(R.id.cardMemory)
-        val cardDaily           = view.findViewById<MaterialCardView>(R.id.cardDaily)
+        val cardQuiz            = view.findViewById<View>(R.id.cardQuiz)
+        val cardMemory          = view.findViewById<View>(R.id.cardMemory)
+        val cardDaily           = view.findViewById<View>(R.id.cardDaily)
         val btnLoginToPlay      = view.findViewById<View>(R.id.btnLoginToPlay)
 
         fun updateLoginState() {

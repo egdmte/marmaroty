@@ -816,4 +816,10 @@ Bindiğin durağı otomatik tanı</string>
     <!-- Trip panel distances, written like the design ("250m") -->
     <string name="trip_distance_m">%1$dm</string>
     <string name="trip_distance_km">%1$.1fkm</string>
+
+    <!-- Otomasyonlar sekmesi: isim sayfası (henüz otomasyon yok) -->
+    <string name="automation_name_title">İlk otomasyonunuzu oluşturun</string>
+    <string name="automation_name_body">Daha sonradan otomasyonunuzu düzenleyebilmek için bir isim girin. Otomasyonlarınızı pazarlama veya reklam amaçlı kullanmıyoruz.</string>
+    <string name="automation_name_default">Benim ilk otomasyonum</string>
+    <string name="automation_name_next">İleri →</string>
 </resources>

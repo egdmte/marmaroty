@@ -20,6 +20,13 @@
         android:name="com.avtgelt.marmaroty.ui.tools.ToolsFragment"
         android:label="Araçlar" />
 
+    <!-- Automations tab (second nav tab). Name page while there are no automations;
+         Games moved to Tools → Oyunlar (user decision 2026-10-28). -->
+    <fragment
+        android:id="@+id/automationNameFragment"
+        android:name="com.avtgelt.marmaroty.ui.automation.AutomationNameFragment"
+        android:label="Otomasyonlar" />
+
     <fragment
         android:id="@+id/gamesHubFragment"
         android:name="com.avtgelt.marmaroty.ui.game.GamesHubFragment"
