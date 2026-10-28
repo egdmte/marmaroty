@@ -1,74 +1,228 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Trip panel, Figma "Best Designs" 523:1405 (normal) and 523:1465 (wrong direction),
+    393x852. Built from the user's screenshot + saved layer metadata (Figma API limit).
+    Positions relative to the route title top (Figma y 46; set from the status bar
+    inset in JourneyTrackingActivity): stops +36, direction line +97 (+111 in the
+    wrong-direction state), hint +28 under it, card +69 under it (338x195, square),
+    station list 34dp under the normal card (the list stays put in the wrong state).
+    Fonts: BOTH android:fontFamily and app:fontFamily; weights read from the screenshot.
+-->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#030303">
+    android:background="@color/ds_background">
 
-    <!-- Header -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/header"
-        android:layout_width="match_parent"
+    <!-- Figma 523:1417: 20sp (26dp box) -->
+    <TextView
+        android:id="@+id/tvRoute"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:padding="24dp"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_marginStart="27dp"
+        android:layout_marginTop="46dp"
+        android:layout_marginEnd="28dp"
+        android:ellipsize="end"
+        android:fontFamily="@font/haskoy_medium"
+        app:fontFamily="@font/haskoy_medium"
+        android:maxLines="1"
+        android:textColor="@color/ds_text_primary"
+        android:textSize="20sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Figma 523:1418: 13sp #C8C8C8, 36dp below the title top -->
+    <TextView
+        android:id="@+id/tvStopsLeft"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="36dp"
+        android:fontFamily="@font/haskoy_regular"
+        app:fontFamily="@font/haskoy_regular"
+        android:textColor="@color/ds_text_body"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="@id/tvRoute"
+        app:layout_constraintStart_toStartOf="@id/tvRoute"
+        app:layout_constraintTop_toTopOf="@id/tvRoute" />
+
+    <!-- Figma 523:1449: SemiBold 17sp (22dp box); 97dp below the title top, 111 when wrong -->
+    <TextView
+        android:id="@+id/tvDirection"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="97dp"
+        android:fontFamily="@font/haskoy_semibold"
+        app:fontFamily="@font/haskoy_semibold"
+        android:textColor="@color/ds_text_primary"
+        android:textSize="17sp"
+        app:layout_constraintEnd_toEndOf="@id/tvRoute"
+        app:layout_constraintStart_toStartOf="@id/tvRoute"
+        app:layout_constraintTop_toTopOf="@id/tvRoute" />
+
+    <!-- Figma 523:1450: 13sp #C8C8C8, 28dp below the direction line top -->
+    <TextView
+        android:id="@+id/tvDirectionHint"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:fontFamily="@font/haskoy_regular"
+        app:fontFamily="@font/haskoy_regular"
+        android:textColor="@color/ds_text_body"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="@id/tvRoute"
+        app:layout_constraintStart_toStartOf="@id/tvRoute"
+        app:layout_constraintTop_toTopOf="@id/tvDirection" />
+
+    <!-- Figma 523:1451: 338x195 square card, 69dp below the direction line top.
+         #0F0F0F normally, #B30000 when the train goes the wrong way. -->
+    <FrameLayout
+        android:id="@+id/card"
+        android:layout_width="0dp"
+        android:layout_height="195dp"
+        android:layout_marginTop="69dp"
+        android:background="@color/ds_card"
+        android:importantForAccessibility="no"
+        app:layout_constraintEnd_toEndOf="@id/tvRoute"
+        app:layout_constraintStart_toStartOf="@id/tvRoute"
+        app:layout_constraintTop_toTopOf="@id/tvDirection">
+
+        <!-- Normal state: next station (Bold 44sp, 58dp box) at +37, distance (20sp) at
+             +106, the station after it (15sp #7E7E7E) at +143, all centred -->
+        <FrameLayout
+            android:id="@+id/cardNormal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:accessibilityLiveRegion="polite">
+
+            <TextView
+                android:id="@+id/tvStationName"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginTop="37dp"
+                android:fontFamily="@font/haskoy_bold"
+                app:fontFamily="@font/haskoy_bold"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="8dp"
+                android:textColor="@color/ds_text_primary"
+                android:textSize="44sp"
+                app:autoSizeMaxTextSize="44sp"
+                app:autoSizeMinTextSize="22sp"
+                app:autoSizeTextType="uniform" />
+
+            <TextView
+                android:id="@+id/tvDistance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="106dp"
+                android:fontFamily="@font/haskoy_medium"
+                app:fontFamily="@font/haskoy_medium"
+                android:gravity="center"
+                android:paddingHorizontal="8dp"
+                android:textColor="@color/ds_text_primary"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/tvThen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="143dp"
+                android:fontFamily="@font/haskoy_regular"
+                app:fontFamily="@font/haskoy_regular"
+                android:gravity="center"
+                android:paddingHorizontal="8dp"
+                android:textColor="@color/ds_text_dim"
+                android:textSize="15sp" />
+        </FrameLayout>
+
+        <!-- Wrong-direction state (Figma 523:1465): "Araç ters yönde gidiyor." Bold, two
+             lines of 58dp from +37, 16dp side margins -->
         <TextView
-            android:id="@+id/tvRoute"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            tools:text="Halkalı → Gebze"
-            android:textSize="28sp"
-            android:textStyle="bold"
+            android:id="@+id/tvWrongDirection"
+            android:layout_width="match_parent"
+            android:layout_height="116dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="37dp"
+            android:accessibilityLiveRegion="assertive"
             android:fontFamily="@font/haskoy_bold"
-            android:textColor="#FFFFFF"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
+            app:fontFamily="@font/haskoy_bold"
+            android:gravity="center"
+            android:maxLines="2"
+            android:text="@string/trip_wrong_card"
+            android:textColor="@color/ds_text_primary"
+            android:textSize="44sp"
+            android:visibility="gone"
+            app:autoSizeMaxTextSize="44sp"
+            app:autoSizeMinTextSize="22sp"
+            app:autoSizeTextType="uniform" />
+    </FrameLayout>
 
-        <TextView
-            android:id="@+id/tvStatus"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            tools:text="Sıradaki: Mustafa Kemal (2 dk)"
-            android:textSize="16sp"
-            android:fontFamily="@font/haskoy"
-            android:textColor="#80FFFFFF"
-            android:layout_marginTop="8dp"
-            app:layout_constraintTop_toBottomOf="@id/tvRoute"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"/>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <!-- Stations List -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvStations"
+    <!-- Figma 523:1454...: remaining stations, 15sp rows ~30dp apart; the next one is
+         SemiBold white, the rest Regular #939393 (built in code) -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/stationsScroll"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:paddingTop="8dp"
-        android:clipToPadding="false"
-        app:layout_constraintTop_toBottomOf="@id/header"
-        app:layout_constraintBottom_toTopOf="@+id/btnStop"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        android:layout_marginTop="34dp"
+        android:layout_marginBottom="16dp"
+        app:layout_constraintBottom_toTopOf="@id/btnSos"
+        app:layout_constraintEnd_toEndOf="@id/tvRoute"
+        app:layout_constraintStart_toStartOf="@id/tvRoute"
+        app:layout_constraintTop_toBottomOf="@id/card">
 
-    <!-- Stop Button -->
+        <LinearLayout
+            android:id="@+id/stationsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Figma 523:1439: 55x48 #F00000 pill; bottom margin set from the nav bar inset
+         (at least 25dp, as in Figma) -->
+    <TextView
+        android:id="@+id/btnSos"
+        android:layout_width="55dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="27dp"
+        android:layout_marginBottom="25dp"
+        android:background="@drawable/bg_ds_sos"
+        android:clickable="true"
+        android:contentDescription="@string/trip_cd_sos"
+        android:focusable="true"
+        android:fontFamily="@font/haskoy_semibold"
+        app:fontFamily="@font/haskoy_semibold"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:gravity="center"
+        android:text="@string/trip_sos"
+        android:textColor="@color/ds_text_primary"
+        android:textSize="14sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Figma 523:1445: 275x48 secondary pill, 8dp right of SOS, 28dp from the edge -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnStop"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginBottom="32dp"
-        android:text="@string/stop_journey"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="28dp"
+        android:backgroundTint="@color/ds_button_secondary"
+        android:fontFamily="@font/haskoy_semibold"
+        app:fontFamily="@font/haskoy_semibold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:letterSpacing="0"
+        android:padding="0dp"
+        android:stateListAnimator="@null"
+        android:text="@string/trip_stop"
         android:textAllCaps="false"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:fontFamily="@font/haskoy_bold"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#F44336"
-        app:cornerRadius="32dp"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        android:textColor="@color/ds_on_button_secondary"
+        android:textSize="14sp"
+        app:cornerRadius="24dp"
+        app:elevation="0dp"
+        app:layout_constraintBottom_toBottomOf="@id/btnSos"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/btnSos" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

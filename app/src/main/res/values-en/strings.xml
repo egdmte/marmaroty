@@ -822,4 +822,25 @@
     <string name="station_via_marmaray">Via the Marmaray line</string>
     <string name="station_via_yht">Via the Istanbul-Ankara High Speed Train</string>
     <string name="station_via_baskentray">Via Başkentray</string>
+
+    <!-- Trip panel (Figma 523:1405 / 523:1465) -->
+    <string name="trip_route">%1$s → %2$s</string>
+    <plurals name="trip_stops_left"><item quantity="one">%d stop left</item><item quantity="other">%d stops left</item></plurals>
+    <string name="trip_direction_ok">The train is going the right way.</string>
+    <string name="trip_direction_ok_hint">You\'ll be alerted if it starts going backwards.</string>
+    <string name="trip_direction_wrong">The train is going the wrong way.</string>
+    <string name="trip_direction_wrong_hint">You should get off.</string>
+    <string name="trip_wrong_card">The train is going the wrong way.</string>
+    <string name="trip_distance_to">%s away.</string>
+    <string name="trip_arrived">You\'ve arrived.</string>
+    <string name="trip_waiting_location">Waiting for your location…</string>
+    <string name="trip_then">Then %s.</string>
+    <string name="trip_final_stop">This is your final stop.</string>
+    <string name="trip_sos">SOS</string>
+    <string name="trip_stop">Stop trip</string>
+    <string name="trip_cd_sos">SOS: start an emergency alert</string>
+    <string name="trip_ended">There is no active trip.</string>
+    <!-- Trip panel distances, written like the design ("250m") -->
+    <string name="trip_distance_m">%1$dm</string>
+    <string name="trip_distance_km">%1$.1fkm</string>
 </resources>

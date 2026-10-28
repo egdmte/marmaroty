@@ -531,3 +531,57 @@ These are the issues left after this batch. Each needs a product or backend deci
 ### 2026-10-28 — Committed "Nereye?" screen + station sheet
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: journey plan screen and station sheet". It holds everything from the "FIGMA API LIMIT", "Redesign screen 6" and ic_train correction entries above. Find it with `git log --oneline -- PROJECT_LOG.md`.
 - **Kept on purpose / avoided:** Not pushed. Root `*.mp4`, `hp/` and `marmarotay_app_map.html` are still untracked. The diff was scanned for secrets; nothing found.
+
+### 2026-10-28 — Redesign screen 7: trip panel (Figma 523:1405 normal, 523:1465 wrong direction)
+- **Source:** the user's screenshot of the normal state, plus the saved layer metadata for both frames (Figma API limit). The wrong-direction card colour **#B30000** was given by the user; there's no screenshot of that state.
+- **User decisions:** **SOS starts the İMDAT countdown** (FallAlertActivity: cancellable, then 112 + emergency contacts), the same as a detected fall, and regardless of `emergency_enabled`.
+- **Measured from the screenshot:**
+  - Colours: page #060606; title, status line and station name white; "10 durak var" and the hint #C8C8C8; card `ds_card #0F0F0F` with **square corners**; "Ardından …" `ds_text_dim #7E7E7E`; list rows `ds_text_muted #939393` with the next station white; SOS `ds_sos #F00000` as a full pill (`bg_ds_sos`); stop button #292929/#C9C9C9 (`ds_button_secondary`).
+  - Sizes from the box heights: title 20sp (Medium, by eye), stops 13sp, direction 17sp SemiBold, hint 13sp, station name 44sp Bold (auto-shrinks to 22sp for long names), distance 20sp Medium, "Ardından" 15sp, list 15sp.
+- **Layout** (`activity_journey_tracking.xml`, rewritten), all relative to the title top (Figma y 46 → max(46dp, status bar + 10dp)):
+  - stops line +36; direction line +97 (**+111 in the wrong state**: Figma moves the direction block and card 14dp down); hint +28; card +69 (338x195).
+  - Card content: name +37, distance +106, "Ardından" +143.
+  - The list starts 34dp under the card (20dp in the wrong state, so it stays at Figma y 441).
+  - SOS 55x48 at x27; "Seyahati durdur" 8dp to its right, 28dp from the edge; bottom = max(25dp, nav inset + 12dp). Edge-to-edge with transparent bars.
+- **Behaviour** (`JourneyTrackingActivity`, rewritten):
+  - "N durak var" = route stations from the current one to the destination, inclusive. That gives 10 for Osmangazi→Pendik at the start, as in Figma, while the list shows the 9 ahead.
+  - The name is uppercased with the **Turkish locale** (FATİH, ÇAYIROVA).
+  - Distance "250m" / "1.2km" (new `trip_distance_m/km`, written like the design). Before the first GPS fix it shows "Konumunuz bekleniyor…"; at a station, "durağına vardınız."; on the last stop, "Son durağınız." instead of "Ardından …". **These three texts are not in Figma.**
+  - "Seyahati durdur" stops JourneyService and closes the screen (no confirmation, like before; ignores a second tap).
+- **Service:** `JourneyService` now puts `EXTRA_WRONG_DIRECTION` in every `ACTION_JOURNEY_UPDATE`. It's set when the existing wrong-direction alert fires, and cleared when the distance to the next station shrinks again, on arrival and on resync. The broadcast is still package-only and received NOT_EXPORTED.
+- **Fixed pre-existing bugs:**
+  1. **Tapping the ongoing-trip notification closed the trip screen immediately with "Hat bulunamadı".** The notification's intent has no route extras. Without extras, the screen now rebuilds the route from the service's `journey_state` prefs (`start_station`, `target_stations`, `line_id`, `next_index`) and does **not** restart the service. It also no longer restarts (and resets) the trip on rotation.
+  2. **The trip screen was always in the phone's language** (it extended AppCompatActivity). It now extends `BaseActivity` (in-app language and shake-to-feedback). Seen on device: it was English on the user's English phone and is Turkish now.
+- **Dropped with the old layout** (not in the design; user to decide): **family members' live stations on the timeline** (FamilyRepository polling every 15s) and the "~N dk" estimate. `JourneyAdapter` and `item_tracking_station.xml` are now unused (old files; delete with the old screens).
+- **Design note:** Figma lists Çayırova → Fatih → Tuzla, but the line data (and the real Marmaray) go Osmangazi → Fatih → Çayırova → Tuzla. The app shows the real order.
+- **Verification on device** (Infinix, Android 15, 360dp):
+  - A **temporary** build (activity `exported="true"`, plus debug extras `TEMP_DIST` and `TEMP_WRONG` marked TEMP-SCREENSHOT) was launched from adb with a fake `journey_state` (Osmangazi→Pendik, Marmaray). That exercised the no-extras restore path with **no service started**.
+  - Normal and wrong states both render; the card sits at Figma's position; the wrong card is red with the two-line text; the list rows were ~32dp apart, fixed with `includeFontPadding=false` (→ ~30.5dp).
+  - Source restored (0 TEMP lines, `exported="false"`), the final build installed, and shell launch is denied again. The fake `journey_state` was deleted; no JourneyService running. A real trip (GPS, foreground service, alarms) was **not** started on the user's phone.
+- **My mistake during testing:** before writing the fake `journey_state` I didn't read the existing one; there was one. No trip was running (no JourneyService), so it was a leftover from an earlier, already-stopped trip. It was overwritten and then deleted, which leaves the same "no active trip" state.
+- **Found, not fixed:** stopping a trip ("Seyahati durdur" → `stopService`) leaves `journey_state` behind, because `JourneyService.onDestroy()` calls `saveState()`. A later START_STICKY restart or a stray geofence intent can then resume a dead trip. **Fix:** clear the state when the user stops the trip (needs a "stopped by user" path in the service).
+- **Also fixed while testing:** adb + Git Bash: `MSYS_NO_PATHCONV=1` keeps `/data/...` device paths intact but breaks `/c/...` host paths. Use `C:/...` paths for `adb install` when it is set.
+- **Security check:**
+  - SOS only starts the app's own FallAlertActivity, the same flow and protections as a detected fall.
+  - The new broadcast extra stays inside the app.
+  - The notification path only reads the app's own prefs.
+  - No new permissions or exported components.
+
+### 2026-10-28 — Fixed: stopped or finished trips could come back (journey_state + geofence)
+- **Corrects** the "Found, not fixed" item in the trip panel entry above. The bug was bigger than noted there.
+- **Problems** (all in `service/JourneyService.kt`):
+  1. A **user stop** (`stopService`) ran `onDestroy()`, which always called `saveState()`, so the stopped trip's state stayed in `journey_state`.
+  2. A **completed trip** too: on the final stop the service called `clearState()` then `stopServiceInternal()`, and `onDestroy()` then saved the still-filled `activeRoute` again.
+  3. A user stop **never removed the geofence** for the next station. When it fired later, `GeofenceBroadcastReceiver` started the service, and with no route it kept an empty "ongoing trip" foreground notification (START_STICKY).
+- **Change:**
+  - New `JourneyService.stopByUser(context)`: clears `journey_state`, sets `stopped_by_user=true` in it, then `stopService()`. This also works when the service isn't running.
+  - `tripEnded` flag, set when the final destination is reached. `onDestroy()` now does `clearState()` + `removeGeofences()` when `tripEnded || stopped_by_user`; otherwise `saveState()`, so a trip the system killed still resumes.
+  - Starting a new route clears `tripEnded` and the `stopped_by_user` flag.
+  - The geofence path with no route to resume now calls `stopServiceInternal()` and returns START_NOT_STICKY.
+  - `JourneyTrackingActivity.stopJourney()` ("Seyahati durdur") and `MainFragment.stopTrackingService()` call `stopByUser()` instead of `stopService()`.
+- **Kept on purpose:** a system kill mid-trip still saves the state and resumes (START_STICKY + `restoreState()`), as before.
+- **Verification:** `./gradlew :app:assembleDebug` passes, and the build is installed on the user's phone (no `journey_state`, no JourneyService afterwards). **Not run on a device:** a real trip that is stopped or finished, which needs GPS tracking; to be checked by starting a short trip, stopping it, and confirming no "ongoing trip" notification remains and `shared_prefs/journey_state.xml` is gone.
+
+### 2026-10-28 — Committed trip panel + trip-state fix
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: trip panel; stopped trips no longer resume". It holds everything from the "Redesign screen 7" entry and the fix above. Find it with `git log --oneline -- PROJECT_LOG.md`.
+- **Kept on purpose / avoided:** Not pushed. Root `*.mp4`, `hp/` and `marmarotay_app_map.html` are still untracked. The diff was scanned for secrets; nothing found.

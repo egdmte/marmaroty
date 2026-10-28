@@ -103,4 +103,11 @@
     <color name="ds_sheet">#000000</color>
     <color name="ds_sheet_handle">#484848</color>
     <color name="ds_chip">#2F2F2F</color>
+    <!-- Trip panel (Figma 523:1405 normal, 523:1465 wrong direction; sampled from the
+         user's screenshot, #B30000 given by the user) -->
+    <color name="ds_card">#0F0F0F</color>
+    <color name="ds_card_alert">#B30000</color>
+    <color name="ds_sos">#F00000</color>
+    <color name="ds_text_muted">#939393</color>
+    <color name="ds_text_dim">#7E7E7E</color>
 </resources>

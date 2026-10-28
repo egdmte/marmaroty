@@ -795,4 +795,25 @@ Bindiğin durağı otomatik tanı</string>
     <string name="station_via_marmaray">Marmaray Hattı üzerinden</string>
     <string name="station_via_yht">İstanbul Ankara Yüksek Hızlı Treni üzerinden</string>
     <string name="station_via_baskentray">Başkentray üzerinden</string>
+
+    <!-- Trip panel (Figma 523:1405 / 523:1465) -->
+    <string name="trip_route">%1$s → %2$s</string>
+    <plurals name="trip_stops_left"><item quantity="one">%d durak var</item><item quantity="other">%d durak var</item></plurals>
+    <string name="trip_direction_ok">Tren şu anda düz yönde gidiyor.</string>
+    <string name="trip_direction_ok_hint">Eğer araç geri gitmeye başlarsa uyarı alacaksınız.</string>
+    <string name="trip_direction_wrong">Tren şu anda ters yönde gidiyor.</string>
+    <string name="trip_direction_wrong_hint">Araçtan inmelisiniz.</string>
+    <string name="trip_wrong_card">Araç ters yönde gidiyor.</string>
+    <string name="trip_distance_to">durağına %s var.</string>
+    <string name="trip_arrived">durağına vardınız.</string>
+    <string name="trip_waiting_location">Konumunuz bekleniyor…</string>
+    <string name="trip_then">Ardından %s geliyor.</string>
+    <string name="trip_final_stop">Son durağınız.</string>
+    <string name="trip_sos">SOS</string>
+    <string name="trip_stop">Seyahati durdur</string>
+    <string name="trip_cd_sos">SOS: acil durum uyarısı başlat</string>
+    <string name="trip_ended">Aktif bir seyahat yok.</string>
+    <!-- Trip panel distances, written like the design ("250m") -->
+    <string name="trip_distance_m">%1$dm</string>
+    <string name="trip_distance_km">%1$.1fkm</string>
 </resources>

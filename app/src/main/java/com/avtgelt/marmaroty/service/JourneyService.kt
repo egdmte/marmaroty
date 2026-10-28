@@ -46,6 +46,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         const val EXTRA_NEXT_STATION = "extra_next_station"
         const val EXTRA_REMAINING_DISTANCE = "extra_remaining_distance"
         const val EXTRA_IS_ARRIVED = "extra_is_arrived"
+        /** True from a wrong-direction alert until the train heads to the next station again. */
+        const val EXTRA_WRONG_DIRECTION = "extra_wrong_direction"
 
         const val CHANNEL_ID = "journey_channel"
         const val CHANNEL_ALERTS_ID = "journey_alerts_channel"
@@ -57,7 +59,28 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         const val EXTRA_TARGET_STATION = "target_station"
 
         const val DEFAULT_ARRIVAL_RADIUS_METERS = 200f
+
+        private const val STATE_PREFS = "journey_state"
+        private const val KEY_STOPPED_BY_USER = "stopped_by_user"
+
+        /**
+         * Ends the trip for good. A plain stopService() keeps the saved state (onDestroy
+         * saves it so a trip the system killed can resume), which let a trip the user had
+         * stopped come back later via START_STICKY or a pending geofence. The flag makes
+         * onDestroy clear the state and remove the geofences instead; it also covers the
+         * case where the service is no longer running.
+         */
+        fun stopByUser(context: Context) {
+            context.getSharedPreferences(STATE_PREFS, Context.MODE_PRIVATE).edit()
+                .clear()
+                .putBoolean(KEY_STOPPED_BY_USER, true)
+                .apply()
+            context.stopService(Intent(context, JourneyService::class.java))
+        }
     }
+
+    // Set when the final destination is reached, so onDestroy doesn't save the finished trip again
+    private var tripEnded = false
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var geofencingClient: GeofencingClient
@@ -83,6 +106,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     private var lastDistToPrev: Float = Float.MAX_VALUE
     private var minDistToNext: Float = Float.MAX_VALUE
     private var wrongDirectionCount: Int = 0
+    // Shown by the trip panel (red card); the alert notification alone was invisible there
+    private var isWrongDirection: Boolean = false
 
     private val testReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -165,7 +190,13 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     handleArrival(station)
                 }
             }
-            if (activeRoute.isNotEmpty()) startLocationUpdates()
+            if (activeRoute.isEmpty()) {
+                // A geofence left over from a trip that already ended: nothing to track,
+                // don't keep an empty "ongoing trip" notification around
+                stopServiceInternal()
+                return START_NOT_STICKY
+            }
+            startLocationUpdates()
             return START_STICKY
         }
 
@@ -174,6 +205,9 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         val lineId = intent?.getStringExtra("EXTRA_LINE_ID")
 
         if (startName != null && targetNames.isNotEmpty()) {
+            // A new trip: forget an earlier user stop
+            tripEnded = false
+            getSharedPreferences(STATE_PREFS, MODE_PRIVATE).edit().remove(KEY_STOPPED_BY_USER).apply()
             targetStations = targetNames
             val line = if (lineId != null) AppData.getLineById(lineId) else AppData.findLineByStopNames(startName, targetNames.first())
 
@@ -296,7 +330,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 lastDistToPrev = Float.MAX_VALUE
                 minDistToNext = Float.MAX_VALUE
                 wrongDirectionCount = 0
-                
+                isWrongDirection = false
+
                 handleArrival(closestStation)
                 
                 // Show a resync notification
@@ -328,6 +363,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (!isSignalLost) {
             if (distanceToNext < minDistToNext) {
                 minDistToNext = distanceToNext
+                // Getting closer to the next station again: direction is fine
+                isWrongDirection = false
             } else if (distanceToNext > minDistToNext + 600f) {
                 triggerWrongDirectionAlert()
                 // Reset minDist to current distance to avoid spamming alerts every second
@@ -347,6 +384,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     }
 
     private fun triggerWrongDirectionAlert() {
+        isWrongDirection = true
         val manager = getSystemService(NotificationManager::class.java)
         manager.notify(4, createAlertNotification(
             getString(R.string.notif_wrong_direction_title),
@@ -390,6 +428,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         lastDistToPrev = Float.MAX_VALUE
         minDistToNext = Float.MAX_VALUE
         wrongDirectionCount = 0
+        isWrongDirection = false
 
         saveState()
 
@@ -400,6 +439,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         } else if (isFinalDestination || nextStationIndex >= activeRoute.size) {
              saveJourneyToHistory(System.currentTimeMillis())
              geofencingClient.removeGeofences(geofencePendingIntent)
+             tripEnded = true
              clearState()
              stopLocationUpdates()
              stopServiceInternal()
@@ -527,6 +567,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             putExtra(EXTRA_NEXT_STATION, nextStationName)
             putExtra(EXTRA_REMAINING_DISTANCE, distance)
             putExtra(EXTRA_IS_ARRIVED, isArrived)
+            putExtra(EXTRA_WRONG_DIRECTION, isWrongDirection)
             setPackage(packageName)
         })
     }
@@ -608,7 +649,15 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         stopLocationUpdates()
         if (::voiceManager.isInitialized) voiceManager.release()
         getSharedPreferences("app_prefs", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(this)
-        saveState()
+        val stoppedByUser = getSharedPreferences(STATE_PREFS, MODE_PRIVATE).getBoolean(KEY_STOPPED_BY_USER, false)
+        if (tripEnded || stoppedByUser) {
+            // Finished or stopped on purpose: nothing may resume it
+            clearState()
+            geofencingClient.removeGeofences(geofencePendingIntent)
+        } else {
+            // Killed by the system mid-trip: keep the state so the restart can resume
+            saveState()
+        }
         super.onDestroy()
     }
 

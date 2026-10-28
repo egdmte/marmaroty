@@ -150,6 +150,6 @@ class MainFragment : Fragment() {
     }
 
     private fun stopTrackingService() {
-        requireActivity().stopService(Intent(requireContext(), JourneyService::class.java))
+        JourneyService.stopByUser(requireContext())
     }
 }
