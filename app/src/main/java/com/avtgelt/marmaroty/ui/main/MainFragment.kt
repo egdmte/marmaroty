@@ -20,7 +20,6 @@ import com.avtgelt.marmaroty.data.AppData
 import com.avtgelt.marmaroty.data.SavedJourney
 import com.avtgelt.marmaroty.service.JourneyService
 import com.avtgelt.marmaroty.ui.journey.JourneyTrackingActivity
-import com.avtgelt.marmaroty.util.ShakeDetector
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
 
@@ -28,7 +27,6 @@ class MainFragment : Fragment() {
 
     private lateinit var viewModel: MainViewModel
     private lateinit var adapter: SavedJourneyAdapter
-    private var shakeDetector: ShakeDetector? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -76,11 +74,6 @@ class MainFragment : Fragment() {
         view.findViewById<MaterialButton>(R.id.btnStartTrip)?.setOnClickListener(onActionClick)
         view.findViewById<MaterialButton>(R.id.btnAction)?.setOnClickListener(onActionClick)
 
-        val prefs = requireContext().getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
-        if (prefs.getBoolean("pref_shake_to_report", true)) {
-            shakeDetector = ShakeDetector(requireContext())
-            shakeDetector?.start { /* feedback logic */ }
-        }
     }
 
     private fun setupObservers(view: View) {
@@ -124,12 +117,6 @@ class MainFragment : Fragment() {
         super.onResume()
         viewModel.loadJourneys()
         viewModel.checkAnalyticsConsent()
-        shakeDetector?.start { /* feedback logic */ }
-    }
-
-    override fun onPause() {
-        super.onPause()
-        shakeDetector?.stop()
     }
 
     private fun showAnalyticsConsentDialog() {

@@ -16,9 +16,10 @@ import com.avtgelt.marmaroty.R
 import kotlin.math.abs
 
 /**
- * One column of the automation time wheels (user's cards "00:00:01" and "ÖS 12:01"): three
- * 64dp rows, the middle one white and the others ds_wheel_dim, snapping to a row. Big digits
- * (60sp SemiBold, about the design's 43dp glyph height). [onChanged] gets the centred index.
+ * One column of the automation wheels (user's cards "00:00:01", "ÖS 12:01" and "12 Şubat 2021"):
+ * three rows, the middle one white and the others dimmed, snapping to a row. Time wheels: 64dp
+ * rows, 60sp SemiBold (the design's 43dp digits); the date wheel: 60dp rows, 45sp (32dp digits),
+ * #4C4C4C. [onChanged] gets the centred index.
  */
 @SuppressLint("ViewConstructor")
 class WheelColumn(
@@ -27,17 +28,22 @@ class WheelColumn(
     initial: Int,
     /** Gravity.END keeps "8" next to its colon in a column sized for "12". */
     private val alignment: Int = Gravity.CENTER,
+    /** Row height and text size: the time wheels (default) or the date wheel's smaller style. */
+    val rowDp: Int = ROW_DP,
+    val textSp: Float = TEXT_SP,
+    dimColor: Int = R.color.ds_wheel_dim,
     private val onChanged: (Int) -> Unit
 ) : RecyclerView(context) {
 
     companion object {
+        /** Time wheels (cards "00:00:01", "ÖS 12:01"): 64dp rows, 60sp, unselected #2F2F2F. */
         const val ROW_DP = 64
         const val TEXT_SP = 60f
     }
 
-    private val rowPx = (ROW_DP * resources.displayMetrics.density).toInt()
+    private val rowPx = (rowDp * resources.displayMetrics.density).toInt()
     private val white = ContextCompat.getColor(context, R.color.ds_text_primary)
-    private val dim = ContextCompat.getColor(context, R.color.ds_wheel_dim)
+    private val dim = ContextCompat.getColor(context, dimColor)
     private val font = ResourcesCompat.getFont(context, R.font.haskoy_semibold)
 
     var selected = initial.coerceIn(0, items.lastIndex)
@@ -47,7 +53,7 @@ class WheelColumn(
     val columnWidth: Int = run {
         val paint = Paint().apply {
             typeface = font
-            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TEXT_SP, resources.displayMetrics)
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, textSp, resources.displayMetrics)
         }
         // No extra padding: "00:00:01" is 232dp wide in the design
         kotlin.math.ceil(items.maxOf { paint.measureText(it) }).toInt()
@@ -90,7 +96,7 @@ class WheelColumn(
     fun middleGlyphCentre(): Float {
         val paint = Paint().apply {
             typeface = font
-            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TEXT_SP, resources.displayMetrics)
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, textSp, resources.displayMetrics)
         }
         val fm = paint.fontMetrics
         val baseline = rowPx + (rowPx - (fm.descent - fm.ascent)) / 2f - fm.ascent
@@ -131,7 +137,7 @@ class WheelColumn(
                 gravity = alignment or Gravity.CENTER_VERTICAL
                 includeFontPadding = false
                 typeface = font
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp)
                 setTextColor(dim)
             }
             return object : ViewHolder(view) {}

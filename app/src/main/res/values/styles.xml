@@ -37,4 +37,32 @@
         <item name="android:windowEnterAnimation">@null</item>
         <item name="android:windowExitAnimation">@null</item>
     </style>
+
+    <!-- Settings (redesign): section label, card, footer line -->
+    <style name="Widget.Marmaroty.SettingsSection" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ds_settings_section</item>
+        <item name="android:fontFamily">@font/haskoy_regular</item>
+        <item name="fontFamily">@font/haskoy_regular</item>
+    </style>
+
+    <style name="Widget.Marmaroty.SettingsCard" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:background">@drawable/bg_ds_settings_card</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="Widget.Marmaroty.SettingsFooter" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/ds_settings_section</item>
+        <item name="android:fontFamily">@font/haskoy_regular</item>
+        <item name="fontFamily">@font/haskoy_regular</item>
+    </style>
 </resources>

@@ -126,6 +126,15 @@
     <color name="ds_stepper">#4C4C4C</color>
     <color name="ds_on_stepper">#E9E9E9</color>
     <color name="ds_wheel_dim">#2F2F2F</color>
+    <!-- Date wheel (Takvim card): unselected rows are lighter than on the time wheels -->
+    <color name="ds_wheel_dim_date">#4C4C4C</color>
+    <!-- Settings (measured): card outline and row dividers, row text, dimmed links, values, red actions -->
+    <color name="ds_settings_line">#383838</color>
+    <color name="ds_settings_row">#E6E6E6</color>
+    <color name="ds_settings_section">#DEDEDE</color>
+    <color name="ds_settings_value_dim">#8B8B8B</color>
+    <color name="ds_settings_account_body">#B9B9B9</color>
+    <color name="ds_settings_danger">#E07272</color>
     <!-- Paywall (user-given hex; the plan cards are drawn at 50% in the design, so their alpha is built in) -->
     <color name="ds_plus_button">#5D26C1</color>
     <color name="ds_plus_pill">#9B19F0</color>

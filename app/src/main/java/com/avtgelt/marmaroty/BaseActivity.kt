@@ -62,7 +62,9 @@ open class BaseActivity : AppCompatActivity() {
         super.onResume()
         // Re-enable if preference allows
         val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        isShakeEnabled = prefs.getBoolean("shake_feedback_enabled", true)
+        // Off unless turned on: Settings no longer has "Sallayarak Raporla" (user, 2026-10-29), and
+        // reports need the Firebase login the app doesn't create
+        isShakeEnabled = prefs.getBoolean("shake_feedback_enabled", false)
         if (isShakeEnabled) {
             shakeDetector?.start {
                 if (isShakeEnabled) {

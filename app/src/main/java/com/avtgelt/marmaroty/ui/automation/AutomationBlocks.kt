@@ -22,7 +22,7 @@ enum class BlockSection(@StringRes val label: Int, val kind: StepKind?) {
  * What a step needs before the automation can be saved, and which picker sets it
  * (AutomationSettingSheet; stations use the station sheet). UNDESIGNED = no picker design yet.
  */
-enum class BlockSetting { NONE, STATION, EVERY_N, DISTANCE, SECONDS, SPEED, DURATION, TIME, CONTACT, WEB, UNDESIGNED }
+enum class BlockSetting { NONE, STATION, EVERY_N, DISTANCE, SECONDS, SPEED, DURATION, TIME, CONTACT, WEB, CALENDAR, READ_ALOUD, UNDESIGNED }
 
 class BlockInfo(
     val section: BlockSection,
@@ -38,8 +38,7 @@ class BlockInfo(
 /**
  * The step catalogue (user's screenshot "Tetikleyiciler / Karşılaştırma / Eylemler /
  * Değişkenler"). Icons are the user's exports named after their row; the train rows share
- * ic_automa_train. Takvim and Sesli oku have no picker design yet (BlockSetting.UNDESIGNED):
- * those steps stay red and the automation can't be saved.
+ * ic_automa_train. Every setting has a picker (AutomationSettingSheet, or the station sheet).
  */
 object AutomationBlocks {
 
@@ -61,8 +60,8 @@ object AutomationBlocks {
 
         // "Ekranı yönet" (MANAGE_SCREEN) is dropped: the user doesn't want it (2026-10-29)
         BlockInfo(BlockSection.ACTIONS, ActionType.CALL_NUMBER.name, R.drawable.ic_callnum, R.string.automa_a_call, R.string.automa_a_call_d, BlockSetting.CONTACT),
-        BlockInfo(BlockSection.ACTIONS, ActionType.EDIT_CALENDAR.name, R.drawable.ic_calendar, R.string.automa_a_calendar, R.string.automa_a_calendar_d, BlockSetting.UNDESIGNED),
-        BlockInfo(BlockSection.ACTIONS, ActionType.TTS_SPEAK.name, R.drawable.ic_readaloud, R.string.automa_a_tts, R.string.automa_a_tts_d, BlockSetting.UNDESIGNED),
+        BlockInfo(BlockSection.ACTIONS, ActionType.EDIT_CALENDAR.name, R.drawable.ic_calendar, R.string.automa_a_calendar, R.string.automa_a_calendar_d, BlockSetting.CALENDAR),
+        BlockInfo(BlockSection.ACTIONS, ActionType.TTS_SPEAK.name, R.drawable.ic_readaloud, R.string.automa_a_tts, R.string.automa_a_tts_d, BlockSetting.READ_ALOUD),
         BlockInfo(BlockSection.ACTIONS, ActionType.EARLY_ALARM_STOP.name, R.drawable.ic_dismiss, R.string.automa_a_early_alarm, R.string.automa_a_early_alarm_d),
         BlockInfo(BlockSection.ACTIONS, ActionType.EXTRA_ALARM_CONTINUE.name, R.drawable.ic_addmore, R.string.automa_a_extra_alarm, R.string.automa_a_extra_alarm_d),
         BlockInfo(BlockSection.ACTIONS, ActionType.HTTP_WEBHOOK.name, R.drawable.ic_post, R.string.automa_a_webhook, R.string.automa_a_webhook_d, BlockSetting.WEB),
@@ -86,6 +85,13 @@ object AutomationBlocks {
         BlockSetting.TIME -> step.params[PARAM_TIME].isNullOrEmpty()
         BlockSetting.CONTACT -> step.params[PARAM_PHONE].isNullOrEmpty()
         BlockSetting.WEB -> step.params[PARAM_URL].isNullOrEmpty() || step.params[PARAM_METHOD].isNullOrEmpty()
+        BlockSetting.CALENDAR -> listOf(PARAM_DATE, PARAM_TIME, PARAM_TITLE).any { step.params[it].isNullOrBlank() }
+        BlockSetting.READ_ALOUD -> when (step.params[PARAM_MODE]) {
+            MODE_WEATHER -> step.params[PARAM_STOP_ID].isNullOrEmpty()
+            MODE_LAST_STATION -> false
+            MODE_TEXT -> step.params[PARAM_TEXT].isNullOrBlank()
+            else -> true
+        }
         BlockSetting.UNDESIGNED -> true
     }
 
@@ -101,4 +107,13 @@ object AutomationBlocks {
     const val PARAM_URL = "url"
     const val PARAM_METHOD = "method"
     const val PARAM_BODY = "body"
+    /** Takvim: the event's day "yyyy-MM-dd" (with [PARAM_TIME] and its [PARAM_TITLE]). */
+    const val PARAM_DATE = "date"
+    const val PARAM_TITLE = "title"
+    /** Sesli oku: what to read ([MODE_WEATHER] uses the station params, [MODE_TEXT] [PARAM_TEXT]). */
+    const val PARAM_MODE = "mode"
+    const val PARAM_TEXT = "text"
+    const val MODE_WEATHER = "weather"
+    const val MODE_LAST_STATION = "last_station"
+    const val MODE_TEXT = "text"
 }

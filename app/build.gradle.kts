@@ -33,6 +33,9 @@ android {
 
         // API anahtarları BuildConfig'e taşındı — APK'da obfuscated olarak bulunur
         buildConfigField("String", "MARMAROTAY_KEY", "\"${localProps["MARMAROTAY_KEY"] ?: ""}\"")
+        // "play": the full, de-sanitized build (Play dependencies). An F-Droid build (sanitized, the
+        // basic trip app only, user plan 2026-10-29) would set "fdroid"; Settings shows which.
+        buildConfigField("String", "DISTRIBUTION", "\"play\"")
         buildConfigField("String", "CHAT_BASE_URL", "\"${localProps["CHAT_BASE_URL"] ?: "https://api.avartech.net/api"}\"")
     }
 

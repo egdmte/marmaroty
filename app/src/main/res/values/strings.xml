@@ -788,7 +788,7 @@
     <string name="automa_a_call">Call a number</string>
     <string name="automa_a_call_d">Make a call on your plan</string>
     <string name="automa_a_calendar">Edit a calendar event</string>
-    <string name="automa_a_calendar_d">Create, delete or complete an event</string>
+    <string name="automa_a_calendar_d">Add an event to your calendar</string>
     <string name="automa_a_tts">Read aloud</string>
     <string name="automa_a_tts_d">Read daily info or your own text aloud</string>
     <string name="automa_a_early_alarm">Ring the alarm early (stop the trip)</string>
@@ -857,4 +857,53 @@
     <string name="plus_restore_error">Couldn\'t check your membership: %1$s</string>
     <string name="plus_store_unavailable">Google Play isn\'t available right now.</string>
     <string name="plus_upsell">Upgrade to Marmarotay+ to back up more</string>
+
+    <!-- Automations: Sesli oku and Takvim pickers -->
+    <string name="automa_set_event_hint">Event name</string>
+    <string name="automa_set_read_hint">Text to read</string>
+    <string name="automa_tts_weather">Read the weather</string>
+    <string name="automa_tts_weather_d">Read the weather for a place you choose</string>
+    <string name="automa_tts_last">Read the last station</string>
+    <string name="automa_tts_last_d">Reads out the station you get off at</string>
+    <string name="automa_tts_text">Anything</string>
+    <string name="automa_tts_text_d">You write it</string>
+    <string name="automa_val_weather">Weather · %s →</string>
+    <string name="automa_val_last_station">Last station →</string>
+    <string name="automa_val_text">“%s” →</string>
+    <string name="automa_val_event">%1$s · %2$s →</string>
+
+    <!-- Settings (redesign, 2026-10-29) -->
+    <string name="stg_title">Settings</string>
+    <string name="stg_account_section">Account and sync</string>
+    <string name="stg_logged_out_title">You\'re not signed in.</string>
+    <string name="stg_logged_out_body">Tap to sign in or create an account.</string>
+    <string name="stg_devices">Connected devices</string>
+    <string name="stg_history">Trip history</string>
+    <string name="stg_web">Marmarotay Web settings</string>
+    <string name="stg_web_soon">Marmarotay Web isn\'t available yet.</string>
+    <string name="stg_notifications">Notifications</string>
+    <string name="stg_sound">Spoken announcements</string>
+    <string name="stg_vibration">Vibration</string>
+    <string name="stg_trip">Trip</string>
+    <string name="stg_intermediate">Announce stops along the way</string>
+    <string name="stg_fullscreen_alarm">Full-screen alarm</string>
+    <string name="stg_alarm_distance">Alarm distance</string>
+    <string name="stg_distance">%dm</string>
+    <string name="stg_distance_recommended">%dm (Recommended)</string>
+    <string name="stg_data">Your data</string>
+    <string name="stg_diagnostics">Share anonymous diagnostics</string>
+    <string name="stg_analytics">Share anonymous analytics</string>
+    <string name="stg_exempt">Exempt this device from data sharing</string>
+    <string name="stg_exempt_done">This device no longer shares data.</string>
+    <string name="stg_general">General (applies after a restart)</string>
+    <string name="stg_language">App language</string>
+    <string name="stg_font">App font</string>
+    <string name="stg_emergency">Emergency sharing settings</string>
+    <string name="stg_on">On</string>
+    <string name="stg_off">Off</string>
+    <string name="stg_version">Version %s</string>
+    <string name="stg_credits">Voices by Bay Kozmik and Fatih Demirtaş.</string>
+    <string name="stg_copyright">Marmarotay © 2026. All rights reserved.</string>
+    <string name="stg_build_play">Play Store version (de-sanitized)</string>
+    <string name="stg_build_fdroid">F-Droid version (sanitized)</string>
 </resources>

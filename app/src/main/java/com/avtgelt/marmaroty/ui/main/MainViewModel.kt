@@ -13,8 +13,7 @@ import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.data.JourneyRepository
 import com.avtgelt.marmaroty.data.SavedJourney
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.crashlytics.FirebaseCrashlytics
-import com.google.firebase.perf.FirebasePerformance
+import com.avtgelt.marmaroty.data.DataSharing
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -48,21 +47,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (!prefs.contains("analytics_consent")) {
             _analyticsConsentNeeded.value = true
         } else {
-            val allowed = prefs.getBoolean("analytics_consent", false)
             _analyticsConsentNeeded.value = false
-            configureFirebase(allowed)
+            DataSharing.apply(getApplication())
         }
     }
 
     fun setAnalyticsConsent(allowed: Boolean) {
-        prefs.edit().putBoolean("analytics_consent", allowed).apply()
         _analyticsConsentNeeded.value = false
-        configureFirebase(allowed)
-    }
-
-    private fun configureFirebase(allowed: Boolean) {
-        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(allowed)
-        FirebasePerformance.getInstance().isPerformanceCollectionEnabled = allowed
+        // Diagnostics and analytics are separate switches in Settings; the first answer sets both
+        DataSharing.setBoth(getApplication(), allowed)
     }
 
     private fun updateGreeting() {

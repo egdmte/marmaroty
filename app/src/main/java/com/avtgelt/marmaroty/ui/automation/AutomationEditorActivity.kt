@@ -129,6 +129,18 @@ class AutomationEditorActivity : BaseActivity() {
             val values = picked.keySet().associateWith { picked.getString(it).orEmpty() }
             steps = steps.mapIndexed { i, step -> if (i == index) step.copy(params = step.params + values) else step }
             render()
+            // "Hava durumunu oku" needs its station: open the station sheet right after
+            val step = steps[index]
+            if (values[AutomationBlocks.PARAM_MODE] == AutomationBlocks.MODE_WEATHER &&
+                step.params[AutomationBlocks.PARAM_STOP_ID].isNullOrEmpty()
+            ) {
+                binding.root.postDelayed({
+                    if (!isFinishing && supportFragmentManager.findFragmentByTag(StationPickerSheet.TAG) == null) {
+                        StationPickerSheet.newInstance(STATION_TARGET_PREFIX + index, null)
+                            .show(supportFragmentManager, StationPickerSheet.TAG)
+                    }
+                }, resources.getInteger(R.integer.ds_motion_sheet_out).toLong())
+            }
         }
 
         binding.btnAdd.setOnClickListener { openStepSheet() }
@@ -248,17 +260,38 @@ class AutomationEditorActivity : BaseActivity() {
             BlockSetting.SPEED -> getString(R.string.automa_val_speed, value)
             BlockSetting.DURATION -> getString(R.string.automa_val_plain,
                 "%02d:%02d:%02d".format(Locale.ROOT, value / 3600, value / 60 % 60, value % 60))
-            BlockSetting.TIME -> {
-                val (h, m) = p[AutomationBlocks.PARAM_TIME].orEmpty().split(":").map { it.toIntOrNull() ?: 0 } + listOf(0, 0)
-                val half = getString(if (h >= 12) R.string.automa_pm else R.string.automa_am)
-                getString(R.string.automa_val_plain, "%s %d:%02d".format(Locale.ROOT, half, if (h % 12 == 0) 12 else h % 12, m))
-            }
+            BlockSetting.TIME -> getString(R.string.automa_val_plain, timeText(p[AutomationBlocks.PARAM_TIME].orEmpty()))
             BlockSetting.CONTACT -> getString(R.string.automa_val_plain,
                 p[AutomationBlocks.PARAM_NAME].takeUnless { it.isNullOrEmpty() } ?: p[AutomationBlocks.PARAM_PHONE].orEmpty())
             BlockSetting.WEB -> getString(R.string.automa_val_web, p[AutomationBlocks.PARAM_METHOD].orEmpty(),
                 Uri.parse(p[AutomationBlocks.PARAM_URL].orEmpty()).host ?: p[AutomationBlocks.PARAM_URL].orEmpty())
+            BlockSetting.CALENDAR -> getString(R.string.automa_val_event,
+                dateText(p[AutomationBlocks.PARAM_DATE].orEmpty()) + " " + timeText(p[AutomationBlocks.PARAM_TIME].orEmpty()),
+                p[AutomationBlocks.PARAM_TITLE].orEmpty())
+            BlockSetting.READ_ALOUD -> when (p[AutomationBlocks.PARAM_MODE]) {
+                AutomationBlocks.MODE_WEATHER -> getString(R.string.automa_val_weather,
+                    StationCatalog.find(p[AutomationBlocks.PARAM_STOP_ID].orEmpty(), p[AutomationBlocks.PARAM_LINE_ID].orEmpty())?.stop?.name.orEmpty())
+                AutomationBlocks.MODE_LAST_STATION -> getString(R.string.automa_val_last_station)
+                else -> getString(R.string.automa_val_text, p[AutomationBlocks.PARAM_TEXT].orEmpty())
+            }
             BlockSetting.NONE, BlockSetting.UNDESIGNED -> getString(R.string.automa_setting_missing)
         }
+    }
+
+    /** "2026-02-12" -> "12 Şubat 2026" in the app's language. */
+    private fun dateText(date: String): String {
+        val (y, m, d) = (date.split("-").map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0))
+        val months = java.text.DateFormatSymbols.getInstance(resources.configuration.locales[0]).months
+        val name = months.getOrNull(m - 1).orEmpty().replaceFirstChar { it.titlecase(resources.configuration.locales[0]) }
+        return "$d $name $y"
+    }
+
+    /** "15:05" -> "ÖS 3:05" in Turkish (as the wheel reads), "3:05 PM" in English. */
+    private fun timeText(time: String): String {
+        val (h, m) = time.split(":").map { it.toIntOrNull() ?: 0 } + listOf(0, 0)
+        val half = getString(if (h >= 12) R.string.automa_pm else R.string.automa_am)
+        val clock = "%d:%02d".format(Locale.ROOT, if (h % 12 == 0) 12 else h % 12, m)
+        return if (resources.configuration.locales[0].language == "tr") "$half $clock" else "$clock $half"
     }
 
     // ---------------------------------------------------------------- actions

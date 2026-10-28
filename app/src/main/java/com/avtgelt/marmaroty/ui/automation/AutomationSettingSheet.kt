@@ -71,6 +71,11 @@ class AutomationSettingSheet : DsBottomSheet() {
         private const val DESIGN_HEIGHT_DP = 345
         private const val BUTTON_BOTTOM_DP = 19
 
+        /** Date wheel (Takvim card): 60dp rows, 45sp (32dp digits), middle digits at 162dp. */
+        private const val DATE_ROW_DP = 60
+        private const val DATE_TEXT_SP = 45f
+        private const val DATE_MIDDLE_DP = 162
+
         /** Methods with a request body go on to the "Yönerge" box. */
         private val BODY_METHODS = setOf("POST", "PUT", "PATCH")
 
@@ -145,6 +150,8 @@ class AutomationSettingSheet : DsBottomSheet() {
             BlockSetting.TIME -> showTime()
             BlockSetting.CONTACT -> showContacts()
             BlockSetting.WEB -> showWebRequest()
+            BlockSetting.CALENDAR -> showDate()
+            BlockSetting.READ_ALOUD -> showReadAloud()
             else -> dismiss()
         }
     }
@@ -290,7 +297,7 @@ class AutomationSettingSheet : DsBottomSheet() {
     }
 
     /** Card "ÖS 12:01": ÖÖ/ÖS, hour 1-12, minute; a space after ÖÖ/ÖS, a colon before the minutes. */
-    private fun showTime() {
+    private fun showTime(onPicked: ((String) -> Unit)? = null) {
         val (h24, minute) = initial[AutomationBlocks.PARAM_TIME]?.split(":")?.mapNotNull { it.toIntOrNull() }
             ?.takeIf { it.size == 2 }?.let { it[0] to it[1] }
             ?: Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) to it.get(Calendar.MINUTE) }
@@ -302,13 +309,118 @@ class AutomationSettingSheet : DsBottomSheet() {
         onAction = {
             val hour12 = hour.selected + 1
             val hour24 = (hour12 % 12) + if (half.selected == 1) 12 else 0
-            finish(mapOf(AutomationBlocks.PARAM_TIME to "%02d:%02d".format(Locale.ROOT, hour24, minutes.selected)))
+            val time = "%02d:%02d".format(Locale.ROOT, hour24, minutes.selected)
+            if (onPicked != null) onPicked(time) else finish(mapOf(AutomationBlocks.PARAM_TIME to time))
         }
     }
 
-    /** Lines the columns up with separators and puts the middle row's digits at 158dp. */
-    private fun showWheel(columns: List<WheelColumn>, separators: List<String>) {
-        val rowHeight = dp(WheelColumn.ROW_DP)
+    // ---------------------------------------------------------------- Takvim
+
+    /**
+     * Takvim (user's card "12 Şubat 2021", then the ÖÖ/ÖS wheel and the event name): the step
+     * adds that event to the calendar (user decision; delete / mark done were dropped).
+     */
+    private fun showDate() {
+        val today = Calendar.getInstance()
+        val saved = initial[AutomationBlocks.PARAM_DATE]?.split("-")?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 3 }
+        val year0 = minOf(today.get(Calendar.YEAR), saved?.get(0) ?: Int.MAX_VALUE)
+        val years = (year0..today.get(Calendar.YEAR) + 10).toList()
+        val locale = resources.configuration.locales[0]
+        val months = java.text.DateFormatSymbols.getInstance(locale).months.filter { it.isNotEmpty() }
+            .map { name -> name.replaceFirstChar { it.titlecase(locale) } }
+
+        // Design: 45sp; long month names ("Ağustos", "September") would overflow a narrow phone
+        val paint = android.graphics.Paint().apply { typeface = ResourcesCompat.getFont(requireContext(), R.font.haskoy_semibold) }
+        fun widthAt(sp: Float): Float {
+            paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics)
+            return paint.measureText("31") + months.maxOf { paint.measureText(it) } + paint.measureText("2036") + 2 * paint.measureText(" ")
+        }
+        val available = resources.displayMetrics.widthPixels - dp(48)
+        val textSp = DATE_TEXT_SP * minOf(1f, available / widthAt(DATE_TEXT_SP))
+
+        fun column(items: List<String>, initial: Int) = WheelColumn(
+            requireContext(), items, initial, rowDp = DATE_ROW_DP, textSp = textSp, dimColor = R.color.ds_wheel_dim_date
+        ) {}
+        val day = column((1..31).map { it.toString() }, (saved?.get(2) ?: today.get(Calendar.DAY_OF_MONTH)) - 1)
+        val month = column(months, (saved?.get(1) ?: (today.get(Calendar.MONTH) + 1)) - 1)
+        val year = column(years.map { it.toString() }, years.indexOf(saved?.get(0) ?: today.get(Calendar.YEAR)).coerceAtLeast(0))
+        showWheel(listOf(day, month, year), separators = listOf(" ", " "), middleY = DATE_MIDDLE_DP)
+        binding.btnAction.setText(R.string.automa_set_continue)
+        onAction = {
+            val y = years[year.selected]
+            val m = month.selected + 1
+            // 31 Şubat -> the month's last day
+            val last = Calendar.getInstance().apply { set(y, m - 1, 1) }.getActualMaximum(Calendar.DAY_OF_MONTH)
+            val date = "%04d-%02d-%02d".format(Locale.ROOT, y, m, minOf(day.selected + 1, last))
+            binding.content.removeAllViews()
+            showTime { time -> showEventName(date, time) }
+        }
+    }
+
+    private fun showEventName(date: String, time: String) {
+        binding.content.removeAllViews()
+        val field = pillField(R.string.automa_set_event_hint, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        field.setText(initial[AutomationBlocks.PARAM_TITLE])
+        binding.btnAction.setText(R.string.automa_set_continue)
+        fun valid() = field.text.isNotBlank()
+        binding.btnAction.isEnabled = valid()
+        field.doAfterTextChanged { binding.btnAction.isEnabled = valid() }
+        onAction = {
+            if (valid()) finish(mapOf(
+                AutomationBlocks.PARAM_DATE to date,
+                AutomationBlocks.PARAM_TIME to time,
+                AutomationBlocks.PARAM_TITLE to field.text.toString().trim()
+            ))
+        }
+        field.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_DONE) { onAction(); true } else false }
+        field.requestFocus()
+    }
+
+    // ---------------------------------------------------------------- Sesli oku
+
+    /**
+     * Sesli oku (user's card): three rows, no button. The weather reads a station's weather: the
+     * editor opens the station sheet next. "Herhangi bir şey" opens the Yönerge box for the text.
+     */
+    private fun showReadAloud() {
+        binding.btnAction.visibility = View.GONE
+        val rows = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+        listOf(
+            Triple(R.string.automa_tts_weather, R.string.automa_tts_weather_d, AutomationBlocks.MODE_WEATHER),
+            Triple(R.string.automa_tts_last, R.string.automa_tts_last_d, AutomationBlocks.MODE_LAST_STATION),
+            Triple(R.string.automa_tts_text, R.string.automa_tts_text_d, AutomationBlocks.MODE_TEXT)
+        ).forEachIndexed { i, (title, subtitle, mode) ->
+            val row = com.avtgelt.marmaroty.databinding.ItemStationRowBinding.inflate(layoutInflater, rows, false)
+            row.ivIcon.setImageResource(R.drawable.ic_readaloud)
+            row.tvTitle.setText(title)
+            row.tvSubtitle.setText(subtitle)
+            row.tvSubtitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.ds_text_body))
+            row.root.setOnClickListener {
+                if (mode == AutomationBlocks.MODE_TEXT) showReadText()
+                else finish(mapOf(AutomationBlocks.PARAM_MODE to mode))
+            }
+            // Design: rows 66dp apart
+            rows.addView(row.root, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                if (i > 0) topMargin = dp(14)
+            })
+        }
+        // Design: first row at +43, circles 22dp from the left
+        binding.content.addView(rows, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(43); marginStart = dp(22); marginEnd = dp(24)
+        })
+    }
+
+    private fun showReadText() {
+        binding.content.removeAllViews()
+        binding.btnAction.visibility = View.VISIBLE
+        textBox(R.string.automa_set_read_hint, initial[AutomationBlocks.PARAM_TEXT]) { text ->
+            if (text.isNotBlank()) finish(mapOf(AutomationBlocks.PARAM_MODE to AutomationBlocks.MODE_TEXT, AutomationBlocks.PARAM_TEXT to text.trim()))
+        }
+    }
+
+    /** Lines the columns up with separators and puts the middle row's digits at [middleY]dp. */
+    private fun showWheel(columns: List<WheelColumn>, separators: List<String>, middleY: Int = 158) {
+        val rowHeight = dp(columns.first().rowDp)
         val wheel = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
             columns.forEachIndexed { i, column ->
@@ -319,7 +431,7 @@ class AutomationSettingSheet : DsBottomSheet() {
                         gravity = Gravity.CENTER
                         includeFontPadding = false
                         typeface = ResourcesCompat.getFont(context, R.font.haskoy_semibold)
-                        setTextSize(TypedValue.COMPLEX_UNIT_SP, WheelColumn.TEXT_SP)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, columns.first().textSp)
                         setTextColor(ContextCompat.getColor(context, R.color.ds_text_primary))
                         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, rowHeight * 3))
@@ -327,8 +439,8 @@ class AutomationSettingSheet : DsBottomSheet() {
             }
         }
         binding.content.addView(wheel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, rowHeight * 3, Gravity.CENTER_HORIZONTAL or Gravity.TOP))
-        // Design: the middle row's digits are centred 158dp below the sheet top
-        wheel.translationY = dp(158) - columns.first().middleGlyphCentre()
+        // Design: the middle row's digits are centred [middleY]dp below the sheet top
+        wheel.translationY = dp(middleY) - columns.first().middleGlyphCentre()
     }
 
     // ---------------------------------------------------------------- contacts
@@ -467,6 +579,13 @@ class AutomationSettingSheet : DsBottomSheet() {
     /** Card "Yönerge" + "Tamam": the request body. */
     private fun showBody(url: String, method: String) {
         binding.content.removeAllViews()
+        textBox(R.string.automa_set_body_hint, initial[AutomationBlocks.PARAM_BODY]) { body ->
+            finish(mapOf(AutomationBlocks.PARAM_URL to url, AutomationBlocks.PARAM_METHOD to method, AutomationBlocks.PARAM_BODY to body))
+        }
+    }
+
+    /** Card "Yönerge" + "Tamam": a 202dp multi-line box (web request body, Sesli oku's own text). */
+    private fun textBox(@StringRes hint: Int, text: String?, onDone: (String) -> Unit) {
         val box = EditText(requireContext()).apply {
             setBackgroundResource(R.drawable.bg_ds_input_box)
             gravity = Gravity.TOP or Gravity.START
@@ -475,11 +594,11 @@ class AutomationSettingSheet : DsBottomSheet() {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setTextColor(ContextCompat.getColor(context, R.color.ds_text_secondary))
             setHintTextColor(ContextCompat.getColor(context, R.color.ds_text_placeholder))
-            setHint(R.string.automa_set_body_hint)
+            setHint(hint)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             isSingleLine = false
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-            setText(initial[AutomationBlocks.PARAM_BODY])
+            setText(text)
             textCursorDrawable(this)
         }
         // Design: 202dp box at +55, 28/30dp from the edges
@@ -488,9 +607,7 @@ class AutomationSettingSheet : DsBottomSheet() {
         })
         binding.btnAction.setText(R.string.automa_set_done)
         binding.btnAction.isEnabled = true
-        onAction = {
-            finish(mapOf(AutomationBlocks.PARAM_URL to url, AutomationBlocks.PARAM_METHOD to method, AutomationBlocks.PARAM_BODY to box.text.toString()))
-        }
+        onAction = { onDone(box.text.toString()) }
     }
 
     // ---------------------------------------------------------------- shared pieces

@@ -79,10 +79,8 @@ class JourneyTrackingActivity : BaseActivity() {
         setContentView(binding.root)
         applyInsets()
 
-        // Keep the screen on during the trip (Settings preference)
-        if (getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getBoolean("pref_keep_screen_on", true)) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
+        // Trips always keep the screen on ("Ekranı Açık Tut" left Settings, user 2026-10-29)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         val fromIntent = intent.getStringExtra(JourneyService.EXTRA_START_STATION) != null
         if (!loadRoute(fromIntent)) {

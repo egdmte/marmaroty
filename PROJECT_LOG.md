@@ -966,3 +966,108 @@ These are the issues left after this batch. Each needs a product or backend deci
 
 ### 2026-10-29 — Committed "Ekranı yönet" removal
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Automations: drop Ekranı yönet". It holds the entry above. Not pushed.
+
+### 2026-10-29 — Takvim and Sesli oku pickers
+- **Source:** the user's screenshot of two cards (drawn at ~1.12x):
+  - **date wheel** "11 Ocak 2020 / 12 Şubat 2021 / 13 Mart 2022" + Devam
+  - **Sesli oku:** "Hava durumunu oku / Belirli konumun hava durumunu oku", "Son istasyonu oku / İneceğiniz istasyonu okusun", "Herhangi bir şey / Siz belirtin"; no button
+- **User decisions:**
+  - **Takvim creates an event**: date → the ÖÖ/ÖS time wheel → event name. Delete / mark done are dropped.
+  - The **weather is for a station the user picks** (station sheet).
+  - "Herhangi bir şey" **reuses the Yönerge box**.
+- **Takvim subtitle:** the catalogue subtitle "Olay oluştur, sil veya tamamlandığını işaretle" is now "Takviminize olay ekleyin" / "Add an event to your calendar" (**my wording**, since delete/complete are gone).
+- **Measured:**
+  - **Date wheel:** a smaller style than the time wheels: 32dp digits (45sp), 60dp rows, unselected **#4C4C4C** (time wheels: 60sp, 64dp, #2F2F2F), every column centred, middle digits at 162dp. (A first measurement that included the Ş accent looked like smaller faded rows; they are the same size.)
+  - **Sesli oku rows:** station-row build (ic_readaloud), first at +43, 66dp apart (14dp gaps), circles 22dp from the left, no button.
+- **Code:**
+  - `WheelColumn` takes `rowDp`, `textSp`, `dimColor` (time-wheel defaults unchanged); new token `ds_wheel_dim_date`.
+  - `AutomationSettingSheet`:
+    - `showDate()`: month names from the app language (`DateFormatSymbols`); years from this year (or the saved one) to +10; **text shrinks only if the widest month doesn't fit** ("September" on a 360dp phone); 31 Şubat saves as the month's last day
+    - then `showTime { }` → `showEventName()` (pill field, Devam)
+    - `showReadAloud()` (three rows) → `showReadText()` (shared `textBox()`, now also used for the web body)
+  - `BlockSetting.CALENDAR` / `READ_ALOUD`; params `date` (yyyy-MM-dd), `time`, `title`, `mode` (weather / last_station / text), `text`, and the station params for weather.
+  - **Editor:**
+    - After "Hava durumunu oku" the station sheet opens by itself (after the picker's slide-out).
+    - Step texts: "12 Şubat 2026 ÖS 3:00 · Doktor →" (English "29 October 2026 1:54 AM · …"), "Hava durumu · Halkalı →", "Son istasyon →", "“Merhaba” →".
+  - 12 TR/EN strings `automa_set_event_hint`, `automa_set_read_hint`, `automa_tts_*`, `automa_val_weather/last_station/text/event`.
+- **Verification on device** (the app language was English; the user had switched it):
+  - date wheel (English months, shrunk to fit), then time, then the name "Doktor" → step "29 October 2026 AM 1:54 · Doktor →"
+  - Sesli oku card → Read the weather → the station sheet opened → Halkalı → "Weather · Halkalı →"
+  - Anything → text box "Merhaba" → Done → "“Merhaba” →"
+  - **Fixed after:** in English the time now reads "1:54 AM" (Turkish keeps "ÖS 1:54" like the wheel); built and installed, not re-checked on screen.
+- **Test data:** nothing saved (left without saving). The user's own automations (H, Ege, Otomasyon 3, m, Benim ilk otomasyonum) are untouched.
+- **Earlier test run:** the Turkish-label script failed on the English app and typed "Doktor" while the main screen was showing; no text field was focused there, so nothing happened.
+- **Security / permissions:** no new permissions now. Adding calendar events will need `WRITE_CALENDAR` (or an insert intent) in the functionality phase; weather needs a weather source then too.
+
+### 2026-10-29 — Decisions: no automation leftovers; long-press delete stays; Settings next
+- **User decisions:**
+  - The Figma automation screens "Otomasyon hazırlandı" (530:1520), "Bir otomasyon gerçekleştirilemedi" (526:1498) and the two trip panels (523:1313, 523:1364) are **not needed**.
+  - **Long-press to delete a step stays**; there is no place in the design for a delete control, and long-press is easier. This supersedes the "delete is a stopgap" notes in earlier entries.
+  - **Settings is the next screen to redesign** (the most important old page); the user designs it.
+
+### 2026-10-29 — Inventory of the old Settings screen (for the user's redesign)
+- **Sections and rows**, in order (`activity_settings.xml` / `SettingsActivity`):
+  - **Hesap:** the account row (name + "Verileri senkronize et"). Opens `AccountActivity` when logged in; when logged out, the login (and analytics consent first).
+  - **Bağlantılar:**
+    - Bağlı Cihazlar → `ConnectedDevicesActivity`
+    - Seyahat Geçmişi → `SavedJourneysActivity`
+    - Sohbet Eşitleme → `ChatSyncActivity` / `ChatManagementActivity`
+  - **Bildirimler:** Sesli Bildirimler (`pref_sound`), Titreşim (`pref_vibration`)
+  - **Seyahat:**
+    - Ara Duraklarda Bildirim (`pref_intermediate_notify`)
+    - Alarm Modu (Tam Ekran) (`pref_alarm_mode`, default on)
+    - Alarm Mesafesi → `AlarmDistanceActivity`
+  - **Genel:**
+    - Ekranı Açık Tut (`pref_keep_screen_on`)
+    - Diagnostik Verileri Paylaş (`analytics_consent`; turning it off shows a warning dialog)
+    - Sallayarak Raporla (`pref_shake_to_report`)
+    - Yazı Tipi (`font_preference`, dialog, restarts the app)
+    - Dil (`language_preference`, TR/EN dialog, restarts the app)
+  - **Acil Durum:** Acil Durum Kurulumu → the emergency setup flow (MainActivity `navigate_to=emergency_setup`)
+  - **Hakkında** (an About dialog), and "Sürüm 1.0.0", a **hard-coded** version (the app is versionName 3.3)
+- **Every switch is read elsewhere** (JourneyService, AlarmActivity, VoiceManager, the trip screen, MainFragment, BaseActivity), and **SyncManager syncs all of them**; keep the key names.
+- **Bug found, not fixed:** `pref_keep_screen_on` defaults to **off** in Settings and SyncManager but **on** in `JourneyTrackingActivity`, so an untouched setting shows Off while trips keep the screen on. To fix with the Settings redesign (one default everywhere).
+
+### 2026-10-29 — Redesign: Settings
+- **Source:** the user's full-page screenshot (393 wide, logged-out state).
+- **User decisions:**
+  - **Logo:** build **without the avar logo** for now; a 60x20 "avar" text placeholder sits in the footer.
+  - **"Ekranı Açık Tut" dropped:** trips now **always keep the screen on**. This also ends the old default bug (Settings said Off while trips kept the screen on).
+  - **"Sallayarak Raporla" dropped:** shake feedback is **off**. In `BaseActivity` the `shake_feedback_enabled` default is now false. The old switch wrote `pref_shake_to_report`, which only an empty listener in MainFragment read (removed). The real shake dialog read a different key that defaulted to on.
+  - **"Marmarotay Web Ayarları"** is a **separate feature with no backend yet**; the row shows "Marmarotay Web henüz kullanılamıyor." Chat sync is no longer reachable from Settings.
+  - **Footer build line:** the user plans **two distributions**. **F-Droid = "sanitized", the basic trip app only, no non-libre Play dependencies; Play Store = "de-sanitized", full functionality.** New `BuildConfig.DISTRIBUTION` ("play" now) picks "Play Store versiyonu (de-sanitize)" or "F-Droid versiyonu (sanitize)". There are no product flavors yet; an F-Droid build will have to leave out Billing, Firebase, Play services location, etc.
+- **Measured:**
+  - title box 44 (SemiBold 20, x 27)
+  - section labels 13sp #DEDEDE, 17 under the title, 23 under a card
+  - cards 1dp #383838, 8dp corners, x 27 to 30 from the right; the screenshot drifts 2dp right per card, **kept straight**
+  - cards sit 15 under the first label and 10 under the others
+  - account card 160 tall: avatar 46 at 18,22, **drawn at 24%** to match the design's #333; title 17sp SemiBold; text 12sp #B9B9B9
+  - link card 12 under it, 45dp rows with "→"; dimmed #585858 when logged out
+  - toggle/value rows 40dp; labels 15sp #E6E6E6; values white; "200m (Önerilen)" #8B8B8B; red actions #E07272
+  - footer 52 under the last card, 12sp #DEDEDE
+  - New tokens `ds_settings_*`; shape `bg_ds_settings_card`; styles `Widget.Marmaroty.SettingsSection/Card/Footer`.
+- **Behaviour** (`SettingsActivity` rewritten, `activity_settings.xml` rewritten, `ui/settings/SettingsChoiceSheet.kt` new):
+  - **Rows:**
+    - Rows show Açık/Kapalı and flip on tap; same keys as before (`pref_sound`, `pref_vibration`, `pref_intermediate_notify`, `pref_alarm_mode`).
+    - Alarm Mesafesi opens the existing page, and shows "(Önerilen)" at 200m (AlarmDistanceActivity's default).
+    - The links (Bağlı Cihazlar, Seyahat Geçmişi, Web) need an account: dimmed and inert when logged out, as designed.
+  - **Account card:** logged in, it shows the name + email (not designed; my layout) and opens AccountActivity. Logged out, it goes **straight to login**; the old page first forced the analytics consent screen when analytics was off.
+  - **Data** (`data/DataSharing.kt`):
+    - **"Anonim tanılama"** = Crashlytics + Performance (the old `analytics_consent`).
+    - **"Anonim analiz"** = Firebase Analytics (new `analytics_usage_consent`; defaults to the diagnostics answer).
+    - **Privacy fix:** Firebase Analytics used to collect from the first launch with no switch. The manifest now sets `firebase_analytics_collection_enabled=false`, and DataSharing turns it on only with consent. The first-run consent screen sets both; changes apply at once.
+    - **"Veri paylaşımından bu cihazı muaf tut":** both off, `resetAnalyticsData()`, `deleteUnsentReports()`.
+    - The old "turn off analytics?" warning dialog is gone (not in the design).
+  - **Language / font:** `SettingsChoiceSheet` (picker-card frame: handle, 20sp title, "label →" rows, current one white). The choice applies **after a restart**, as the section title says (the old page restarted the app itself).
+  - **Footer:** the real version ("Sürüm 3.3" from versionName; the old page hard-coded 1.0.0), credits, copyright, build line.
+  - Acil durum paylaşımı ayarları opens the emergency setup as before.
+- **Verification on device** (English app, logged in):
+  - The layout matches the screenshot section by section.
+  - Vibration tapped twice → `pref_vibration` false, then true (it was unset = on, so the same behaviour as before).
+  - The language sheet opens with English current.
+  - Not checked on the device: the logged-out state, the data rows' Firebase effect, "muaf tut", the font sheet, the avatar at 24% (built and installed).
+- **Security / privacy:** data sharing is now opt-in for Analytics too, and the exempt action deletes local unsent data. No new permissions or exported components. Settings no longer makes the chat-sync network call that sent the static `x-marmarotay-key`.
+- **Left alone:** ChatSyncActivity / ChatManagementActivity / SyncConflictActivity are now unreachable from Settings (keep until Marmarotay Web is designed). `SyncManager` still syncs `pref_keep_screen_on` / `pref_shake_to_report` (harmless).
+
+### 2026-10-29 — Committed Takvim/Sesli oku pickers + Settings
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: Settings; Takvim and Sesli oku pickers". One commit, not two: the two changes share the strings and colours files, so the pickers alone would not build. It holds the pickers entry, the decisions entry, the Settings inventory and the Settings entry above. Not pushed. The diff was scanned for secrets; nothing found.

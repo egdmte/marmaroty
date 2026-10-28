@@ -874,7 +874,7 @@ Bindiğin durağı otomatik tanı</string>
     <string name="automa_a_call">Numara ara</string>
     <string name="automa_a_call_d">Tarifeniz üzerinden bir arama gerçekleştirin</string>
     <string name="automa_a_calendar">Takvim olayını düzenle</string>
-    <string name="automa_a_calendar_d">Olay oluştur, sil veya tamamlandığını işaretle</string>
+    <string name="automa_a_calendar_d">Takviminize olay ekleyin</string>
     <string name="automa_a_tts">Sesli oku</string>
     <string name="automa_a_tts_d">Günlük bilgileri veya özel bir metni sesli oku</string>
     <string name="automa_a_early_alarm">Alarmı erkenden çal (seyahati durdur)</string>
@@ -943,4 +943,53 @@ Bindiğin durağı otomatik tanı</string>
     <string name="plus_restore_error">Üyeliğiniz kontrol edilemedi: %1$s</string>
     <string name="plus_store_unavailable">Google Play şu anda kullanılamıyor.</string>
     <string name="plus_upsell">Yedeklemek için Marmarotay+\'a geç</string>
+
+    <!-- Automations: Sesli oku and Takvim pickers -->
+    <string name="automa_set_event_hint">Etkinlik adı</string>
+    <string name="automa_set_read_hint">Okunacak metin</string>
+    <string name="automa_tts_weather">Hava durumunu oku</string>
+    <string name="automa_tts_weather_d">Belirli konumun hava durumunu oku</string>
+    <string name="automa_tts_last">Son istasyonu oku</string>
+    <string name="automa_tts_last_d">İneceğiniz istasyonu okusun</string>
+    <string name="automa_tts_text">Herhangi bir şey</string>
+    <string name="automa_tts_text_d">Siz belirtin</string>
+    <string name="automa_val_weather">Hava durumu · %s →</string>
+    <string name="automa_val_last_station">Son istasyon →</string>
+    <string name="automa_val_text">“%s” →</string>
+    <string name="automa_val_event">%1$s · %2$s →</string>
+
+    <!-- Settings (redesign, 2026-10-29) -->
+    <string name="stg_title">Ayarlar</string>
+    <string name="stg_account_section">Hesap ve Senkronizasyon</string>
+    <string name="stg_logged_out_title">Oturum açmamışsınız.</string>
+    <string name="stg_logged_out_body">Oturum açmak veya hesap oluşturmak için dokunun.</string>
+    <string name="stg_devices">Bağlı Cihazlar</string>
+    <string name="stg_history">Seyahat Geçmişi</string>
+    <string name="stg_web">Marmarotay Web Ayarları</string>
+    <string name="stg_web_soon">Marmarotay Web henüz kullanılamıyor.</string>
+    <string name="stg_notifications">Bildirimler</string>
+    <string name="stg_sound">Sesli Bildirimler</string>
+    <string name="stg_vibration">Titreşim</string>
+    <string name="stg_trip">Seyahat</string>
+    <string name="stg_intermediate">Ara durakları da bildir</string>
+    <string name="stg_fullscreen_alarm">Tam ekran alarm</string>
+    <string name="stg_alarm_distance">Alarm Mesafesi</string>
+    <string name="stg_distance">%dm</string>
+    <string name="stg_distance_recommended">%dm (Önerilen)</string>
+    <string name="stg_data">Verileriniz</string>
+    <string name="stg_diagnostics">Anonim tanılama verilerini paylaş</string>
+    <string name="stg_analytics">Anonim analiz verilerini paylaş</string>
+    <string name="stg_exempt">Veri paylaşımından bu cihazı muaf tut</string>
+    <string name="stg_exempt_done">Bu cihaz artık veri paylaşmıyor.</string>
+    <string name="stg_general">Genel (Yeniden başlatıldıktan sonra güncellenecek)</string>
+    <string name="stg_language">Arayüz dili</string>
+    <string name="stg_font">Arayüz yazı tipi</string>
+    <string name="stg_emergency">Acil durum paylaşımı ayarları</string>
+    <string name="stg_on">Açık</string>
+    <string name="stg_off">Kapalı</string>
+    <string name="stg_version">Sürüm %s</string>
+    <string name="stg_credits">Seslendirmeler Bay Kozmik ve Fatih Demirtaş tarafından.</string>
+    <string name="stg_copyright">Marmarotay © 2026, Tüm hakları saklıdır.</string>
+    <string name="stg_build_play">Play Store versiyonu (de-sanitize)</string>
+    <string name="stg_build_fdroid">F-Droid versiyonu (sanitize)</string>
 </resources>
