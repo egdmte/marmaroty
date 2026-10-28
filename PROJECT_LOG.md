@@ -946,3 +946,23 @@ These are the issues left after this batch. Each needs a product or backend deci
 - **Problem:** Many files in this repo are stored with **CRLF** in git (most of `data/`, `service/`, several `ui/` files, `nav_graph.xml`); others are LF. My Python/sed edits rewrote 4 CRLF files with LF, so history showed every line as changed: `GamesHubFragment.kt` (33b84c6), `MainActivity.kt` and `nav_graph.xml` (since the Automations commits), and `FareUsageActivity.kt` (9429419, 240/240 lines for a one-line change). The 2026-10-28 rule covered only the TR/EN strings files.
 - **Change:** All 4 are CRLF again, staged with `git -c core.autocrlf=false add`. Against 0a3a15b, only the real edits remain.
 - **Rule for future edits (replaces the strings-only rule):** before editing a file, check `git ls-files --eol <file>`. For `i/crlf` files, keep CRLF when rewriting (read and write bytes, or `newline=""`) and stage them with `git -c core.autocrlf=false add`. Before each commit, check `git show --stat` for suspicious full-file rewrites.
+
+### 2026-10-29 — "Ekranı yönet" dropped; what's next
+- **User decision:** "Ekranı yönet" (MANAGE_SCREEN, screen-tap automation) is not wanted. Removed from the step catalogue (`AutomationBlocks`); the `MANAGE_SCREEN` enum stays in the data model. `drawable/ic_automa_accessibility.xml` was deleted (unused). The Figma accessibility-permission screens (501:39, 519:377, 517:360) and the touch-consent screen (530:1506) are therefore no longer needed.
+- **Verification:** `assembleDebug` passes and the build is installed. **Not checked on the device:** the user was using the phone (notification shade open), so testing stopped. Three of my Back key presses may have reached another app.
+- **User's next designs** (they will design for consistency with what exists): the Sesli oku and Takvim pickers, and the leftover dialogs. Settings is the most important of the undesigned screens, but comes later.
+- **Leftover dialogs today:**
+  - paywall: purchase done, link error with retry
+  - Settings: font, language, warning
+  - Account: edit profile, delete account
+  - Aile Takibi: invite, leave
+  - emergency: remove contact
+  - devices: sign out
+  - chat: disconnect
+  - shake feedback (BaseActivity)
+  - station status bottom sheet
+  - analytics consent (a full screen)
+  - Most are title + text + 1-2 buttons (some destructive): one dialog design with a normal and a destructive variant would cover them.
+
+### 2026-10-29 — Committed "Ekranı yönet" removal
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Automations: drop Ekranı yönet". It holds the entry above. Not pushed.

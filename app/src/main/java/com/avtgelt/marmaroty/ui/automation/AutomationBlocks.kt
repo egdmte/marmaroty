@@ -31,7 +31,7 @@ class BlockInfo(
     @StringRes val title: Int,
     @StringRes val description: Int,
     val setting: BlockSetting = BlockSetting.NONE,
-    // "Ekranı yönet" is drawn dimmed in the catalogue: it needs the accessibility permission flow
+    // A block listed but not usable yet is drawn dimmed (35%), as the catalogue drew "Ekranı yönet"
     val available: Boolean = true
 )
 
@@ -59,7 +59,7 @@ object AutomationBlocks {
         BlockInfo(BlockSection.LOGIC, LogicOperatorType.AND.name, R.drawable.ic_logic_and, R.string.automa_l_and, R.string.automa_l_and_d),
         BlockInfo(BlockSection.LOGIC, LogicOperatorType.NOT.name, R.drawable.ic_logic_not, R.string.automa_l_not, R.string.automa_l_not_d),
 
-        BlockInfo(BlockSection.ACTIONS, ActionType.MANAGE_SCREEN.name, R.drawable.ic_automa_accessibility, R.string.automa_a_screen, R.string.automa_a_screen_d, available = false),
+        // "Ekranı yönet" (MANAGE_SCREEN) is dropped: the user doesn't want it (2026-10-29)
         BlockInfo(BlockSection.ACTIONS, ActionType.CALL_NUMBER.name, R.drawable.ic_callnum, R.string.automa_a_call, R.string.automa_a_call_d, BlockSetting.CONTACT),
         BlockInfo(BlockSection.ACTIONS, ActionType.EDIT_CALENDAR.name, R.drawable.ic_calendar, R.string.automa_a_calendar, R.string.automa_a_calendar_d, BlockSetting.UNDESIGNED),
         BlockInfo(BlockSection.ACTIONS, ActionType.TTS_SPEAK.name, R.drawable.ic_readaloud, R.string.automa_a_tts, R.string.automa_a_tts_d, BlockSetting.UNDESIGNED),

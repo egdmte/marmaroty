@@ -24,8 +24,8 @@ import com.avtgelt.marmaroty.ui.main.smoothScrollToTop
 
 /**
  * Step sheet of the automation editor. Lists every block of the catalogue under its section;
- * blocks that can't come next (chain rules in AutomationChain, "Ekranı yönet", variables)
- * are dimmed to 35% like "Ekranı yönet" in the catalogue and can't be picked. Sections that
+ * blocks that can't come next (chain rules in AutomationChain, variables) are dimmed to 35%,
+ * as the catalogue drew its unavailable "Ekranı yönet" (since dropped), and can't be picked. Sections that
  * can come next are put first (the screenshot after a trigger: Karşılaştırma, Eylemler,
  * Tetikleyiciler, Değişkenler). Chips only mark a section: tapping one jumps the list there,
  * scrolling moves the mark. The pick is returned with setFragmentResult([REQUEST_KEY]).
