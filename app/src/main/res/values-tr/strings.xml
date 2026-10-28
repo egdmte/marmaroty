@@ -758,4 +758,21 @@ Bindiğin durağı otomatik tanı</string>
     <string name="intro_sync_note">Yerel bir deneyim istiyorsanız veya gizlilik sözleşmeli bir iş sahibiyseniz Avar hesabı bağlamayın.</string>
     <string name="intro_sync_later">Sonra</string>
     <string name="intro_sync_continue">Devam et</string>
+
+    <!-- Intro: device check (Figma i3 475:578) and its failure page (i4 475:839) -->
+    <string name="intro_check_body">Telefonunuzun bazı özellikler için uygunluğunu kontrol ediyoruz. Uygulama verileri varsa onlar da geri yüklenecek.</string>
+    <string name="intro_check_skip">Atla</string>
+    <string name="intro_unavailable_body">Bazı özellikler kullanılamıyor.</string>
+    <string name="intro_unavailable_ok">Tamam</string>
+
+    <!-- Main screen (Figma 485:71) -->
+    <string name="main_no_saved_routes">Kayıtlı rotalarınız yok. Seyahat oluşturma ekranında seçtiğiniz iki durak arasını kaydedebilirsiniz.</string>
+    <string name="main_saved_routes_hint">Kaydedilmiş rotalarınızı burada bulacaksınız.</string>
+    <string name="main_start_trip">Seyahat başlat</string>
+    <string name="main_cd_profile">Profil ve eşitleme durumu</string>
+    <string name="main_cd_settings">Ayarlar</string>
+    <string name="nav_cd_tools">Araçlar</string>
+    <string name="nav_cd_automations">Otomasyonlar</string>
+    <string name="nav_cd_home">Ana sayfa</string>
+    <string name="nav_cd_profile">Profil</string>
 </resources>

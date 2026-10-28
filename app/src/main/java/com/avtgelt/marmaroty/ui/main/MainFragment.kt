@@ -9,7 +9,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -58,10 +58,14 @@ class MainFragment : Fragment() {
     }
 
     private fun setupUI(view: View) {
-        ViewCompat.setOnApplyWindowInsetsListener(view) { v, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+        // Figma puts the header 36dp from the top of the screen; keep that unless the
+        // status bar is taller, then sit 8dp below it
+        ViewCompat.setOnApplyWindowInsetsListener(view) { _, windowInsets ->
+            val statusTop = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).top
             val density = resources.displayMetrics.density
-            v.updatePadding(top = insets.top + (16 * density).toInt())
+            view.findViewById<View>(R.id.pillProfileStatus)?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = maxOf((36 * density).toInt(), statusTop + (8 * density).toInt())
+            }
             windowInsets
         }
 
@@ -110,6 +114,8 @@ class MainFragment : Fragment() {
             adapter.submitList(journeys)
             val hasJourneys = !journeys.isNullOrEmpty()
             view.findViewById<View>(R.id.layoutEmptyState)?.visibility = if (hasJourneys) View.GONE else View.VISIBLE
+            // "You have no saved routes..." would be wrong next to a list of routes
+            view.findViewById<View>(R.id.tvDescription)?.visibility = if (hasJourneys) View.GONE else View.VISIBLE
             view.findViewById<View>(R.id.recyclerSavedJourneys)?.visibility = if (hasJourneys) View.VISIBLE else View.GONE
         }
 

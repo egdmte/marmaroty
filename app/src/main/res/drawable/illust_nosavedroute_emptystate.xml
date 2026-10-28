@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Main screen empty state, from Downloads/MainScreen/illust_nosavedroute_emptystate.svg (Figma 486:148). The SVG's group opacity 0.41 is applied per path (the strokes barely overlap). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="216.564dp" android:height="157.758dp"
+    android:viewportWidth="217" android:viewportHeight="158">
+    <path android:pathData="M0.586429 53L106.089 48.5C131.089 50.5 140.089 112 140.089 157L0.58654 157" android:strokeWidth="1" android:strokeColor="#FFFFFF" android:strokeAlpha="0.41" />
+    <path android:pathData="M120.589,141 A5,5 0 1,1 130.589,141 A5,5 0 1,1 120.589,141 Z" android:fillColor="#FFFFFF" android:fillAlpha="0.41" />
+    <path android:pathData="M138.589 122H114.089L108.589 60H121.089" android:strokeWidth="1" android:strokeColor="#FFFFFF" android:strokeAlpha="0.41" />
+    <path android:pathData="M169.515 117.686L201.807 64.242C209.156 52.0785 207.754 36.551 198.344 25.9011L197.925 25.4267C186.595 12.6048 167.161 11.0231 153.907 21.8444C142.956 30.7867 139.209 45.8779 144.706 58.9041L169.515 117.686Z" android:strokeWidth="1" android:strokeColor="#FFFFFF" android:strokeAlpha="0.41" />
+    <path android:pathData="M188.398 47.2168C187.938 54.6585 181.533 60.3182 174.091 59.8582C166.65 59.3983 160.99 52.9927 161.45 45.5511C161.91 38.1094 168.315 32.4497 175.757 32.9097C183.199 33.3697 188.858 39.7752 188.398 47.2168Z" android:strokeWidth="1" android:strokeColor="#FFFFFF" android:strokeAlpha="0.41" />
+</vector>

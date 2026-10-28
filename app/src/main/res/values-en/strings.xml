@@ -785,4 +785,21 @@
     <string name="intro_sync_note">If you want a local-only experience or your work is under a confidentiality agreement, don\'t link an Avar account.</string>
     <string name="intro_sync_later">Later</string>
     <string name="intro_sync_continue">Continue</string>
+
+    <!-- Intro: device check (Figma i3 475:578) and its failure page (i4 475:839) -->
+    <string name="intro_check_body">We\'re checking whether your phone supports some features. If you have app data, it will be restored too.</string>
+    <string name="intro_check_skip">Skip</string>
+    <string name="intro_unavailable_body">Some features are unavailable.</string>
+    <string name="intro_unavailable_ok">OK</string>
+
+    <!-- Main screen (Figma 485:71) -->
+    <string name="main_no_saved_routes">You have no saved routes. You can save the route between the two stops you pick on the trip creation screen.</string>
+    <string name="main_saved_routes_hint">Your saved routes will appear here.</string>
+    <string name="main_start_trip">Start a trip</string>
+    <string name="main_cd_profile">Profile and sync status</string>
+    <string name="main_cd_settings">Settings</string>
+    <string name="nav_cd_tools">Tools</string>
+    <string name="nav_cd_automations">Automations</string>
+    <string name="nav_cd_home">Home</string>
+    <string name="nav_cd_profile">Profile</string>
 </resources>

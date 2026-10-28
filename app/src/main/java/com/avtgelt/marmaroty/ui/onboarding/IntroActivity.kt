@@ -5,10 +5,12 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
@@ -23,8 +25,12 @@ import com.avtgelt.marmaroty.ui.main.MainActivity
  * [OnboardingStore.completeIntro] runs.
  *
  * Pages: [IntroWelcomeFragment] (terms) -> [IntroSyncFragment] (Avar account, skipped
- * when already logged in) -> MainActivity. If the app is closed on a later page, the
- * next launch resumes there instead of asking for the terms again.
+ * when already logged in) -> [IntroCheckFragment] (device check) ->
+ * [IntroUnavailableFragment] only if something is missing -> MainActivity.
+ * If the app is closed after the terms, the next launch resumes after them.
+ *
+ * No fragment back stack: Back on the sync page returns to the welcome page; on the
+ * other pages it leaves the app as usual (the intro resumes on the next launch).
  */
 class IntroActivity : BaseActivity() {
 
@@ -37,9 +43,15 @@ class IntroActivity : BaseActivity() {
     private val avarLoginLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
-                finishIntro()
+                startDeviceCheck()
             }
         }
+
+    private val backToWelcome = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            showPage(IntroWelcomeFragment())
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,25 +67,45 @@ class IntroActivity : BaseActivity() {
         binding = ActivityIntroBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        onBackPressedDispatcher.addCallback(this, backToWelcome)
+        supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentResumed(fm: FragmentManager, f: Fragment) {
+                backToWelcome.isEnabled = f is IntroSyncFragment
+            }
+        }, false)
+
         // On rotation/process restore the FragmentManager brings back the current page
         if (savedInstanceState == null) {
-            supportFragmentManager.commit {
-                replace(
-                    R.id.introContainer,
-                    if (onboardingStore.hasAcceptedTerms) IntroSyncFragment() else IntroWelcomeFragment()
-                )
+            val firstPage = when {
+                !onboardingStore.hasAcceptedTerms -> IntroWelcomeFragment()
+                isLoggedIn() -> IntroCheckFragment()
+                else -> IntroSyncFragment()
             }
+            supportFragmentManager.commit { replace(R.id.introContainer, firstPage) }
         }
     }
 
     /** Welcome page button: records the terms acceptance, then goes to the next page. */
     fun onTermsAccepted() {
         onboardingStore.acceptTerms()
-        if (avarIdRepo.getSavedUser() != null) {
+        if (isLoggedIn()) {
             // Already linked to an Avar account (e.g. an existing user after an update)
-            finishIntro()
+            startDeviceCheck()
         } else {
             showPage(IntroSyncFragment())
+        }
+    }
+
+    /** After the sync page ("Sonra" or a successful login). */
+    fun startDeviceCheck() {
+        showPage(IntroCheckFragment())
+    }
+
+    fun onDeviceCheckFinished(canDetectFalls: Boolean) {
+        if (canDetectFalls) {
+            finishIntro()
+        } else {
+            showPage(IntroUnavailableFragment())
         }
     }
 
@@ -89,12 +121,15 @@ class IntroActivity : BaseActivity() {
         finish()
     }
 
+    private fun isLoggedIn() = avarIdRepo.getSavedUser() != null
+
     private fun showPage(page: Fragment) {
+        // A page can finish its work (e.g. the device check) while we're stopped;
+        // committing then would throw, and the page reruns its check when shown again
+        if (supportFragmentManager.isStateSaved) return
         supportFragmentManager.commit {
-            setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out, android.R.anim.fade_in, android.R.anim.fade_out)
+            setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
             replace(R.id.introContainer, page)
-            // Back from a later page returns to the previous one
-            addToBackStack(null)
         }
     }
 }

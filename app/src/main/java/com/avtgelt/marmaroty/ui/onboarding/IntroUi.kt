@@ -4,10 +4,19 @@ import android.animation.Keyframe
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import android.view.TextureView
 import android.view.View
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
+import androidx.annotation.RawRes
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -48,12 +57,12 @@ fun pulseGlow(
 /**
  * Intro pages are edge-to-edge with no top padding (the Figma frames include the
  * status bar, so percentage positions are measured from the very top). The bottom
- * button keeps Figma's 31dp from the bottom edge unless the navigation bar needs
- * more room.
+ * button keeps its Figma distance from the bottom edge ([minBottomDp]: 31 on pages
+ * 1-2, 24 on the check pages) unless the navigation bar needs more room.
  */
-fun applyIntroInsets(content: View, bottomButton: View) {
+fun applyIntroInsets(content: View, bottomButton: View, minBottomDp: Int = 31) {
     val density = content.resources.displayMetrics.density
-    val minBottomMargin = (31 * density).toInt()
+    val minBottomMargin = (minBottomDp * density).toInt()
     val navBarGap = (12 * density).toInt()
 
     ViewCompat.setOnApplyWindowInsetsListener(content) { v, windowInsets ->
@@ -64,4 +73,35 @@ fun applyIntroInsets(content: View, bottomButton: View) {
         }
         WindowInsetsCompat.CONSUMED
     }
+}
+
+/**
+ * The supplied videos are exported on pure black, the pages are #060606
+ * (ds_background), so they showed as darker boxes. Maps 0 -> 6 and keeps
+ * 255 -> 255 on the video's TextureView: every other colour moves by under 6/255.
+ * Needs app:surface_type="texture_view". Drop it for a video re-exported on #060606.
+ */
+fun PlayerView.liftBlackToBackground() {
+    val lift = 6f
+    val scale = (255f - lift) / 255f
+    val matrix = ColorMatrix(floatArrayOf(
+        scale, 0f, 0f, 0f, lift,
+        0f, scale, 0f, 0f, lift,
+        0f, 0f, scale, 0f, lift,
+        0f, 0f, 0f, 1f, 0f
+    ))
+    (videoSurfaceView as? TextureView)?.setLayerPaint(Paint().apply { colorFilter = ColorMatrixColorFilter(matrix) })
+}
+
+/** Muted, gapless-looping player for a raw "vid_*_loopseamless" resource. Release it in onStop. */
+fun PlayerView.playLoopingRaw(@RawRes resId: Int): ExoPlayer {
+    val exoPlayer = ExoPlayer.Builder(context).build().apply {
+        setMediaItem(MediaItem.fromUri("android.resource://${context.packageName}/$resId"))
+        repeatMode = Player.REPEAT_MODE_ONE
+        volume = 0f
+        prepare()
+        playWhenReady = true
+    }
+    player = exoPlayer
+    return exoPlayer
 }

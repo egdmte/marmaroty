@@ -372,3 +372,99 @@ These are the issues left after this batch. Each needs a product or backend deci
   - ds_* colour tokens, intro strings (TR/EN), manifest entry, the MainActivity first-run redirect
 - **Process change:** the log entry is now appended *before* committing, so the log ships in the same commit and the working tree is clean afterwards. The 2026-10-28 baseline-commit entry was appended after its commit instead, which is why it stayed uncommitted until now.
 - **Kept on purpose / avoided:** Not pushed. Root `*.mp4`, `hp/` and `marmarotay_app_map.html` are still left untracked. Secret scan of the diff came back clean.
+
+### 2026-10-28 — Redesign screens 3 + 4: device check (i3 475:578) and "unavailable" (i4 475:839)
+- **Source:** Figma frames `i3` (475:578) and `i4` (475:839). Assets from the user's Downloads:
+  - `vid_general_loading_loopseamless.mp4`: H.264, 108x108 (= 54dp at 2x), 30fps, 121 frames = 4.03s, no audio.
+  - `ic_error_sosorry.png`: 28x28, white only.
+- **Asset naming (user):** `ic` = icon; second part = where it's used (`error` = errors shown to the user, `general` = anywhere); last part = description. Together with `vid_<where>_<what>_<flags>`.
+- **User change:** the i4 text is NOT Figma's fall-detection sentence. The user asked for "Some features are unavailable." (TR, my translation: "Bazı özellikler kullanılamıyor."). The page is generic, so it can serve future checks.
+- **New files:**
+  - `fragment_intro_check.xml` + `IntroCheckFragment`:
+    - Text Haskoy Medium 14sp, new token `ds_text_emphasis #EAEAEA`, top at 46.24% (394/852), max 324dp wide.
+    - Loading video `PlayerView` 54dp, centred 16dp above the text. **This is my assumption: Figma i3 has no loading element.**
+    - "Atla" is a secondary pill, 24dp above the bottom edge (`applyIntroInsets(..., minBottomDp = 24)`).
+    - Glow pulse per Figma: 5s loop, 0.2→0.27, rise 4.84% / peak 24.9% / back 44.8%.
+    - The check runs inside `repeatOnLifecycle(STARTED)` and stays visible for at least 2s (`MIN_VISIBLE_MS`, my choice), then calls `IntroActivity.onDeviceCheckFinished(canDetectFalls)`.
+  - `fragment_intro_unavailable.xml` + `IntroUnavailableFragment`: the sad-face icon 16dp above the text (Figma: drawn box 354.25-381.75, text at 398 = 46.71%), the same 5s glow, and a "Tamam" button that calls `finishIntro()`.
+  - `res/drawable/ic_error_sosorry.xml`: exact VectorDrawable conversion of Figma "Vector" 475:900 (27.5dp box, 1.5 white stroke, round caps). **Used instead of the supplied PNG**, which is a 1x export and would blur on 3x screens; the PNG was not added to the project.
+  - `util/DeviceCapabilities.canDetectFalls(context)`: an accelerometer exists (the only sensor `FallDetector` uses).
+  - `res/raw/vid_general_loading_loopseamless.mp4`.
+- **Shared helpers (`IntroUi.kt`):**
+  - `applyIntroInsets` takes `minBottomDp`.
+  - New `PlayerView.liftBlackToBackground()` (moved out of IntroSyncFragment) and `PlayerView.playLoopingRaw(rawRes)` (muted ExoPlayer, REPEAT_MODE_ONE).
+  - IntroSyncFragment now uses both.
+- **Flow (IntroActivity):**
+  - Welcome → (logged in ? check : sync). Sync "Sonra" / login OK → check. Check → (all supported ? `finishIntro()` : unavailable). Unavailable "Tamam" → `finishIntro()`. Check "Atla" → `finishIntro()`.
+  - Launch with terms accepted but intro not complete → check page if logged in, else sync page.
+  - **Back handling changed:** no fragment back stack any more. An `OnBackPressedCallback` is enabled only while IntroSyncFragment is resumed (it returns to the welcome page). On the other pages Back leaves the app, and the intro resumes on the next launch. Reason: popping a back stack while replacing with the check page can leave two fragments overlapping.
+  - `showPage()` skips the commit when `isStateSaved` (no IllegalStateException if a result lands while stopped); the check page re-runs on return.
+- **Verification on device** (Infinix X6871, USB):
+  - The real build passed the check (accelerometer present) and went to MainActivity; `intro_completed=true`. No crashes.
+  - For screenshots of i3 and i4, a **temporary** build was used, with `MIN_VISIBLE_MS=8000` and `canDetectFalls=false` marked `TEMP-SCREENSHOT`. The source was restored from a copy right after that build (`grep TEMP-SCREENSHOT` finds 0 lines), and the real build was reinstalled.
+  - **i3:** the spinner sits above the text; text top at 46.7% of the height (Figma 46.2%); "Atla" 12dp above the nav bar. The 54dp video box blends in: corners and centre all #060606 with the lift.
+  - **i4:** sharp vector icon, centred text, "Tamam" at the right place.
+- **Observed, not changed:** on a cold start Android's splash (app icon on `bg_black` #030303) covers the app until its first frame. The check page's 2s can largely pass under the splash when the app is relaunched straight onto it. The normal first-run path reaches the check from the sync page, so it doesn't happen there.
+- **Security check:** No network or permissions; it only queries the sensor list. Nothing exported, nothing new stored.
+- **OPEN (user decision):** i3 promises "Uygulama verileri varsa onlar da geri yüklenecek" (app data will be restored), but **no restore happens**. SyncManager's Firestore restore depends on the Firebase login the app no longer creates, and no Avar-backed restore exists in the client. Either decide what "restore" means and which endpoint to use, or change the text.
+
+### 2026-10-28 — i3 loader resized; data restore kept for another chat
+- **Change:** `fragment_intro_check.xml`: the loading video `PlayerView` is now **27x27dp**, "the size it was built for" (user). It still sits 16dp above the text. This corrects the 54dp in the i3/i4 entry above.
+- **Decision (user):** i3 keeps its "Uygulama verileri varsa onlar da geri yüklenecek" sentence. **The data restore will be implemented in another chat.** Until then, the sentence promises something the app doesn't do yet; see the open item in the i3/i4 entry.
+
+### 2026-10-28 — Redesign screen 5: main screen + floating nav bar (Figma 485:71 "mainscreen")
+- **Source:** Figma frame `485:71`. Assets from `Downloads/MainScreen` (all SVG), converted by hand to VectorDrawables under the user's names (`-` → `_`, since resource names can't contain hyphens):
+  - `ic_tools`, `ic_automations`, `ic_home`: nav icons, drawn opaque white and tinted.
+  - `ic_settings_icon` (header gear), `ic_cloud_unsynced` (#7D7D7D).
+  - `illust_nosavedroute_emptystate` (216.564x157.758dp; the SVG's group opacity 0.41 is applied per path).
+  - `pic_account_navbarplaceholder` and `pic_account_noprofilepicture`: the SVG alpha masks became `clip-path`. The nav one's group opacity 0.61 is the ImageView alpha.
+  - The gear chip (Figma "Frame 3", 515:315) was not in the folder; it is built as `bg_ds_chip` + `ic_settings_icon`, matching the Figma SVG (33x32 rect, rx16, #0C0C0C, #3A3A3A stroke).
+- **Asset naming (user):** `illust_` = illustration, `ic_` = icon, `pic_` = picture/avatar.
+- **Overwritten:** `res/drawable/ic_home.xml` (unused before) and `res/drawable/ic_tools.xml`. The latter was also used by the old `activity_analytics_consent.xml` and `activity_sync_conflict.xml`, which now show the new tools icon; they will be replaced. The old PNG nav icons (`tools_ic_ns`, `auto_ic_ns`, `home_ic_s`, `acc_plc_ns`, `nosync_ic`, `set_ic`) are kept, because `AutomationIntroScreen.kt` (Compose) still uses them. `account_placeholder` and `save_illus` are now unused.
+- **Problems in the old main screen** (user asked for a screenshot first; measured on the Infinix, 360dp):
+  1. The nav bar sat under Android's 3-button navigation; icons were cut off and a gray scrim covered them.
+  2. Filled PNG nav icons instead of the outline icons.
+  3. Header chips about 56dp tall and about 25dp too low (Figma 33dp at y 36).
+  4. Greeting rendered Regular (font bug) at 22sp instead of SemiBold 20.
+  5. Subtitle hard-coded TR, gray #8E8E93, and shown even when routes exist.
+  6. Illustration about 285dp wide instead of 216.
+  7. Hint text styling.
+  8. **Greeting always said "Misafir"** because `MainViewModel` read only FirebaseAuth.
+- **New `fragment_main.xml`** (all IDs kept for MainFragment):
+  - Header chip `pillProfileStatus` is 60x33 (`bg_ds_chip`). Avatar 18dp at (7,6); cloud 14dp drawable at (34.5, 8.5), i.e. Figma's 13dp + stroke.
+  - Gear chip 34x33, 24dp from the right.
+  - Header top = max(36dp, status bar + 8dp), set in MainFragment's insets listener (was: padding = inset + 16).
+  - Greeting SemiBold 20 `ds_text_primary`, 82dp below the header top. Description 13sp `ds_text_body`, 37dp below the title, max 324dp; hidden when routes exist.
+  - Empty state: illustration top on a guideline at 42.36% (327/772, because the content area ends at the button = 772 in Figma). The hint is 13sp `ds_text_quaternary #585858`, 30dp below.
+  - The RecyclerView of saved routes (no Figma design yet) sits 24dp under the greeting with 24dp side padding. The item layout is unchanged.
+  - Button 48dp, 351/393 wide, at the bottom of the nav host.
+  - Strings moved to resources: `main_no_saved_routes`, `main_saved_routes_hint`, `main_start_trip`, `main_cd_*`, `nav_cd_*` (TR/EN).
+- **New `activity_main.xml`:**
+  - The ConstraintLayout root replaces the CoordinatorLayout. Nav host is full screen; its bottom margin is set in code.
+  - The nav bar `bottomNavCard` is a FrameLayout with `bg_ds_navbar` (33dp radius, #0C0C0C, #3A3A3A stroke), 93.52% wide (367.5/393), `translationY=33dp` so its bottom corners sit below the screen edge.
+  - Tabs are 48dp touch targets in a row with 23dp side padding (Figma 38 minus 15) and weighted Spaces between them; the row starts 11dp below the bar top.
+  - The view IDs used by MainActivity are kept: `tabTools`/`tabAuto`/`tabHome`/`tabProfile`, `ivTab*`, `bottomNavCard`, `navHostFragment`, `main`.
+- **MainActivity:**
+  - `enableEdgeToEdge` with transparent bars and `isNavigationBarContrastEnforced=false`.
+  - `applyNavBarInsets()`: icon centre line = max(34dp, nav inset + 18dp) from the bottom; visible bar = that + 35dp; bar height = visible + 33dp; nav host bottom margin = visible + 11dp.
+  - Tab state: unselected `ds_nav_icon #70FFFFFF` (white 44%, as in the SVGs), selected `ds_nav_icon_selected #FFFFFF`; profile picture alpha 0.61 / 1.0. **The selected style is my addition: Figma shows no selected state.**
+  - `tabAuto` still opens the Games tab (nav_graph) although it shows the automations icon (pre-existing; to be decided when Automations is designed).
+- **MainViewModel:** the greeting name now comes from `AvarIdRepository.getSavedUser().displayName` first, then the Firebase user, then "Misafir"/"Guest". Verified on the device: "İyi günler, Cannot Do It."
+- **New tokens:** `ds_text_quaternary #585858`, `ds_surface #0C0C0C`, `ds_border #3A3A3A`, `ds_nav_icon #70FFFFFF`, `ds_nav_icon_selected #FFFFFF`. New shapes: `bg_ds_chip`, `bg_ds_navbar`.
+- **Verification on device** (Infinix X6871, 3-button nav inset about 41dp, status bar about 37dp):
+  - Header 44.7dp from the top (= status bar + 8).
+  - Chip 59x32dp; title 82dp and subtitle 37dp below as specified; illustration about 206dp of visible art.
+  - Button 659.7-707.5dp, i.e. 48dp tall and 11.5dp above the bar.
+  - Visible bar 93dp; icon centres 58dp above the bottom, so they clear the system buttons.
+  - The Tools and Profile tabs (old screens) still lay out above the bar, and the selected tab turns white.
+  - No crashes.
+- **Security check:** No new network calls, permissions or exported components. The greeting shows the user's own display name from local storage.
+- **Open (user):**
+  - A selected-tab style for the nav bar.
+  - Designs for the "has saved routes" state and the active-journey state of the main screen.
+  - A "synced" cloud icon (only `ic_cloud_unsynced` exists; the header always shows it).
+  - Whether the profile chip should show the real avatar (no image loader in the project yet).
+
+### 2026-10-28 — Committed i3/i4, loader resize, main screen + nav bar
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: device check pages and main screen". It holds everything from the three entries above: i3/i4, the 27dp loader, and the main screen + floating nav bar + greeting fix. Find it with `git log --oneline -- PROJECT_LOG.md`.
+- **Kept on purpose / avoided:** Not pushed. Root `*.mp4`, `hp/` and `marmarotay_app_map.html` are still untracked. The diff was scanned for secrets; nothing found.

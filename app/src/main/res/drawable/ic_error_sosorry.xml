@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Sad face for errors shown to the user (asset name from the user: ic_error_sosorry).
+    Exact conversion of the Figma "Vector" node 475:900 (i4): 26x26 with a 1.5 white
+    stroke, so the drawn box is 27.5x27.5. Vector instead of the supplied 28px PNG,
+    which is a 1x export and would blur on 3x screens.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="27.5dp"
+    android:height="27.5dp"
+    android:viewportWidth="27.5"
+    android:viewportHeight="27.5">
+
+    <path
+        android:pathData="M8.55,18.95C9.73576,17.3713 11.6236,16.35 13.75,16.35C15.8764,16.35 17.7643,17.3713 18.95,18.95M18.4625,9.0531V9.74144M9.0375,9.0531V9.74144M26.75,13.75C26.75,20.9297 20.9297,26.75 13.75,26.75C6.5703,26.75 0.75,20.9297 0.75,13.75C0.75,6.5703 6.5703,0.75 13.75,0.75C20.9297,0.75 26.75,6.5703 26.75,13.75ZM9.525,9.525C9.525,8.98653 9.30674,8.55 9.0375,8.55C8.76826,8.55 8.55,8.98653 8.55,9.525C8.55,10.0635 8.76826,10.5 9.0375,10.5C9.30674,10.5 9.525,10.0635 9.525,9.525ZM18.95,9.525C18.95,8.98653 18.7317,8.55 18.4625,8.55C18.1933,8.55 17.975,8.98653 17.975,9.525C17.975,10.0635 18.1933,10.5 18.4625,10.5C18.7317,10.5 18.95,10.0635 18.95,9.525Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

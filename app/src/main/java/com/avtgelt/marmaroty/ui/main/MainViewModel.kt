@@ -9,6 +9,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.data.JourneyRepository
 import com.avtgelt.marmaroty.data.SavedJourney
 import com.google.firebase.auth.FirebaseAuth
@@ -65,8 +66,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun updateGreeting() {
-        val currentUser = FirebaseAuth.getInstance().currentUser
-        val rawName = currentUser?.displayName ?: currentUser?.email?.substringBefore("@")
+        // Avar ID is the app's real login (WebLoginActivity). The Firebase user is
+        // only a fallback for old sessions; reading it alone made a logged-in user
+        // see "Misafir".
+        val avarUser = AvarIdRepository(getApplication()).getSavedUser()
+        val firebaseUser = FirebaseAuth.getInstance().currentUser
+        val rawName = avarUser?.displayName?.takeIf { it.isNotBlank() }
+            ?: firebaseUser?.displayName
+            ?: firebaseUser?.email?.substringBefore("@")
 
         val c = Calendar.getInstance()
         val hour = c.get(Calendar.HOUR_OF_DAY)

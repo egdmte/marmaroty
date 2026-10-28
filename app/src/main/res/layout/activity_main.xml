@@ -1,126 +1,151 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tab host with the floating nav bar from Figma "Best Designs" 485:71 (486:132):
+    367.5dp wide (93.52% of 393) at x 13, rounded 33dp, #0C0C0C with a #3A3A3A border.
+    Its bottom 27dp (and corners) sit below the screen edge, so the bar is drawn
+    taller than what's visible and pushed down by translationY. MainActivity sets
+    its height and the nav host's bottom margin from the navigation bar inset.
+-->
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/main"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#030303">
+        android:background="@color/ds_background">
 
-        <!-- Fragment Container -->
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/navHostFragment"
             android:name="androidx.navigation.fragment.NavHostFragment"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginBottom="90dp"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             app:defaultNavHost="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             app:navGraph="@navigation/nav_graph"
             tools:ignore="UnusedAttribute" />
 
-        <!-- Bottom Navigation with Top-Curved Edges -->
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout
             android:id="@+id/bottomNavCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            app:cardBackgroundColor="#0DFFFFFF"
-            app:cardElevation="16dp"
-            app:strokeColor="#1AFFFFFF"
-            app:strokeWidth="1dp"
-            app:shapeAppearanceOverlay="@style/TopRoundedCard">
+            android:layout_width="0dp"
+            android:layout_height="129dp"
+            android:background="@drawable/bg_ds_navbar"
+            android:translationY="33dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintWidth_percent="0.9352">
 
+            <!-- Figma: icon centres 35dp below the bar top (padding 23 + 12), 38dp side
+                 padding, icons spread edge to edge. Each tab is a 48dp touch target,
+                 so the row starts 11dp down and the padding is 38 - 15 = 23dp. -->
             <LinearLayout
                 android:id="@+id/bottomNavContainer"
                 android:layout_width="match_parent"
-                android:layout_height="76dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_height="48dp"
+                android:layout_marginTop="11dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="23dp">
 
-                <!-- Tab 1: Tools -->
                 <FrameLayout
                     android:id="@+id/tabTools"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
+                    android:contentDescription="@string/nav_cd_tools"
                     android:focusable="true">
 
                     <ImageView
                         android:id="@+id/ivTabTools"
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:alpha="0.5"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/tools_ic_ns" />
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_tools"
+                        app:tint="@color/ds_nav_icon" />
                 </FrameLayout>
 
-                <!-- Tab 2: Auto / Metro -->
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <!-- Opens the games tab for now (nav_graph gamesHubFragment); Figma shows the automations icon -->
                 <FrameLayout
                     android:id="@+id/tabAuto"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
+                    android:contentDescription="@string/nav_cd_automations"
                     android:focusable="true">
 
                     <ImageView
                         android:id="@+id/ivTabAuto"
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:alpha="0.5"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/auto_ic_ns" />
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_automations"
+                        app:tint="@color/ds_nav_icon" />
                 </FrameLayout>
 
-                <!-- Tab 3: Home -->
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
                 <FrameLayout
                     android:id="@+id/tabHome"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
+                    android:contentDescription="@string/nav_cd_home"
                     android:focusable="true">
 
                     <ImageView
                         android:id="@+id/ivTabHome"
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:alpha="1.0"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/home_ic_s" />
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_home"
+                        app:tint="@color/ds_nav_icon" />
                 </FrameLayout>
 
-                <!-- Tab 4: Profile -->
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
                 <FrameLayout
                     android:id="@+id/tabProfile"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
+                    android:contentDescription="@string/nav_cd_profile"
                     android:focusable="true">
 
+                    <!-- The SVG's 0.61 group opacity, applied as view alpha when unselected -->
                     <ImageView
                         android:id="@+id/ivTabProfile"
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:alpha="0.5"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/acc_plc_ns" />
+                        android:alpha="0.61"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/pic_account_navbarplaceholder" />
                 </FrameLayout>
 
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Nav icon, from Downloads/MainScreen/ic_home.svg (Figma 486:163; #777777 there = white @ 44% on the bar). Opaque white; MainActivity tints it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" />
+    android:width="20dp" android:height="21dp"
+    android:viewportWidth="20" android:viewportHeight="21">
+    <path android:pathData="M12.75 19.75V19.7488M12.75 19.7488V14.75C12.75 13.3358 12.75 12.6287 12.3107 12.1893C11.8713 11.75 11.1642 11.75 9.75 11.75C8.3358 11.75 7.62868 11.75 7.18934 12.1893C6.75 12.6287 6.75 13.3358 6.75 14.75V19.75C6.75 19.75 2.691 19.6408 1.77513 18.7249C0.75 17.6997 0.75 16.0498 0.75 12.75V10.2396C0.75 8.5583 0.75 7.71773 1.1059 6.99005C1.46179 6.26237 2.12533 5.74628 3.45241 4.71411L5.45242 3.15855C7.51689 1.55285 8.5491 0.75 9.75 0.75C10.9509 0.75 11.9831 1.55285 14.0476 3.15855L16.0476 4.71411C17.3747 5.74628 18.0382 6.26237 18.3941 6.99005C18.75 7.71773 18.75 8.5583 18.75 10.2396V12.75C18.75 16.0498 18.75 17.6997 17.7249 18.7249C16.809 19.6408 15.3944 19.7384 12.75 19.7488Z"
+        android:strokeWidth="1.5" android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>
