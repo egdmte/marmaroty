@@ -878,3 +878,66 @@ These are the issues left after this batch. Each needs a product or backend deci
 
 ### 2026-10-28 — Committed micro-interactions
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Motion: delete realign, add, digit change, chip scroll". It holds the "Micro-interactions" entry above. Not pushed. The diff was scanned for secrets; nothing found.
+
+### 2026-10-28 — Decision: design drift is accepted for now
+- **What:** I reviewed consistency across the redesigned screens. Things that differ slightly between screens:
+  - disabled button look (#656565 vs #181818)
+  - dashed box colour (grey vs white)
+  - selected chip (white vs #D9D9D9) and chip size
+  - sheet handle offset (17 vs 15dp)
+  - gap between the bottom button and the nav bar (11/13/16dp)
+  - left margins (24/25/27dp)
+  - about nine greys and six reds
+  - removal (the "Kaldır" text vs long-press)
+- **User decision:** these will not hurt users; keep the measured values as they are. The user will leave their own note about long-press-to-delete in the automation editor.
+- **Kept on purpose:** no normalisation pass. New screens are still measured from their designs.
+- **Next:** the paywall design.
+
+### 2026-10-28 — Redesign: Plus paywall + automations upsell
+- **Source:**
+  - the user's paywall screenshot plus two Figma gradient-panel screenshots: plan card gradient #6D21AB / #2C0D45; selected stops 100%/100%, not selected 63%/52%
+  - colours: button #5D26C1, pill #9B19F0, plan text #C6A4FF (unselected 70%), fine print #8D70A5, selected border #9159C1, unselected #5A2784
+  - `Downloads/header.svg` (top image)
+  - the pink upsell button comes from the saved Figma render of 571:2178
+- **User decisions:**
+  - The paywall lives in the **Automations tab** (opened from the list's upsell). The old screens that opened `SubscriptionActivity` (Aile Takibi, Aile canlı, fare usage) now open the new paywall (`PaywallActivity`).
+  - The **one-time product `ontimpurch` is no longer sold** here (it stays in Play Console; buyers keep access, and restore still links it).
+  - **Plus members:** "Aboneliği yönet" opens Google Play's subscription page.
+  - **"Google İade Platformu"** → https://support.google.com/googleplay/answer/2479637.
+- **Measured:**
+  - **Plan cards** (both): a vertical gradient (#2C0D45 top → #6D21AB bottom) with the whole card, border included, at **50% layer opacity**. The pixels match exactly with that factor, so alpha is built into the colours (selected #80/#80, unselected #42/#50; borders #809159C1 / #805A2784) and the text stays at full strength. 10dp corners, 52dp tall, 30dp from the edges, 8dp apart.
+  - pill 140x22, 7dp in, 13dp over the card's top edge
+  - title box 9dp under the header (SemiBold 20); body +35 (13sp #D9D9D9); monthly card body top +145; fine print 12dp under the yearly card (11.5sp, 324dp); restore link (13sp #C6A4FF) 16dp above the button; button 16dp above the nav bar
+  - card texts: label #C6A4FF Regular 14, price white SemiBold 14
+- **header.svg** → `drawable/illust_paywall_header.xml`: gradient band, white M, lilac "+". The SVG's tiny drop shadow on the "+" (offset -1,-1, blur 2, 25% black) can't be blurred in a vector; it's drawn as a slightly wider offset copy at ~15% black.
+- **Code:**
+  - `ui/plus/PaywallFragment.kt` + `fragment_paywall.xml`:
+    - Prices and the trial come from Play (`mart_plus_month` / `mart_plus_yearly`). The monthly card shows "1 ay ücretsiz, ardından …/ay" and the pill **only when Google offers this account the trial**.
+    - The selected card is full strength and the other's text 70%.
+    - "Satın al" → Play purchase sheet (acknowledge + backend link as before); success and link-error dialogs reuse the old strings (with Retry).
+    - The fine print has the underlined refund link.
+    - The current plan comes from the cached plan, refreshed from the backend (active or grace = Plus).
+  - `ui/plus/PaywallActivity.kt` hosts the same fragment for the old screens (back returns to them).
+  - `BillingClientWrapper.restorePurchases()`: queries SUBS + INAPP purchases and re-links each active one to the Avar account. "Daha önceden üyelik almış mıydınız?" shows "Üyeliğiniz geri yüklendi: …", "Bu Google hesabında üyelik bulunamadı." or the error.
+  - **Automations list:** when 0 free backups are left and the user isn't Plus, the pink "Yedeklemek için Marmarotay+'a geç" button (Figma 571:2178: #FBC0C0 edges → #FFF0F0 centre, black text, 12dp above "Otomasyon oluştur") replaces the hint and opens the paywall. Plus members see neither (their limit isn't defined yet).
+  - nav graph `paywallFragment`; PageSlide position 1.6; the Automations tab icon stays lit on it
+  - 20 TR/EN `plus_*` strings
+- **Verification on device** (Infinix, 360dp, via Tools → Harcama Analizleri → upgrade, which now opens PaywallActivity):
+  - Real Play data: "1 ay ücretsiz, ardından TRY 41.99/ay" with the pill (this account is trial-eligible), and "TRY 539.99/yıl".
+  - **Note for the user:** the design says 429,99₺/yıl; Play Console has 539.99. Play also formats prices as "TRY 41.99", not "41,99₺".
+  - Fixed on device: the body and fine print wrapped differently from the design (24dp margins left the fine print 312dp wide); now 18dp margins and a 302dp body cap, and both wrap exactly like the design. The pill grew to 13sp.
+  - Selecting Yıllık dims Aylık.
+  - Restore → "Bu Google hesabında üyelik bulunamadı."
+- **Not tested:**
+  - an actual purchase (avoided)
+  - the Plus-member state ("Aboneliği yönet")
+  - the in-tab paywall via the list upsell (needs 5 automations on the phone)
+  - the refund link opening the browser
+- **Security check:**
+  - Purchases still go only through Google Play Billing, then acknowledge + backend link (unchanged).
+  - Restore sends the user's own purchase tokens to the existing Avar link endpoint over HTTPS, as a purchase already does; nothing new is logged.
+  - The refund and manage links are fixed https URLs (package name appended). PaywallActivity is not exported.
+- **Left alone:** the old `SubscriptionActivity` (+ adapter, its raw videos) is now unreachable; delete it with the old screens.
+
+### 2026-10-29 — Committed Plus paywall
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: Plus paywall and automations upsell". It holds the paywall entry above (and the 2026-10-28 design-drift decision entry). Not pushed. The diff was scanned for secrets; nothing found.

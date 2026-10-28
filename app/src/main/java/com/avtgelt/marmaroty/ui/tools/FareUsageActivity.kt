@@ -48,7 +48,7 @@ class FareUsageActivity : BaseActivity() {
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
 
         findViewById<MaterialButton>(R.id.btnUpgrade).setOnClickListener {
-            startActivity(Intent(this, SubscriptionActivity::class.java))
+            startActivity(Intent(this, com.avtgelt.marmaroty.ui.plus.PaywallActivity::class.java))
         }
 
         findViewById<MaterialButton>(R.id.btnExportCsv).setOnClickListener {

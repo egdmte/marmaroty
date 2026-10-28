@@ -922,4 +922,25 @@ Bindiğin durağı otomatik tanı</string>
     <string name="automa_val_speed">%d km/sa üzerinde →</string>
     <string name="automa_val_plain">%s →</string>
     <string name="automa_val_web">%1$s · %2$s →</string>
+
+    <!-- Paywall (Plus) and the automations list upsell -->
+    <string name="plus_title">Plus ile dahasına erişin.</string>
+    <string name="plus_body">Aile takibinin yanı sıra ücretsiz özellikler için daha fazla yedekleme limitine sahip olun.</string>
+    <string name="plus_new_user">Yeni kullanıcı fırsatı!</string>
+    <string name="plus_monthly">Aylık</string>
+    <string name="plus_yearly">Yıllık</string>
+    <string name="plus_per_month">%s/ay</string>
+    <string name="plus_per_year">%s/yıl</string>
+    <string name="plus_trial_then">1 ay ücretsiz, ardından %s/ay</string>
+    <string name="plus_current">Mevcut planınız</string>
+    <string name="plus_fine_print">Üyeliğinizi bugün başlattığınızda seçtiğiniz plana göre faturalandırılırsınız. İstediğiniz zaman Plus\'u iptal edebilirsiniz. İade işlemleri için lütfen %1$s\'na göz atın.</string>
+    <string name="plus_refund_link">Google İade Platformu</string>
+    <string name="plus_restore">Daha önceden üyelik almış mıydınız?</string>
+    <string name="plus_buy">Satın al</string>
+    <string name="plus_manage">Aboneliği yönet</string>
+    <string name="plus_restored">Üyeliğiniz geri yüklendi: %1$s.</string>
+    <string name="plus_restore_none">Bu Google hesabında üyelik bulunamadı.</string>
+    <string name="plus_restore_error">Üyeliğiniz kontrol edilemedi: %1$s</string>
+    <string name="plus_store_unavailable">Google Play şu anda kullanılamıyor.</string>
+    <string name="plus_upsell">Yedeklemek için Marmarotay+\'a geç</string>
 </resources>

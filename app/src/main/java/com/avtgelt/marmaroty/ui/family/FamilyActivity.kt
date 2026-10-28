@@ -50,7 +50,7 @@ class FamilyActivity : BaseActivity() {
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
 
         findViewById<MaterialButton>(R.id.btnFamilyUpgrade).setOnClickListener {
-            startActivity(Intent(this, SubscriptionActivity::class.java))
+            startActivity(Intent(this, com.avtgelt.marmaroty.ui.plus.PaywallActivity::class.java))
         }
 
         findViewById<MaterialButton>(R.id.btnCreateFamily).setOnClickListener {

@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.BillingRepository
 import com.avtgelt.marmaroty.data.automation.AutomationRepository
 import com.avtgelt.marmaroty.data.automation.AutomationRule
 import com.avtgelt.marmaroty.databinding.FragmentAutomationListBinding
@@ -56,6 +57,7 @@ class AutomationListFragment : Fragment() {
         bindHomeHeader(view, binding.homeHeader.root)
         binding.ruleList.layoutManager = LinearLayoutManager(requireContext())
         binding.ruleList.adapter = adapter
+        binding.btnUpsell.setOnClickListener { findNavController().slideTo(R.id.paywallFragment) }
         binding.btnCreate.setOnClickListener {
             findNavController().slideTo(R.id.automationNameFragment, args = bundleOf(AutomationNameFragment.ARG_ANOTHER to true))
         }
@@ -71,8 +73,11 @@ class AutomationListFragment : Fragment() {
                     }
                     adapter.submitList(rules)
                     val left = (BACKUP_LIMIT - rules.size).coerceAtLeast(0)
-                    binding.tvBackupLeft.isVisible = left > 0
+                    // Plus members: the free limit doesn't apply (their limit isn't known yet)
+                    val plus = BillingRepository(requireContext()).getLocalPlan() != "free"
+                    binding.tvBackupLeft.isVisible = !plus && left > 0
                     binding.tvBackupLeft.text = resources.getQuantityString(R.plurals.automa_backup_left, left, left)
+                    binding.btnUpsell.isVisible = !plus && left == 0
                 }
             }
         }

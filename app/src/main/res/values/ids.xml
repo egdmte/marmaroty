@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PaywallActivity's fragment container (stable across recreation) -->
+    <item name="paywall_container" type="id" />
+</resources>

@@ -836,4 +836,25 @@
     <string name="automa_val_speed">Above %d km/h →</string>
     <string name="automa_val_plain">%s →</string>
     <string name="automa_val_web">%1$s · %2$s →</string>
+
+    <!-- Paywall (Plus) and the automations list upsell -->
+    <string name="plus_title">Get more with Plus.</string>
+    <string name="plus_body">Get a higher backup limit for the free features, on top of family tracking.</string>
+    <string name="plus_new_user">New user offer!</string>
+    <string name="plus_monthly">Monthly</string>
+    <string name="plus_yearly">Yearly</string>
+    <string name="plus_per_month">%s/mo</string>
+    <string name="plus_per_year">%s/yr</string>
+    <string name="plus_trial_then">1 month free, then %s/mo</string>
+    <string name="plus_current">Your plan</string>
+    <string name="plus_fine_print">You will be billed for the plan you choose when you start your membership today. You can cancel Plus at any time. For refunds, please see %1$s.</string>
+    <string name="plus_refund_link">Google\'s refund page</string>
+    <string name="plus_restore">Already subscribed before?</string>
+    <string name="plus_buy">Buy</string>
+    <string name="plus_manage">Manage subscription</string>
+    <string name="plus_restored">Your membership is back: %1$s.</string>
+    <string name="plus_restore_none">No membership was found on this Google account.</string>
+    <string name="plus_restore_error">Couldn\'t check your membership: %1$s</string>
+    <string name="plus_store_unavailable">Google Play isn\'t available right now.</string>
+    <string name="plus_upsell">Upgrade to Marmarotay+ to back up more</string>
 </resources>

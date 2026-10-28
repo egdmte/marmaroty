@@ -176,6 +176,10 @@
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 
         <activity
+            android:name=".ui.plus.PaywallActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Marmaroty.NoActionBar" />
+        <activity
             android:name=".ui.settings.SubscriptionActivity"
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>

@@ -126,4 +126,19 @@
     <color name="ds_stepper">#4C4C4C</color>
     <color name="ds_on_stepper">#E9E9E9</color>
     <color name="ds_wheel_dim">#2F2F2F</color>
+    <!-- Paywall (user-given hex; the plan cards are drawn at 50% in the design, so their alpha is built in) -->
+    <color name="ds_plus_button">#5D26C1</color>
+    <color name="ds_plus_pill">#9B19F0</color>
+    <color name="ds_plus_text">#C6A4FF</color>
+    <color name="ds_plus_fine">#8D70A5</color>
+    <color name="ds_plus_body">#D9D9D9</color>
+    <color name="ds_plus_border_selected">#809159C1</color>
+    <color name="ds_plus_border">#805A2784</color>
+    <color name="ds_plus_card_top_selected">#802C0D45</color>
+    <color name="ds_plus_card_bottom_selected">#806D21AB</color>
+    <color name="ds_plus_card_top">#422C0D45</color>
+    <color name="ds_plus_card_bottom">#506D21AB</color>
+    <!-- Automations list upsell button (Figma 571:2178): pink, lighter in the middle -->
+    <color name="ds_upsell_edge">#FBC0C0</color>
+    <color name="ds_upsell_center">#FFF0F0</color>
 </resources>

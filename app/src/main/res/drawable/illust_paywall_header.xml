@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paywall top image, from the user's header.svg (393x183): curved band with a #3134FF to
+     #7A1D99 vertical gradient, the white M and the lilac "+". The SVG gives the "+" a small drop
+     shadow (offset -1,-1, blur 2, black 25%) that vectors can't blur; drawn here as a slightly
+     wider offset copy at ~15% black underneath. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="393dp" android:height="183dp"
+    android:viewportWidth="393" android:viewportHeight="183">
+    <path android:pathData="M0 0H393V128.787C263.416 143.548 132.576 143.66 2.96719 129.12L0 128.787V0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="196.5" android:startY="0"
+                android:endX="196.5" android:endY="151"
+                android:startColor="#FF3134FF" android:endColor="#FF7A1D99" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M168.679 117.562V153H150V99H173.774L186.509 117.562H203.491L214.528 99H240V153H221.321V117.562H203.491V134.438H215.377L195 153L174.623 134.438H186.509V117.562H178.019H168.679Z" android:fillColor="#FFFFFF" />
+    <group android:translateX="-1" android:translateY="-1">
+        <path android:pathData="M216.383 156.872L269.149 151.766" android:strokeWidth="12" android:strokeColor="#26000000" />
+        <path android:pathData="M240.213 127.936L245.319 179" android:strokeWidth="12" android:strokeColor="#26000000" />
+    </group>
+    <path android:pathData="M216.383 156.872L269.149 151.766" android:strokeWidth="10" android:strokeColor="#C6A4FF" />
+    <path android:pathData="M240.213 127.936L245.319 179" android:strokeWidth="10" android:strokeColor="#C6A4FF" />
+</vector>

@@ -204,6 +204,38 @@ class BillingClientWrapper(
         }
     }
 
+    sealed class RestoreResult {
+        data class Restored(val plan: String) : RestoreResult()
+        object NothingFound : RestoreResult()
+        data class Failed(val message: String) : RestoreResult()
+    }
+
+    /**
+     * "Daha önceden üyelik almış mıydınız?" on the paywall: asks Google Play for this account's
+     * purchases (subscriptions and the old one-time product) and links each active one to the
+     * Avar account again, e.g. after a reinstall or on a new phone.
+     */
+    suspend fun restorePurchases(): RestoreResult {
+        val owned = mutableListOf<Purchase>()
+        for (type in listOf(BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP)) {
+            val result = billingClient.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build())
+            if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
+                return RestoreResult.Failed(result.billingResult.debugMessage)
+            }
+            owned += result.purchasesList.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+        }
+        var outcome: RestoreResult = RestoreResult.NothingFound
+        for (purchase in owned) {
+            val productId = purchase.products.firstOrNull() ?: continue
+            when (val linked = billingRepository.linkPurchase(productId, purchase.purchaseToken)) {
+                is BillingRepository.BillingResult.Success -> outcome = RestoreResult.Restored(linked.plan)
+                is BillingRepository.BillingResult.Error ->
+                    if (outcome !is RestoreResult.Restored) outcome = RestoreResult.Failed(linked.message)
+            }
+        }
+        return outcome
+    }
+
     /** Retries linking whichever purchase last failed to reach our backend. */
     fun retryLinkPurchase() {
         lastFailedPurchase?.let { linkPurchaseToBackend(it) }

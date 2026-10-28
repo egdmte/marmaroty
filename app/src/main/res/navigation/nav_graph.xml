@@ -27,6 +27,12 @@
         android:name="com.avtgelt.marmaroty.ui.automation.AutomationNameFragment"
         android:label="Otomasyonlar" />
 
+    <!-- Plus paywall, inside the Automations tab (opened from the list's upsell) -->
+    <fragment
+        android:id="@+id/paywallFragment"
+        android:name="com.avtgelt.marmaroty.ui.plus.PaywallFragment"
+        android:label="Plus" />
+
     <!-- Automations tab with saved automations -->
     <fragment
         android:id="@+id/automationListFragment"

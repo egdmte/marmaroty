@@ -120,7 +120,8 @@ class MainActivity : BaseActivity() {
         // Games opens from Tools → Oyunlar, so it counts as the Tools tab
         val toolsTab = activeDestinationId == R.id.toolsFragment || activeDestinationId == R.id.gamesHubFragment
         ImageViewCompat.setImageTintList(binding.ivTabTools, if (toolsTab) selected else normal)
-        val autoTab = activeDestinationId == R.id.automationNameFragment || activeDestinationId == R.id.automationListFragment
+        val autoTab = activeDestinationId == R.id.automationNameFragment || activeDestinationId == R.id.automationListFragment ||
+            activeDestinationId == R.id.paywallFragment
         ImageViewCompat.setImageTintList(binding.ivTabAuto, if (autoTab) selected else normal)
         val homeTab = activeDestinationId == R.id.mainFragment || activeDestinationId == R.id.journeyPlanFragment
         ImageViewCompat.setImageTintList(binding.ivTabHome, if (homeTab) selected else normal)
