@@ -27,6 +27,12 @@
         android:name="com.avtgelt.marmaroty.ui.automation.AutomationNameFragment"
         android:label="Otomasyonlar" />
 
+    <!-- Automations tab with saved automations -->
+    <fragment
+        android:id="@+id/automationListFragment"
+        android:name="com.avtgelt.marmaroty.ui.automation.AutomationListFragment"
+        android:label="Otomasyonlarınız" />
+
     <fragment
         android:id="@+id/gamesHubFragment"
         android:name="com.avtgelt.marmaroty.ui.game.GamesHubFragment"

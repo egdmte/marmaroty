@@ -1,5 +1,6 @@
 package com.avtgelt.marmaroty.ui.main
 
+import android.os.Bundle
 import androidx.navigation.NavController
 import androidx.navigation.NavOptions
 import com.avtgelt.marmaroty.R
@@ -16,7 +17,8 @@ private const val HOME_POSITION = 2f
 private fun pagePosition(destinationId: Int?): Float = when (destinationId) {
     R.id.toolsFragment -> 0f
     R.id.gamesHubFragment -> 0.5f // opened from Tools → Oyunlar
-    R.id.automationNameFragment -> 1f
+    R.id.automationListFragment -> 1f
+    R.id.automationNameFragment -> 1.5f // the name page opens from the list
     R.id.mainFragment -> HOME_POSITION
     R.id.journeyPlanFragment -> 2.5f
     R.id.profileFragment -> 3f
@@ -29,7 +31,7 @@ private fun pagePosition(destinationId: Int?): Float = when (destinationId) {
  * first, e.g. the Home tab rebuilds the main screen instead of stacking another copy.
  * Back reverses the slide.
  */
-fun NavController.slideTo(destinationId: Int, popUpToInclusive: Int? = null) {
+fun NavController.slideTo(destinationId: Int, popUpToInclusive: Int? = null, args: Bundle? = null) {
     val current = currentDestination?.id
     if (current == destinationId) return
     val forward = pagePosition(destinationId) > pagePosition(current)
@@ -47,5 +49,5 @@ fun NavController.slideTo(destinationId: Int, popUpToInclusive: Int? = null) {
         }
         if (popUpToInclusive != null) setPopUpTo(popUpToInclusive, inclusive = true)
     }.build()
-    navigate(destinationId, null, options)
+    navigate(destinationId, args, options)
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: connector Veya (from or.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp" android:height="14dp"
+    android:viewportWidth="22" android:viewportHeight="14">
+    <path
+        android:pathData="M6.99995 12.7501C6.99995 12.7501 0.750013 8.33118 0.75 6.75006C0.749988 5.16894 7 0.750061 7 0.750061M14.5 12.7501C14.5 12.7501 20.75 8.33118 20.75 6.75006C20.75 5.16894 14.5 0.750061 14.5 0.750061"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

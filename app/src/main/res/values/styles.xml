@@ -25,6 +25,12 @@
         <item name="android:focusable">true</item>
     </style>
 
+    <!-- Category chips in the automation step sheet: 32dp tall, 8dp apart, #D9D9D9 when selected -->
+    <style name="Widget.Marmaroty.BlockChip" parent="Widget.Marmaroty.LineChip">
+        <item name="android:layout_height">32dp</item>
+        <item name="android:background">@drawable/bg_ds_block_chip</item>
+    </style>
+
     <!-- No window animation: StationPickerSheet slides its own sheet in and out with the
          user's curves (interpolator/ds_sheet_in, ds_sheet_out). -->
     <style name="Animation.Marmaroty.None" parent="">

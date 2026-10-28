@@ -1,0 +1,235 @@
+package com.avtgelt.marmaroty.ui.automation
+
+import android.content.Context
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.os.Build
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
+import androidx.core.widget.ImageViewCompat
+import com.avtgelt.marmaroty.BaseActivity
+import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.automation.AutomationChain
+import com.avtgelt.marmaroty.data.automation.AutomationRepository
+import com.avtgelt.marmaroty.data.automation.AutomationRule
+import com.avtgelt.marmaroty.data.automation.AutomationStep
+import com.avtgelt.marmaroty.data.automation.StepKind
+import com.avtgelt.marmaroty.databinding.ActivityAutomationEditorBinding
+import com.avtgelt.marmaroty.databinding.ItemAutomationStepBinding
+import com.avtgelt.marmaroty.ui.journey.StationCatalog
+import com.avtgelt.marmaroty.ui.journey.StationPickerSheet
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+
+/**
+ * Automation editor (user's screenshots "Otomasyon düzenleniyor"). Works like "Nereye?":
+ * the dashed box opens the step sheet, a picked block becomes a row, and a row whose setting
+ * is still empty is red; tapping it picks the setting (stations use the station sheet).
+ * Chain rules are in AutomationChain. "Kaydet" saves once the chain is complete and every
+ * setting is filled; the phone's back button leaves without saving (as the page says).
+ * Long-pressing a step removes it (not designed yet).
+ */
+class AutomationEditorActivity : BaseActivity() {
+
+    companion object {
+        private const val EXTRA_NAME = "name"
+        private const val EXTRA_RULE_ID = "ruleId"
+        private const val STATE_STEPS = "steps"
+        private const val STATION_TARGET_PREFIX = "step_"
+
+        /** A new automation named on the name page. */
+        fun newAutomation(context: Context, name: String) =
+            Intent(context, AutomationEditorActivity::class.java).putExtra(EXTRA_NAME, name)
+
+        /** An existing automation ("Düzenle →" on the list). */
+        fun editAutomation(context: Context, ruleId: String) =
+            Intent(context, AutomationEditorActivity::class.java).putExtra(EXTRA_RULE_ID, ruleId)
+    }
+
+    private lateinit var binding: ActivityAutomationEditorBinding
+    private val repository by lazy { AutomationRepository.getInstance(applicationContext) }
+    private val gson = Gson()
+    private var existing: AutomationRule? = null
+    private var steps: List<AutomationStep> = emptyList()
+    private var saving = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+        binding = ActivityAutomationEditorBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applyInsets()
+
+        val ruleId = intent.getStringExtra(EXTRA_RULE_ID)
+        existing = ruleId?.let { id -> repository.rules.value.firstOrNull { it.id == id } }
+        if (ruleId != null && existing == null) {
+            finish() // deleted meanwhile
+            return
+        }
+        if (existing == null && intent.getStringExtra(EXTRA_NAME).isNullOrBlank()) {
+            finish()
+            return
+        }
+        steps = savedInstanceState?.getString(STATE_STEPS)?.let {
+            gson.fromJson<List<AutomationStep>>(it, object : TypeToken<List<AutomationStep>>() {}.type)
+        } ?: existing?.steps.orEmpty()
+
+        supportFragmentManager.setFragmentResultListener(AutomationStepSheet.REQUEST_KEY, this) { _, result ->
+            val kind = result.getString(AutomationStepSheet.RESULT_KIND)?.let { StepKind.valueOf(it) }
+            val type = result.getString(AutomationStepSheet.RESULT_TYPE)
+            if (kind != null && type != null && kind in AutomationChain.allowedNext(steps)) {
+                steps = steps + AutomationStep(kind, type)
+                render()
+            }
+        }
+        supportFragmentManager.setFragmentResultListener(StationPickerSheet.REQUEST_KEY, this) { _, result ->
+            val index = result.getString(StationPickerSheet.RESULT_TARGET)
+                ?.removePrefix(STATION_TARGET_PREFIX)?.toIntOrNull() ?: return@setFragmentResultListener
+            val stopId = result.getString(StationPickerSheet.RESULT_STOP_ID) ?: return@setFragmentResultListener
+            val lineId = result.getString(StationPickerSheet.RESULT_LINE_ID) ?: return@setFragmentResultListener
+            if (index !in steps.indices) return@setFragmentResultListener
+            steps = steps.mapIndexed { i, step ->
+                if (i == index) step.copy(params = step.params + mapOf(
+                    AutomationBlocks.PARAM_STOP_ID to stopId,
+                    AutomationBlocks.PARAM_LINE_ID to lineId
+                )) else step
+            }
+            render()
+        }
+
+        binding.btnAdd.setOnClickListener { openStepSheet() }
+        binding.btnSave.setOnClickListener { save() }
+        render()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_STEPS, gson.toJson(steps))
+    }
+
+    // ---------------------------------------------------------------- rendering
+
+    private fun render() {
+        val container = binding.stepsContainer
+        container.removeAllViews()
+        container.isVisible = steps.isNotEmpty()
+        val density = resources.displayMetrics.density
+        steps.forEachIndexed { index, step ->
+            val row = ItemAutomationStepBinding.inflate(LayoutInflater.from(this), container, false)
+            bindStep(row, index, step)
+            row.root.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                if (index > 0) topMargin = (11 * density).toInt()
+            }
+            container.addView(row.root)
+        }
+
+        binding.tvAdd.setText(
+            when (steps.lastOrNull()?.kind) {
+                null -> R.string.automa_add_first
+                StepKind.LOGIC -> R.string.automa_add_next
+                else -> R.string.automa_add_connector
+            }
+        )
+        binding.btnSave.isEnabled = AutomationChain.isComplete(steps) && steps.none { AutomationBlocks.isMissingSetting(it) }
+    }
+
+    private fun bindStep(row: ItemAutomationStepBinding, index: Int, step: AutomationStep) {
+        val info = AutomationBlocks.of(step) ?: return
+        val missing = AutomationBlocks.isMissingSetting(step)
+        fun color(res: Int) = ContextCompat.getColor(this, res)
+
+        row.ivIcon.setImageResource(info.icon)
+        row.tvTitle.setText(info.title)
+        row.tvSubtitle.text = when {
+            info.setting == BlockSetting.STATION && !missing -> stationText(step)
+            info.setting == BlockSetting.STATION -> getString(R.string.automa_station_missing)
+            missing -> getString(R.string.automa_setting_missing)
+            else -> getString(info.description)
+        }
+        row.circle.backgroundTintList = if (missing) ColorStateList.valueOf(color(R.color.ds_alert_circle)) else null
+        row.tvTitle.setTextColor(color(if (missing) R.color.ds_alert_text else R.color.ds_text_body))
+        row.tvSubtitle.setTextColor(color(if (missing) R.color.ds_alert_text_sub else R.color.ds_text_hint))
+        row.ivArrow.isVisible = info.setting != BlockSetting.NONE
+        ImageViewCompat.setImageTintList(row.ivArrow, ColorStateList.valueOf(color(if (missing) R.color.ds_alert_arrow else R.color.ds_text_hint)))
+
+        // Stations are picked with the station sheet; the other settings have no design yet
+        if (info.setting == BlockSetting.STATION) {
+            row.root.setOnClickListener {
+                if (supportFragmentManager.findFragmentByTag(StationPickerSheet.TAG) == null) {
+                    StationPickerSheet.newInstance(STATION_TARGET_PREFIX + index, step.params[AutomationBlocks.PARAM_LINE_ID])
+                        .show(supportFragmentManager, StationPickerSheet.TAG)
+                }
+            }
+        }
+        row.root.setOnLongClickListener {
+            steps = AutomationChain.removeAt(steps, index)
+            render()
+            Toast.makeText(this, R.string.automa_step_removed, Toast.LENGTH_SHORT).show()
+            true
+        }
+        row.root.contentDescription = "${row.tvTitle.text}, ${row.tvSubtitle.text}. ${getString(R.string.automa_cd_remove_hint)}"
+    }
+
+    private fun stationText(step: AutomationStep): String {
+        val option = StationCatalog.find(
+            step.params[AutomationBlocks.PARAM_STOP_ID].orEmpty(),
+            step.params[AutomationBlocks.PARAM_LINE_ID].orEmpty()
+        ) ?: return getString(R.string.automa_station_missing)
+        return getString(R.string.plan_station_value, option.stop.name, getString(option.pickerLine.chipLabel))
+    }
+
+    // ---------------------------------------------------------------- actions
+
+    private fun openStepSheet() {
+        if (supportFragmentManager.findFragmentByTag(AutomationStepSheet.TAG) != null) return
+        AutomationStepSheet.newInstance(AutomationChain.allowedNext(steps), AutomationChain.canAddNot(steps))
+            .show(supportFragmentManager, AutomationStepSheet.TAG)
+    }
+
+    private fun save() {
+        if (saving || !binding.btnSave.isEnabled) return
+        saving = true
+        val rule = existing?.copy(steps = steps)
+            ?: AutomationRule(name = intent.getStringExtra(EXTRA_NAME).orEmpty(), steps = steps)
+        repository.addOrUpdateRule(rule)
+        setResult(RESULT_OK)
+        finish()
+    }
+
+    // ---------------------------------------------------------------- insets
+
+    /** Title at Figma's 92dp unless the status bar needs more; "Kaydet" 22dp above the bottom. */
+    private fun applyInsets() {
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            root.updatePadding(left = bars.left, right = bars.right)
+            binding.tvTitle.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = maxOf(dp(92), bars.top + dp(16))
+            }
+            binding.btnSave.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = maxOf(dp(22), bars.bottom + dp(12))
+            }
+            WindowInsetsCompat.CONSUMED
+        }
+    }
+}

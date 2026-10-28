@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: actions Kronometre kur + Zamanlayıcı kur -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp" android:height="26dp"
+    android:viewportWidth="22" android:viewportHeight="26">
+    <path
+        android:pathData="M17.8211 7.33751L19.5735 5.55M13.6912 0.75H7.80882M10.75 14.55L14.8676 10.35M20.75 14.55C20.75 20.1833 16.2728 24.75 10.75 24.75C5.22715 24.75 0.75 20.1833 0.75 14.55C0.75 8.9167 5.22715 4.35 10.75 4.35C16.2728 4.35 20.75 8.9167 20.75 14.55Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

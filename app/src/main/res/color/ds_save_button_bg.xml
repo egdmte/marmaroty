@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automation editor "Kaydet": #181818 while the automation is incomplete (screenshot), white once it can be saved (my choice) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/ds_save_disabled" android:state_enabled="false" />
+    <item android:color="@color/ds_button_primary" />
+</selector>

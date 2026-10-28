@@ -113,4 +113,13 @@
     <!-- Automations name page (measured from the screenshot): field outline and placeholder -->
     <color name="ds_input_border">#717171</color>
     <color name="ds_text_placeholder">#838383</color>
+    <!-- Automation editor (measured from the screenshots): unfinished step, disabled Kaydet, chips, backup hint -->
+    <color name="ds_alert_circle">#AE0000</color>
+    <color name="ds_alert_text">#EE0000</color>
+    <color name="ds_alert_text_sub">#EF3838</color>
+    <color name="ds_alert_arrow">#DD0000</color>
+    <color name="ds_save_disabled">#181818</color>
+    <color name="ds_on_save_disabled">#6C6C6C</color>
+    <color name="ds_block_chip_selected">#D9D9D9</color>
+    <color name="ds_text_backup_hint">#5C5C5C</color>
 </resources>

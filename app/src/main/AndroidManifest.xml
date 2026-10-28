@@ -142,6 +142,10 @@
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 
         <activity
+            android:name=".ui.automation.AutomationEditorActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
+        <activity
             android:name=".ui.automation.AutomationActivity"
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>

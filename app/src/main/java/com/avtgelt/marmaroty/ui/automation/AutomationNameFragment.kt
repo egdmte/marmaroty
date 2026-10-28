@@ -1,5 +1,6 @@
 package com.avtgelt.marmaroty.ui.automation
 
+import android.app.Activity
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,28 +9,45 @@ import android.view.ViewGroup
 import android.view.animation.AnimationUtils
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.navigation.fragment.findNavController
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.automation.AutomationRepository
 import com.avtgelt.marmaroty.databinding.FragmentAutomationNameBinding
 import com.avtgelt.marmaroty.ui.main.bindHomeHeader
+import com.avtgelt.marmaroty.ui.main.slideTo
 import com.avtgelt.marmaroty.ui.onboarding.playRawOnce
 
 /**
  * Automations tab while there are no automations (user's screenshot; replaces Figma
- * 486:167 "Otomasyon oluştur"). The user names the automation, then "İleri" opens the
- * existing (old-design) Compose builder with that name until its new pages are designed.
- * Nothing is saved here: the builder saves the automation under this name on "Kaydet",
- * so backing out of the builder leaves no empty automation behind.
+ * 486:167 "Otomasyon oluştur"), and the first step of "Otomasyon oluştur" on the list
+ * ([ARG_ANOTHER], with a title that doesn't say "first"). The user names the automation,
+ * then "İleri" opens the editor. Nothing is saved here: the editor saves the automation
+ * under this name on "Kaydet", so backing out leaves no empty automation behind.
  */
 class AutomationNameFragment : Fragment() {
+
+    companion object {
+        const val ARG_ANOTHER = "another"
+    }
 
     private var _binding: FragmentAutomationNameBinding? = null
     private val binding get() = _binding!!
     private var player: ExoPlayer? = null
     private var opening = false
+    private val another get() = arguments?.getBoolean(ARG_ANOTHER) == true
+
+    // Saved in the editor: show the list (back to it when it opened this page)
+    private val editorLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
+        val nav = findNavController()
+        if (another) nav.popBackStack()
+        else nav.slideTo(R.id.automationListFragment, popUpToInclusive = R.id.automationNameFragment)
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentAutomationNameBinding.inflate(inflater, container, false)
@@ -39,6 +57,8 @@ class AutomationNameFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         bindHomeHeader(view, binding.homeHeader.root)
+        if (another) binding.tvTitle.setText(R.string.automation_name_title_another)
+        binding.etName.hint = defaultName()
 
         // Plays once per visit of the page and stays on its last frame
         player = binding.nameVideo.playRawOnce(R.raw.vid_automa_namefirstone)
@@ -83,10 +103,16 @@ class AutomationNameFragment : Fragment() {
         // A double tap (or Done + button) must not open the builder twice
         if (opening) return
         opening = true
-        val name = binding.etName.text.toString().trim()
-            .ifEmpty { getString(R.string.automation_name_default) }
+        val name = binding.etName.text.toString().trim().ifEmpty { defaultName() }
         hideKeyboard()
-        AutomationActivity.start(requireContext(), name)
+        editorLauncher.launch(AutomationEditorActivity.newAutomation(requireContext(), name))
+    }
+
+    /** "Benim ilk otomasyonum" for the first one; "Otomasyon N" (as Figma names them) after that. */
+    private fun defaultName(): String {
+        val count = AutomationRepository.getInstance(requireContext()).rules.value.size
+        return if (count == 0) getString(R.string.automation_name_default)
+        else getString(R.string.automation_name_numbered, count + 1)
     }
 
     private fun hideKeyboard() {

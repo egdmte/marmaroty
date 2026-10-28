@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: action Fazladan alarm çal ve devam et -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp" android:height="24dp"
+    android:viewportWidth="26" android:viewportHeight="24">
+    <path
+        android:pathData="M5.406 19.9394L2.55 22.75M20.1187 19.8965L22.9507 22.7438M4.35 0.75L0.75 4.41604M24.75 4.41604L21.15 0.75M12.7511 8.08207V12.353M12.7511 12.353V16.6362M12.7511 12.353H16.9571M12.7511 12.353H8.55703M12.75 22.7462C18.3833 22.7462 22.95 18.0957 22.95 12.3591C22.95 6.62248 18.3833 1.97201 12.75 1.97201C7.1167 1.97201 2.55 6.62248 2.55 12.3591C2.55 18.0957 7.1167 22.7462 12.75 22.7462Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: connector Ve (from and.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="23dp" android:height="14dp"
+    android:viewportWidth="23" android:viewportHeight="14">
+    <path
+        android:pathData="M13.875 6.6V6.75M8.625 6.6V6.75M5.99996 12.75C5.99996 12.75 0.750011 8.33112 0.75 6.75C0.74999 5.16888 6 0.75 6 0.75M16.5 12.75C16.5 12.75 21.75 8.33112 21.75 6.75C21.75 5.16888 16.5 0.75 16.5 0.75M14.1375 6.75C14.1375 6.91572 14.02 7.05 13.875 7.05C13.73 7.05 13.6125 6.91572 13.6125 6.75C13.6125 6.58428 13.73 6.45 13.875 6.45C14.02 6.45 14.1375 6.58428 14.1375 6.75ZM8.8875 6.75C8.8875 6.91572 8.76997 7.05 8.625 7.05C8.48003 7.05 8.3625 6.91572 8.3625 6.75C8.3625 6.58428 8.48003 6.45 8.625 6.45C8.76997 6.45 8.8875 6.58428 8.8875 6.75Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

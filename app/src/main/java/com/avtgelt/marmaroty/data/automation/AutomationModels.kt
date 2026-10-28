@@ -82,5 +82,66 @@ data class AutomationRule(
     val trigger: TriggerConfig? = null,
     val conditions: List<ConditionConfig> = emptyList(),
     val action: ActionConfig? = null,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    // The redesigned editor's chain. Nullable: Gson leaves it null for rules saved before it existed.
+    val steps: List<AutomationStep>? = null
 )
+
+enum class StepKind { TRIGGER, LOGIC, ACTION }
+
+/** One step of the editor's chain; [type] is a TriggerType / LogicOperatorType / ActionType name. */
+data class AutomationStep(
+    val kind: StepKind,
+    val type: String,
+    val params: Map<String, String> = emptyMap()
+)
+
+/**
+ * Chain rules (user, 2026-10-28): triggers first, then actions. Steps of the same kind are
+ * joined by Ve / Veya / Değilse, but Değilse never joins actions; the last trigger is
+ * followed directly by the first action, e.g. "Bindiğimde Ve Hız… → POST gönder Ve Alarmı
+ * erkenden çal". Variables have no place in the chain yet.
+ */
+object AutomationChain {
+
+    fun allowedNext(steps: List<AutomationStep>): Set<StepKind> {
+        val last = steps.lastOrNull() ?: return setOf(StepKind.TRIGGER)
+        return when (last.kind) {
+            StepKind.TRIGGER -> setOf(StepKind.LOGIC, StepKind.ACTION)
+            StepKind.ACTION -> setOf(StepKind.LOGIC)
+            StepKind.LOGIC -> setOfNotNull(steps.lastOrNull { it.kind != StepKind.LOGIC }?.kind)
+        }
+    }
+
+    /** Değilse (NOT) can follow a trigger, never an action. */
+    fun canAddNot(steps: List<AutomationStep>): Boolean =
+        steps.lastOrNull()?.kind == StepKind.TRIGGER
+
+    /** Has a trigger and an action and doesn't end on a connector (settings are checked by the UI). */
+    fun isComplete(steps: List<AutomationStep>): Boolean =
+        steps.any { it.kind == StepKind.TRIGGER } &&
+            steps.any { it.kind == StepKind.ACTION } &&
+            steps.last().kind != StepKind.LOGIC
+
+    /** Removes one step and any connector that no longer joins two steps of the same kind. */
+    fun removeAt(steps: List<AutomationStep>, index: Int): List<AutomationStep> {
+        val remaining = steps.filterIndexed { i, _ -> i != index }
+        val out = mutableListOf<AutomationStep>()
+        for (step in remaining) {
+            if (step.kind == StepKind.LOGIC) {
+                // A connector needs a step before it, and two connectors never touch
+                if (out.lastOrNull()?.let { it.kind != StepKind.LOGIC } == true) out += step
+                continue
+            }
+            val last = out.lastOrNull()
+            if (last?.kind == StepKind.LOGIC) {
+                val before = out.getOrNull(out.lastIndex - 1)
+                val joinsSameKind = before?.kind == step.kind &&
+                    !(step.kind == StepKind.ACTION && last.type == LogicOperatorType.NOT.name)
+                if (!joinsSameKind) out.removeAt(out.lastIndex)
+            }
+            out += step
+        }
+        return out
+    }
+}

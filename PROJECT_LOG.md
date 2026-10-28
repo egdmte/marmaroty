@@ -688,3 +688,85 @@ These are the issues left after this batch. Each needs a product or backend deci
 
 ### 2026-10-28 — Committed Automations name page + Games crash fix
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: Automations tab name page; Games via Tools". It holds the "Redesign screen 8" entry and the locale correction above. Not pushed. The diff was scanned for secrets; nothing found.
+
+### 2026-10-28 — Plan from the user: what comes next
+- **Next:** the automations list / editor screens, sent as **several screenshots** with **many icons**. The user names each icon after **the option it sits next to** (e.g. the row label), on top of the usual `ic_` / `illust_` / `pic_` / `vid_` prefixes. Match each icon to its row by that name.
+- **After that:** screens the user hasn't designed yet: **Tools**, the **paywall**, and others.
+- **Only then:** functionality work (e.g. the open items in this log: Firebase vs Avar login for Games, data restore, the automation list behaviour).
+- **Not committed on its own;** it goes in with the next commit.
+
+### 2026-10-28 — Redesign screens 9-11: automations list, editor and step sheet
+- **Source:** four user screenshots:
+  - editor empty ("Otomasyon düzenleniyor / İlk adımı ekle")
+  - the step catalogue (Tetikleyiciler / Karşılaştırma / Eylemler / Değişkenler)
+  - editor with a red step + the step sheet open
+  - list "Otomasyonlarınız"
+- **List rows** come from the saved Figma layers: Group 57 (571:2248) = 52dp circle with the automations icon (`auto_ic_s`), name, "Düzenle →".
+- **Icons:** the user's exports, extracted by the user into `Downloads/Best Designs (2)` (do NOT open the zips; user instruction), plus `Downloads/ic_plus.svg`. Converted with a new attribute-preserving script (`svg2vd.py`; only `<path>` with fill/stroke).
+  - 19 drawables: `ic_automa_train` (the 4 identical train SVGs; the user says it's the Başkentray drawing, here at 19x24), `ic_xmeterfromendstation`, `ic_intercity`, `ic_reversed`, `ic_stationary`, `ic_clock_duringtimeinjourney`, `ic_speedtrig`, `ic_logic_or/and/not` (from or/and/not.svg), `ic_automa_accessibility` (from a_ic_accessibility.svg; `ic_accessibility` was taken), `ic_callnum`, `ic_calendar`, `ic_readaloud`, `ic_dismiss`, `ic_addmore`, `ic_post`, `ic_clock` (Kronometre + Zamanlayıcı share it, as in the screenshot), `ic_plus`.
+  - No name clashes (checked first).
+  - `ic_post.svg` had a Figma image-pattern leftover: a 945px PNG filling a 0.06px dot (1.2MB). It's dropped; only the outline path is kept.
+  - **The red ▼ was not exported** (probably a text glyph in Figma): drawn as `ic_triangle_down` (12x9).
+- **User decisions:**
+  - A red step = an invalid/empty selection; tapping it selects something.
+  - "Otomasyon oluştur" on the list → name page → editor.
+  - **Chain rules:** triggers first, then actions. Steps of the same kind are joined by Ve / Veya / Değilse, **no Değilse between actions**, and the last trigger goes straight to the first action ("Bindiğimde Ve Hız… → POST gönder Ve Alarmı erkenden çal" is valid).
+  - The editor "functions nearly the same as the station selection pages".
+- **Measured** (393x852):
+  - **Editor:** title box 92, x 24; body +37 (13sp #C8C8C8; wraps like the screenshot at 306-379dp); dashed box 55dp, **white** dashes (7/7, ~6dp corners), 27 under the body when empty, 30 under the last step; first step 30 under the body; ⊕ 17dp + 15sp text 9dp apart; "Kaydet" 351x48, 22 above the bottom, **disabled #181818 / #6C6C6C**. Full screen: no header, no nav bar.
+  - **Red step:** circle #AE0000, title #EE0000, subtitle #EF3838, ▼ #DD0000 (12x9, 30 from the edge).
+  - **Step sheet:** top at 508/852, handle +17, chips +53 (32dp, 8dp apart, first at x 20, **selected #D9D9D9** where the station sheet's is white; the row scrolls sideways with a faded edge).
+  - **Catalogue:** drawn at ~0.75 scale; the dimmed "Ekranı yönet" is 35% opacity; section headings ≈ `ds_text_dim`.
+  - **List:** title at the main greeting position (header +82, x 27); rows from 157; hint 13sp #5C5C5C, box 14 above the button; button 723-770 (2dp above the nav host).
+  - New tokens: `ds_alert_circle/text/text_sub/arrow`, `ds_save_disabled`, `ds_on_save_disabled`, `ds_block_chip_selected`, `ds_text_backup_hint`.
+- **Code:**
+  - `ui/main/DsBottomSheet.kt`: the no-dim sheet with the user's slide curves, moved out of `StationPickerSheet`, which now extends it (no behaviour change).
+  - `ui/automation/AutomationStepSheet.kt` + `sheet_automation_steps.xml`:
+    - Sections that can come next go first: the screenshot after a trigger shows Karşılaştırma, Eylemler, Tetikleyiciler, Değişkenler.
+    - Blocks that can't come next are 35% and not tappable. That covers "Ekranı yönet" (needs the accessibility flow) and **variables (not addable: no place in the chain yet)**.
+    - Chips only mark/jump, like the station sheet.
+  - `ui/automation/AutomationBlocks.kt`: catalogue (icon, TR/EN strings, which setting a block needs).
+  - `ui/automation/AutomationEditorActivity.kt` + `activity_automation_editor.xml` + `item_automation_step.xml`:
+    - Steps render like station rows.
+    - Red while a setting is empty. "Şu istasyonda" opens the **station sheet**; the station shows as "Halkalı · Marmaray →".
+    - Dashed-box label: "İlk adımı ekle" → "Sıradaki bağlaç" (after a trigger/action) → "Sıradaki adımı ekle" after a connector (**my text**).
+    - "Kaydet" (white when enabled, **my choice**) saves once there's a trigger and an action, the chain doesn't end on a connector, and no step is red. Back leaves without saving, as the page says.
+    - **Long-press removes a step** (not designed; it also drops a connector left joining nothing or joining different kinds).
+  - `ui/automation/AutomationListFragment.kt` + `fragment_automation_list.xml`: rows open the editor.
+    - "5 tane daha otomasyon yedekleyebilirsiniz" is computed as 5 minus the saved count and hidden at 0 (**assumed limit; backup and the Marmarotay+ upsell come with functionality**).
+    - With no automations left, the tab goes back to the name page.
+  - **Name page:**
+    - opens the new editor; the old Compose `AutomationActivity`/builder is now unreachable (delete with the old screens)
+    - from the list it says "Otomasyon oluşturun" and suggests "Otomasyon N" (Figma names them "Otomasyon 1")
+    - after "Kaydet" it moves to the list
+  - **Tab:** opens the list once an automation exists, else the name page; the icon stays lit on both. PageSlide: list 1, name page 1.5.
+  - **Data:**
+    - `AutomationRule.steps` (nullable: Gson leaves it null for older saves) + `AutomationStep(kind, type, params)`
+    - `AutomationChain` (allowedNext, canAddNot, isComplete, removeAt)
+    - nothing runs automations yet, so the format change is safe
+  - Strings: 72 TR/EN entries (`automa_*`, `automation_name_title_another`, `automation_name_numbered`); line endings kept (values LF, values-tr/en CRLF).
+- **Settings without a design** (UNDESIGNED: every-N-stations, distance, seconds, time, speed, call number, calendar, read aloud, web request, timer): these steps can be added but stay red ("Seçim yapılmadı!"), so an automation using them can't be saved yet. **Needs the user's designs for those pickers.**
+- **Verification on device** (Infinix, 360dp):
+  - The empty editor and the "Şu istasyonda" + sheet state match the screenshots side by side, including the chip order and the red colours.
+  - Picking Halkalı turned the step normal; adding "Alarmı erkenden çal" enabled Kaydet.
+  - The save stored `[AT_STATION{stopId TR_IST_MRM_HAL, lineId marmaray_halkali_gebze}, EARLY_ALARM_STOP]`.
+  - The list matched its screenshot ("4 tane daha…"); "Otomasyon oluştur" → "Otomasyon oluşturun" / "Otomasyon 2".
+  - Editing loads the steps. Long-press removed the action and disabled Kaydet; back kept the saved version.
+  - Fixed on device: long block titles were cut with "…" at 360dp; titles now wrap to 2 lines (editor and sheet).
+  - **Test data removed:** the user's phone had no automation prefs before; the test automation's `marmaroty_automations_pref.xml` was deleted afterwards (app stopped first), and the tab shows the name page again.
+- **Security check:**
+  - The new activity is not exported, and its extras are internal.
+  - Stops/lines come from the app's own catalogue.
+  - No network or permissions.
+  - **Note:** `marmaroty_automations_pref` is not excluded from Google backups. Once settings like phone numbers or web-request URLs exist, consider excluding it like `medical_prefs` (it would also affect restore); left for the functionality phase.
+- **Open (user):**
+  - pickers for the undesigned settings
+  - how to remove a step (long-press is a stopgap)
+  - the enabled "Kaydet" colour
+  - "Sıradaki adımı ekle" wording
+  - step spacing (11dp assumed)
+  - the backup limit (5)
+  - list-row delete/enable
+
+### 2026-10-28 — Committed automations list, editor and step sheet
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: automations list, editor and step sheet". It holds the "Redesign screens 9-11" entry and the plan entry above it. Not pushed. The diff was scanned for secrets; nothing found.

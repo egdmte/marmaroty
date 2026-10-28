@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: trigger Ters yöne gittiğimde -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp" android:height="20dp"
+    android:viewportWidth="22" android:viewportHeight="20">
+    <path
+        android:pathData="M19.1871 10.2561C22.1719 4.75259 20.8114 1.01685 15.7048 0.75C11.9933 0.82086 8.16472 2.82063 5.10871 5.91434C2.54408 8.51061 0.0189106 12.229 0.945901 15.768C1.15059 16.5494 1.54969 17.0818 2.18015 17.5828C3.87441 18.9291 5.5374 19.0476 8.74032 18.2613C11.9839 17.2757 13.9948 15.7908 15.6904 14.2717M15.6904 14.2717L15.6957 14.2669C15.6989 14.2641 15.6968 14.2587 15.6925 14.2587C15.6893 14.2587 15.687 14.262 15.6881 14.265L15.6904 14.2717ZM15.6904 14.2717C16.0608 15.3669 15.8262 16.3444 15.1885 18.2613"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

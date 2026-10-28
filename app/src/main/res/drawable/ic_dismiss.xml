@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: action Alarmı erkenden çal (seyahati durdur) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:pathData="M8.89417 3.39417C9.79442 3.10573 10.7541 2.95 11.75 2.95C16.9138 2.95 21.1 7.13614 21.1 12.3C21.1 13.2959 20.9442 14.2556 20.6558 15.1558M5.41924 5.41924C3.56303 7.12795 2.4 9.57816 2.4 12.3C2.4 17.4638 6.58614 21.65 11.75 21.65C14.4718 21.65 16.9221 20.487 18.6307 18.6307M5.41924 5.41924L2.95 2.95M5.41924 5.41924L18.6307 18.6307M18.6307 18.6307L22.75 22.75M5.018 19.1234L2.4 21.6534M0.75 0.75L2.95 2.95M2.95 2.95L0.75 5.15M22.75 5.15L19.45 1.85"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
