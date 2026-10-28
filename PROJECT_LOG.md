@@ -251,3 +251,124 @@ These are the issues left after this batch. Each needs a product or backend deci
 5. **Narrowing the proguard keep rules** (APK size, obfuscation): needs device testing.
 6. **USE_FULL_SCREEN_INTENT on Android 14+:** the redesigned emergency setup should check `NotificationManager.canUseFullScreenIntent()` and send the user to `Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT`.
 7. **targetSdk:** check Play's current target-API requirement.
+
+### 2026-10-28 — Baseline commit before the redesign
+- **Change:** Created branch `redesign` from `main` (main is untouched and still at `7094665`). Committed `210b0c2` "Baseline before redesign: pending work, security fixes, project log": 73 files. It contains all the user's previously uncommitted work (automation builder, FamilyLiveActivity, Compose theme, nav/header assets, stage-6 emergency changes) plus every fix logged above.
+- **Kept on purpose / avoided:**
+  - Not committed (left untracked): root `*.mp4` (copies of `res/raw`), `hp/` (source PNGs already in `res/drawable`), `marmarotay_app_map.html`. None of them are part of the build.
+  - Secrets stay gitignored: `app/google-services.json`, `local.properties`, `app/egdmte`, `app/release/`. The diff was scanned for key/password patterns first, and nothing was found.
+  - Not pushed.
+- **Verification:** `git status` is clean apart from the untracked files listed above.
+- **Next:** In the redesign, start by moving the logic out of `AccountActivity`, `SettingsActivity`, `ChatSyncActivity`, `ChatManagementActivity` and `PrivacyVaultSetupActivity` into `data/`, then build the screens one by one from the user's Figma file, screenshots and asset-name guide.
+- **Note:** This entry was appended after the commit, so it shows up as an uncommitted change to `PROJECT_LOG.md` until the next commit.
+
+### 2026-10-28 — Redesign screen 1: Intro welcome (Figma 475:40)
+- **Source:** Figma "Best Designs" file `qDNsmcrSjnfUvMtRq9ycmy`, node `475:40` ("introduction1", 393x852), plus the user's screenshot. User specs: background #060606, title 20px #FFF, body 14px #DFDFDF, legal text Haskoy Regular 12px #909090, button 351x48 pill, "background radial blur pulses".
+- **New files:**
+  - `res/drawable/bg_intro_glow.xml`: exact vector conversion of the Figma ellipse SVG (526x515, radial #D9D9D9 → transparent #737373, fillAlpha 0.55). The circle is drawn at r=263 and squashed with group `scaleY=0.979087`, because VectorDrawable gradients are circular only. Used for both glows.
+  - `res/layout/activity_intro.xml`:
+    - FrameLayout with two glow ImageViews. The top one sits at the top-start with translation (-167, -139)dp; the bottom one is anchored bottom-start with translation (81, 257)dp, i.e. its top is 258dp above the bottom edge.
+    - A ConstraintLayout holds the content. The title top is a guideline at 40.14% of the full screen height (342/852). The body text top is 33dp below the title top. Body and legal text widths are 82.44% of the screen (324/393).
+    - The legal text sits 22dp above the button. The button is 89.31% of the width (351/393), 48dp tall, `cornerRadius=24dp` (pill).
+  - `ui/onboarding/IntroActivity.kt` (extends BaseActivity for locale/shake handling):
+    - Edge-to-edge, with no top padding (the Figma frame includes the status bar).
+    - Button bottom margin = max(31dp, nav bar inset + 12dp).
+    - Glow pulse: ObjectAnimator keyframes taken from Figma motion data (2.5s loop, alpha 0.2→0.35→0.2, cubic-bezier(0.5,0,0.5,1)). Ellipse 1 rises at 18.536% / peaks 58.656% / back 98.456%; Ellipse 2 at 9.68% / 49.8% / 89.6%. Started in onStart, cancelled in onStop.
+    - The button disables itself on the first tap (no double start), calls `OnboardingStore.completeIntro()`, then starts MainActivity with CLEAR_TASK.
+  - `data/OnboardingStore.kt`: `app_prefs` keys `intro_completed` (Boolean) and `terms_accepted_at` (epoch ms).
+  - `util/FontSpans.kt`: `FontSpan` (a real-font span that also works below API 28) and `Context.textWithBoldFont(stringRes, fontRes)`, which turns `<b>` in a string resource into Haskoy SemiBold. Reuse both on later screens.
+- **Changed files:**
+  - `res/values/colors.xml`: new redesign tokens `ds_background #060606`, `ds_text_primary #FFFFFF`, `ds_text_secondary #DFDFDF`, `ds_text_tertiary #909090`, `ds_button_primary #FFFFFF`, `ds_on_button_primary #000000`. New screens should use `ds_*` tokens, not hex values. Don't redefine them in values-night.
+  - Strings `intro_welcome_title/body/legal/continue` in `values/` (EN), `values-en/` and `values-tr/`.
+  - `AndroidManifest.xml`: `IntroActivity` registered, `exported=false`.
+  - `ui/main/MainActivity.kt`: on first run (`!isIntroCompleted`) it starts IntroActivity and finishes before inflating anything.
+- **Kept on purpose / avoided:**
+  - Reused the project font family (`@font/haskoy_*`) and the MaterialButton + ConstraintLayout conventions of the existing screens.
+  - Figma's two empty trailing paragraphs in the body text were ignored; they are export artifacts.
+  - Figma says "taktirde"; the string uses the correct Turkish spelling "takdirde". The user was told.
+  - The user wrote "15px radius, pill shaped", but Figma (52px radius on 48px height) and the screenshot are a full pill, so the button is a full pill. The user was asked to confirm.
+  - "Gizlilik Politikamız" and "Kullanım Koşulları" are not links. The app has no URL for either (`privacy_policy_text` / `terms_of_use` strings exist but are unused), so they render SemiBold as in Figma and the user was asked for the URLs.
+- **Behavior notes:**
+  - **Existing users see this screen once after updating,** because `intro_completed` didn't exist before.
+  - A deep link or widget tap on the very first run lands on the intro and loses that intent.
+  - The old `WelcomeActivity` (orphan, uses `is_first_run`) is untouched; delete it with the rest of the old screens.
+- **Security check:** No new exported components or network calls. The stored data is just a flag and a timestamp in `app_prefs`, which is fine to back up.
+- **Verification:** `./gradlew :app:assembleDebug` passes. Not yet checked on a device. The user offered wireless debugging, and the result will be appended as a new entry.
+- **Open (user decision):** What comes after "Devam et"? It currently goes straight to MainActivity, until the next intro screens are designed.
+
+### 2026-10-28 — Intro welcome: first on-device check + 2 fixes
+- **Device:** the user's Infinix X6871 (Android 15 / API 35, 1080x2436 @ 480dpi = 360x812dp, 3-button navigation), over wireless adb. The debug build was installed with `install -r` over the existing sideloaded 3.3 install (installer=null), so app data was kept.
+- **Confirmed OK on the device:**
+  - IntroActivity opens on first run with no crash.
+  - Button 48dp tall, 321dp wide (= 351/393 of 360dp), 12dp above the nav bar.
+  - Title top at about 41% of the height; glow centers where Figma has them.
+  - Legal-line bold uses real SemiBold; transparent status bar with light icons; background pixel = #060606.
+  - The pulse runs: the top-glow pixel went 30→28 and the bottom-glow pixel 17→18 between two frames 1.2s apart.
+- **Mismatch 1:** The legal text wrapped to 3 lines (Figma: 2). The text boxes were percentage widths (324/393), so on a 360dp phone they shrank to 297dp while the font stayed 12sp. **Fix:** in `activity_intro.xml`, body and legal text are now `0dp` + `layout_constraintWidth_max="324dp"` + `marginHorizontal="18dp"`. That's Figma's fixed 324dp, which only shrinks on screens narrower than 360dp. The button keeps its proportional width, as the user asked.
+- **Mismatch 2:** a gray #111111 band behind the 3-button navigation. That's Android's nav-bar contrast scrim from the default `enableEdgeToEdge()`, and it cut off the bottom glow. **Fix:** in `IntroActivity`, `enableEdgeToEdge(SystemBarStyle.dark(TRANSPARENT), SystemBarStyle.dark(TRANSPARENT))` plus `window.isNavigationBarContrastEnforced = false` (API 29+).
+- **Lesson for later screens:** don't size text containers by screen percentage; use the Figma width as a max. Every redesigned full-bleed screen needs the transparent-bars setup above.
+- **Verification:** `./gradlew :app:assembleDebug` passes. The re-check on the phone is pending: adb lost the phone right after the first screenshots (it still answers ping, so wireless debugging most likely switched off).
+
+### 2026-10-28 — Intro welcome: verified on device after fixes
+- **Device:** same Infinix X6871, now over USB (the wireless connection had dropped; the user says USB had been connected before). `font_scale` = 1.0.
+- **Re-check of the 2 fixes from the previous entry:**
+  - The legal text is 2 lines and breaks at "…takdirde Gizlilik / Politikamız’ı ve…", like Figma.
+  - The nav-bar scrim is gone; the bottom glow runs under the 3-button navigation.
+- **Flow test:**
+  - Tapping "Devam et" lands on MainActivity.
+  - A cold relaunch (`am start -S`) goes straight to MainActivity; the intro is not shown again.
+  - `run-as` read of `shared_prefs/app_prefs.xml` shows `intro_completed=true` and `terms_accepted_at=1793193141560`.
+  - No entries in the crash log buffer.
+- **Note:** the user's phone now has the intro marked as completed. To see the intro again, clear that key (e.g. via `run-as` on the debug build) or clear the app data; clearing data also removes the login.
+- **Still open (user):** privacy policy and terms URLs (to make the two bold phrases tappable), confirmation of the pill vs 15px radius, and which screen comes after "Devam et".
+
+### 2026-10-28 — Redesign screen 2: Intro device sync (Figma 475:89) + intro restructured into pages
+- **Source:** Figma node `475:89` ("introduction2") and the user's screenshot. Asset: `vid_onboarding2_sync_loopseamless.mp4` from the user's Downloads.
+- **Asset naming convention (from the user):** `vid_<where>_<what>_<flags>`. `vid` = video; `onboarding2` = intro page 2; `sync` = the sync animation; `loopseamless` = loops seamlessly. Expect more files named this way; the user will provide a guide.
+- **Video facts** (read from the MP4 header; Windows can't show them): H.264 (`avc1`), 504x390 = exactly 2x Figma's "syncanimation" group 617:63 (252x195), 30fps, 181 frames = 6.03s, no audio. It is the Figma sync animation (two phones, moving shapes), so it replaces that group: those shapes are NOT rebuilt in code.
+- **Structure change:**
+  - `IntroActivity` is now a host (`activity_intro.xml` = a `FragmentContainerView` on `ds_background`) for two pages:
+    - `IntroWelcomeFragment` (page 1; its layout moved from activity_intro.xml to `fragment_intro_welcome.xml`)
+    - `IntroSyncFragment` (page 2, `fragment_intro_sync.xml`)
+  - Shared helpers live in `ui/onboarding/IntroUi.kt`: `pulseGlow(view, duration, min, max, riseStart, peak, fallEnd)` and `applyIntroInsets(content, bottomButton)`.
+  - Pages switch with a fade and go on the back stack, so Back on page 2 returns to page 1.
+- **Flow:**
+  - Welcome "Devam et" → `OnboardingStore.acceptTerms()` (stores `terms_accepted_at`). If already logged in to Avar ID (`AvarIdRepository.getSavedUser() != null`), `finishIntro()` runs; otherwise the sync page opens.
+  - Sync "Devam et" → `WebLoginActivity`. RESULT_OK → `finishIntro()`; cancelled → stay on the sync page with the buttons re-enabled.
+  - Sync "Sonra" → `finishIntro()` (sets `intro_completed`, opens MainActivity with CLEAR_TASK).
+  - If terms are accepted but the intro isn't complete (app closed on page 2), the next launch opens page 2 directly.
+  - Every button disables itself (and its sibling) on tap, so a double tap can't run two actions.
+  - `OnboardingStore` API is now: `isIntroCompleted`, `hasAcceptedTerms`, `acceptTerms()`, `completeIntro()`. `completeIntro()` no longer writes the timestamp.
+- **Sync page layout:**
+  - Title guideline at 13.62% (116/852). The video `PlayerView` is 252x195dp, 76dp below the title top.
+  - Body 14sp `ds_text_body #C8C8C8` (new token), 80dp below the video, max 324dp wide.
+  - Note 12sp #909090, max 350dp wide, 19dp above "Sonra".
+  - "Sonra": `ds_button_secondary #292929` / `ds_on_button_secondary #C9C9C9` (new tokens), 10dp above "Devam et".
+  - Bottom glow: same `bg_intro_glow`, translation (-50, 257)dp. Pulse per Figma motion data: 6s loop, 0.2→0.27 (peak 20.75%, rise from 4.033%, back down by 37.333%), then it rests.
+  - ExoPlayer is created in onStart and released in onStop. `REPEAT_MODE_ONE` (gapless), muted, decorative (`importantForAccessibility=noHideDescendants`).
+- **FOUND BUG (affects the whole app):** The theme sets `fontFamily` (AppCompat attr) to the Haskoy family, whose default is Regular. AppCompat lets that theme value override a TextView's `android:fontFamily`, so `android:fontFamily="@font/haskoy_semibold"` silently rendered as Regular.
+  - **Proof on the device:** the title stroke measured 5px (Regular-like); after the fix it measures 7px, and the title width is 108.7dp vs Figma's 108.5dp.
+  - MaterialButtons were not affected: "Devam et" measured 57.7-58dp wide in every build vs Figma's 57.5dp.
+  - **Rule for the redesign:** put BOTH `android:fontFamily` and `app:fontFamily` (same value) on every text view and button.
+  - The existing old screens that use only `android:fontFamily="@font/haskoy_bold"` etc. are most likely rendering in Regular too. Not fixed there; they will be replaced.
+- **Video background:** The video was exported on pure #000000; the page is #060606, which showed as a darker box. **Workaround:** `IntroSyncFragment.liftVideoBlackToBackground()` sets a ColorMatrix layer paint on the PlayerView's TextureView that maps 0→6 and keeps 255→255; every other colour moves by under 6/255. **Verified:** the gap between the phones is now #060606 (the page is #060606, a corner pixel is #070707). Remove the workaround if the video is re-exported on #060606; the user was asked.
+- **Verification on device** (Infinix X6871, USB): all of the above measured from screenshots.
+  - The welcome → home skip works for a logged-in user.
+  - Sync "Devam et" opened WebLoginActivity; Back returned to the sync page.
+  - No crashes.
+  - Test setup: `intro_completed` and/or `terms_accepted_at` were removed from `app_prefs.xml` via `run-as` to reopen the intro.
+  - **Left on the phone:** `intro_completed` removed and terms accepted, so the app opens on the sync page until "Sonra" or a login.
+- **Security check:**
+  - New code makes no network calls itself; login goes through the existing, hardened `WebLoginActivity`.
+  - Nothing exported. Only a flag and a timestamp are stored.
+  - The video is a local raw resource.
+- **Open (user):** the policy/terms URLs, pill vs 15px radius, a re-export of the sync video on #060606, and the next screen after the intro.
+
+### 2026-10-28 — Committed intro screens 1 + 2
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: intro welcome + device sync pages". Find it with `git log --oneline -- PROJECT_LOG.md`.
+- **Contents:** everything from the "Redesign screen 1", "Intro welcome" device-check and "Redesign screen 2" entries above:
+  - IntroActivity + IntroWelcomeFragment + IntroSyncFragment, IntroUi.kt, OnboardingStore, FontSpans
+  - bg_intro_glow, the three intro layouts, the sync video in res/raw
+  - ds_* colour tokens, intro strings (TR/EN), manifest entry, the MainActivity first-run redirect
+- **Process change:** the log entry is now appended *before* committing, so the log ships in the same commit and the working tree is clean afterwards. The 2026-10-28 baseline-commit entry was appended after its commit instead, which is why it stayed uncommitted until now.
+- **Kept on purpose / avoided:** Not pushed. Root `*.mp4`, `hp/` and `marmarotay_app_map.html` are still left untracked. Secret scan of the diff came back clean.

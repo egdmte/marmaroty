@@ -71,4 +71,18 @@
 
     <color name="disabled_button_background">#BACBF3</color>
     <color name="disabled_button_text">#FFFFFF</color>
+
+    <!-- Redesign (2026) tokens, from the "Best Designs" Figma file. New screens use
+         these instead of hard-coded hex values. Dark-only app: values-night must not
+         redefine them. -->
+    <color name="ds_background">#060606</color>
+    <color name="ds_text_primary">#FFFFFF</color>
+    <color name="ds_text_secondary">#DFDFDF</color>
+    <color name="ds_text_tertiary">#909090</color>
+    <color name="ds_button_primary">#FFFFFF</color>
+    <color name="ds_on_button_primary">#000000</color>
+    <!-- Body text on introduction2 (one step dimmer than ds_text_secondary) -->
+    <color name="ds_text_body">#C8C8C8</color>
+    <color name="ds_button_secondary">#292929</color>
+    <color name="ds_on_button_secondary">#C9C9C9</color>
 </resources>

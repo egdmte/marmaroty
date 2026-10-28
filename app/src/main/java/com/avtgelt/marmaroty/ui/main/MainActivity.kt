@@ -15,6 +15,8 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.avtgelt.marmaroty.data.BillingRepository
+import com.avtgelt.marmaroty.data.OnboardingStore
+import com.avtgelt.marmaroty.ui.onboarding.IntroActivity
 import kotlinx.coroutines.launch
 
 class MainActivity : BaseActivity() {
@@ -24,6 +26,15 @@ class MainActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // First run: the intro (and its Privacy Policy / Terms acceptance) comes first.
+        // IntroActivity starts MainActivity again once the user taps Continue.
+        if (!OnboardingStore(this).isIntroCompleted) {
+            startActivity(Intent(this, IntroActivity::class.java))
+            finish()
+            return
+        }
+
         binding = androidx.databinding.DataBindingUtil.setContentView(this, R.layout.activity_main)
 
         val navHost = supportFragmentManager

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Figma "Best Designs" 475:40 (introduction1), 393x852 frame. Positions are kept as
+    proportions of the screen so the layout holds on other aspect ratios:
+    title top = 342/852 of the height, button width = 351/393 of the width.
+    Text blocks keep Figma's fixed 324dp width (font sizes don't scale, so a percentage
+    width would wrap more lines on narrow phones), shrinking only below 360dp screens.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ds_background">
+
+    <!-- Pulsing glows (Figma Ellipse 1 at -167,-139 / Ellipse 2 at 81,594). Edge-to-edge,
+         so they also sit under the status and navigation bars like in the design. -->
+    <ImageView
+        android:id="@+id/glowTop"
+        android:layout_width="526dp"
+        android:layout_height="515dp"
+        android:layout_gravity="top|start"
+        android:alpha="0.2"
+        android:importantForAccessibility="no"
+        android:src="@drawable/bg_intro_glow"
+        android:translationX="-167dp"
+        android:translationY="-139dp" />
+
+    <!-- Anchored to the bottom: its top is 258dp above the bottom edge (852 - 594). -->
+    <ImageView
+        android:id="@+id/glowBottom"
+        android:layout_width="526dp"
+        android:layout_height="515dp"
+        android:layout_gravity="bottom|start"
+        android:alpha="0.2"
+        android:importantForAccessibility="no"
+        android:src="@drawable/bg_intro_glow"
+        android:translationX="81dp"
+        android:translationY="257dp" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guideTitleTop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent="0.4014" />
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/haskoy_semibold"
+            app:fontFamily="@font/haskoy_semibold"
+            android:gravity="center"
+            android:text="@string/intro_welcome_title"
+            android:textColor="@color/ds_text_primary"
+            android:textSize="20sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/guideTitleTop" />
+
+        <!-- Figma: text top is 33dp below the title top (375 - 342) -->
+        <TextView
+            android:id="@+id/tvBody"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="18dp"
+            android:layout_marginTop="33dp"
+            android:fontFamily="@font/haskoy_regular"
+            app:fontFamily="@font/haskoy_regular"
+            android:gravity="center"
+            android:text="@string/intro_welcome_body"
+            android:textColor="@color/ds_text_secondary"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tvTitle"
+            app:layout_constraintWidth_max="324dp" />
+
+        <!-- Spans are set in IntroActivity: the <b> parts of the string use Haskoy SemiBold -->
+        <TextView
+            android:id="@+id/tvLegal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="18dp"
+            android:layout_marginBottom="22dp"
+            android:fontFamily="@font/haskoy_regular"
+            app:fontFamily="@font/haskoy_regular"
+            android:gravity="center"
+            android:text="@string/intro_welcome_legal"
+            android:textColor="@color/ds_text_tertiary"
+            android:textSize="12sp"
+            app:layout_constraintBottom_toTopOf="@id/btnContinue"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintWidth_max="324dp" />
+
+        <!-- 351x48 on the 393dp design width; bottom margin is set from the
+             navigation bar inset in IntroActivity (at least 31dp, as in Figma). -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnContinue"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginBottom="31dp"
+            android:backgroundTint="@color/ds_button_primary"
+            android:fontFamily="@font/haskoy_semibold"
+            app:fontFamily="@font/haskoy_semibold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0"
+            android:padding="0dp"
+            android:text="@string/intro_welcome_continue"
+            android:textAllCaps="false"
+            android:textColor="@color/ds_on_button_primary"
+            android:textSize="14sp"
+            app:cornerRadius="24dp"
+            app:elevation="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintWidth_percent="0.8931" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

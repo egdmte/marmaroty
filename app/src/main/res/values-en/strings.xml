@@ -772,4 +772,17 @@
     <string name="emergency_manual_contact_hint">Phone number</string>
     <string name="emergency_manual_contact_label">Manual contact</string>
     <string name="emergency_manual_contact_empty">Enter a phone number</string>
+
+    <!-- Intro: welcome (Figma 475:40). <b> parts render in Haskoy SemiBold. -->
+    <string name="intro_welcome_title">Welcome.</string>
+    <string name="intro_welcome_body">We want to improve your Marmarotay experience by learning from your preferences.</string>
+    <string name="intro_welcome_legal">By interacting with the button below, you accept our <b>Privacy Policy</b> and <b>Terms of Use</b>.</string>
+    <string name="intro_welcome_continue">Continue</string>
+
+    <!-- Intro: device sync (Figma 475:89) -->
+    <string name="intro_sync_title">Device sync</string>
+    <string name="intro_sync_body">With your Avar account you can move your data to another phone or keep two devices in sync. If you don\'t have an Avar account, you can easily create one.</string>
+    <string name="intro_sync_note">If you want a local-only experience or your work is under a confidentiality agreement, don\'t link an Avar account.</string>
+    <string name="intro_sync_later">Later</string>
+    <string name="intro_sync_continue">Continue</string>
 </resources>

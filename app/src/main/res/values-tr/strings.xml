@@ -745,4 +745,17 @@ Bindiğin durağı otomatik tanı</string>
     <string name="emergency_manual_contact_hint">Telefon numarası</string>
     <string name="emergency_manual_contact_label">Manuel kişi</string>
     <string name="emergency_manual_contact_empty">Bir telefon numarası gir</string>
+
+    <!-- Intro: welcome (Figma 475:40). <b> parts render in Haskoy SemiBold. -->
+    <string name="intro_welcome_title">Hoş geldiniz.</string>
+    <string name="intro_welcome_body">Sizin tercihlerinizden yararlanarak Marmarotay deneyiminizi iyileştirmek istiyoruz.</string>
+    <string name="intro_welcome_legal">Aşağıdaki butonla etkileşime girdiğiniz takdirde <b>Gizlilik Politikamız’</b>ı ve <b>Kullanım Koşulları</b>’mızı kabul ediyorsunuz.</string>
+    <string name="intro_welcome_continue">Devam et</string>
+
+    <!-- Intro: device sync (Figma 475:89) -->
+    <string name="intro_sync_title">Cihaz eşleştirmesi</string>
+    <string name="intro_sync_body">Avar hesabınız sayesinde verilerinizi başka bir telefona geçirebilir ya da iki farklı cihazdaki verileri eşleyebilirsiniz. Avar hesabınız yoksa, kolayca bir tane oluşturabilirsiniz.</string>
+    <string name="intro_sync_note">Yerel bir deneyim istiyorsanız veya gizlilik sözleşmeli bir iş sahibiyseniz Avar hesabı bağlamayın.</string>
+    <string name="intro_sync_later">Sonra</string>
+    <string name="intro_sync_continue">Devam et</string>
 </resources>
