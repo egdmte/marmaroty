@@ -18,52 +18,16 @@
 
         <!-- ================= HEADER ================= -->
 
-        <!-- Figma 515:307: 60x33 chip at 24,36 with the avatar (18dp at 7,6) and sync icon (13dp at 35,9) -->
-        <FrameLayout
-            android:id="@+id/pillProfileStatus"
-            android:layout_width="60dp"
+        <!-- Shared with the journey plan screen; top margin set by bindHomeHeader() -->
+        <include
+            android:id="@+id/homeHeader"
+            layout="@layout/view_home_header"
+            android:layout_width="0dp"
             android:layout_height="33dp"
-            android:layout_marginStart="24dp"
             android:layout_marginTop="36dp"
-            android:background="@drawable/bg_ds_chip"
-            android:contentDescription="@string/main_cd_profile"
-            android:foreground="?attr/selectableItemBackgroundBorderless"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <ImageView
-                android:id="@+id/ivHeaderProfile"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_marginStart="7dp"
-                android:layout_marginTop="6dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/pic_account_noprofilepicture" />
-
-            <!-- 14dp drawable = the 13dp icon plus its stroke, so it starts 0.5dp earlier -->
-            <ImageView
-                android:id="@+id/ivHeaderSync"
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:layout_marginStart="34.5dp"
-                android:layout_marginTop="8.5dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_cloud_unsynced" />
-        </FrameLayout>
-
-        <!-- Figma 515:315: 34x33 chip at 335,36 with the 12dp gear centred -->
-        <ImageView
-            android:id="@+id/btnSettings"
-            android:layout_width="34dp"
-            android:layout_height="33dp"
-            android:layout_marginEnd="24dp"
-            android:background="@drawable/bg_ds_chip"
-            android:contentDescription="@string/main_cd_settings"
-            android:foreground="?attr/selectableItemBackgroundBorderless"
-            android:scaleType="center"
-            android:src="@drawable/ic_settings_icon"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/pillProfileStatus" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <!-- ================= GREETING ================= -->
 
@@ -81,7 +45,7 @@
             android:textSize="20sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/pillProfileStatus" />
+            app:layout_constraintTop_toTopOf="@id/homeHeader" />
 
         <!-- Figma 485:106: Regular 13 #C8C8C8, top 155 = 37dp below the title top, 324 wide.
              Only shown in the empty state (it says there are no saved routes). -->
@@ -91,7 +55,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="27dp"
             android:layout_marginTop="37dp"
-            android:layout_marginEnd="24dp"
+            android:layout_marginEnd="9dp"
             android:fontFamily="@font/haskoy_regular"
             app:fontFamily="@font/haskoy_regular"
             android:text="@string/main_no_saved_routes"

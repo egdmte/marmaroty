@@ -7,9 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -22,9 +19,7 @@ import com.avtgelt.marmaroty.SavedJourneyAdapter
 import com.avtgelt.marmaroty.data.AppData
 import com.avtgelt.marmaroty.data.SavedJourney
 import com.avtgelt.marmaroty.service.JourneyService
-import com.avtgelt.marmaroty.ui.journey.CreateJourneyActivity
 import com.avtgelt.marmaroty.ui.journey.JourneyTrackingActivity
-import com.avtgelt.marmaroty.ui.settings.SettingsActivity
 import com.avtgelt.marmaroty.util.ShakeDetector
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
@@ -58,16 +53,7 @@ class MainFragment : Fragment() {
     }
 
     private fun setupUI(view: View) {
-        // Figma puts the header 36dp from the top of the screen; keep that unless the
-        // status bar is taller, then sit 8dp below it
-        ViewCompat.setOnApplyWindowInsetsListener(view) { _, windowInsets ->
-            val statusTop = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).top
-            val density = resources.displayMetrics.density
-            view.findViewById<View>(R.id.pillProfileStatus)?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = maxOf((36 * density).toInt(), statusTop + (8 * density).toInt())
-            }
-            windowInsets
-        }
+        bindHomeHeader(view, view.findViewById(R.id.homeHeader))
 
         adapter = SavedJourneyAdapter { journey -> startSavedJourney(journey) }
 
@@ -82,14 +68,6 @@ class MainFragment : Fragment() {
             it.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
             LinearSnapHelper().attachToRecyclerView(it)
             it.adapter = adapter
-        }
-
-        view.findViewById<View>(R.id.pillProfileStatus)?.setOnClickListener {
-            findNavController().navigate(R.id.profileFragment)
-        }
-
-        view.findViewById<View>(R.id.btnSettings)?.setOnClickListener {
-            startActivity(Intent(requireContext(), SettingsActivity::class.java))
         }
 
         val onActionClick = View.OnClickListener {
@@ -132,8 +110,12 @@ class MainFragment : Fragment() {
 
         viewModel.navigateToCreateJourney.observe(viewLifecycleOwner) { navigate ->
             if (navigate) {
-                startActivity(Intent(requireContext(), CreateJourneyActivity::class.java))
+                // The redesigned "Nereye?" screen lives in the home tab. CreateJourneyActivity
+                // stays only for the FCM "start_journey" notification (PREFILL_* extras).
                 viewModel.onCreateJourneyNavigated()
+                if (findNavController().currentDestination?.id == R.id.mainFragment) {
+                    findNavController().navigate(R.id.journeyPlanFragment)
+                }
             }
         }
     }

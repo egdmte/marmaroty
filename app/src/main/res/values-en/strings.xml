@@ -802,4 +802,24 @@
     <string name="nav_cd_automations">Automations</string>
     <string name="nav_cd_home">Home</string>
     <string name="nav_cd_profile">Profile</string>
+
+    <!-- Journey plan (Figma selectiona 523:1243) + station sheet (selectionb 624:317) -->
+    <string name="plan_title">Where to?</string>
+    <string name="plan_desc">Pick the route between two stops, or set extra alarm points if you need to be alerted more than once.</string>
+    <string name="plan_from_title">From:</string>
+    <string name="plan_from_auto">Find automatically →</string>
+    <string name="plan_to_title">To:</string>
+    <string name="plan_to_pick">Choose →</string>
+    <string name="plan_extra_title">Also at:</string>
+    <string name="plan_add_stop">Add a stop →</string>
+    <string name="plan_remove_stop">Remove</string>
+    <string name="plan_station_value">%1$s · %2$s →</string>
+    <string name="plan_nearest_not_found">No station on this line was found near you. Choose your starting station.</string>
+    <string name="plan_location_unavailable">Your location couldn\'t be read. Choose your starting station.</string>
+    <string name="line_chip_marmaray">Marmaray</string>
+    <string name="line_chip_yht">YHT</string>
+    <string name="line_chip_baskentray">Başkentray</string>
+    <string name="station_via_marmaray">Via the Marmaray line</string>
+    <string name="station_via_yht">Via the Istanbul-Ankara High Speed Train</string>
+    <string name="station_via_baskentray">Via Başkentray</string>
 </resources>

@@ -6,4 +6,22 @@
         <item name="cornerSizeBottomLeft">0dp</item>
         <item name="cornerSizeBottomRight">0dp</item>
     </style>
+
+    <!-- Line chips in the station sheet (Figma 627:62/65/68): 30dp pill, 15sp, ~16dp side
+         padding. StationPickerSheet switches the selected chip to SemiBold. -->
+    <style name="Widget.Marmaroty.LineChip" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">30dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_ds_line_chip</item>
+        <item name="android:textColor">@color/ds_line_chip_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/haskoy_regular</item>
+        <item name="fontFamily">@font/haskoy_regular</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
 </resources>

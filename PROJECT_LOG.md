@@ -468,3 +468,66 @@ These are the issues left after this batch. Each needs a product or backend deci
 ### 2026-10-28 — Committed i3/i4, loader resize, main screen + nav bar
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: device check pages and main screen". It holds everything from the three entries above: i3/i4, the 27dp loader, and the main screen + floating nav bar + greeting fix. Find it with `git log --oneline -- PROJECT_LOG.md`.
 - **Kept on purpose / avoided:** Not pushed. Root `*.mp4`, `hp/` and `marmarotay_app_map.html` are still untracked. The diff was scanned for secrets; nothing found.
+
+### 2026-10-28 — FIGMA API LIMIT reached (Starter plan)
+- **What:** After the main screen, Figma MCP refused `get_design_context` with "You've reached the Figma MCP tool call limit on the Starter plan." A full `get_metadata` of page 475:39 had just succeeded and was saved locally; it holds every layer's name, x/y and size, but no colours or fonts.
+- **How we work around it:** the user sends screenshots of the frames (1x, 393x852). Positions and sizes come from the saved metadata. Colours are sampled from the screenshots (flat fills directly; text uses the brightest pixel inside the glyphs). Font sizes are derived from the text-box heights (Haskoy "normal" line height is about 1.3x: 19dp box → 15sp, 17 → 13sp, 26 → 20sp). **Font weights are read by eye from the screenshot.** Assets still come from the user as SVGs.
+- **Frame ids on the Marmarotay page (475:39)** for future reference: introduction1 475:40, introduction2 475:89, i3 475:578, i4 475:839, mainscreen 485:71, selectiona 523:1243, selectionb 624:317, Variables 565:2106 (probably design tokens; not read yet). The other "iPhone 16 - N" frames are the automation flow etc.
+
+### 2026-10-28 — Redesign screen 6: "Nereye?" journey plan + station sheet (Figma selectiona 523:1243, selectionb 624:317)
+- **User facts:**
+  - selectionb is NOT a separate page: it's the bottom sheet for picking a station over selectiona.
+  - Decisions (asked with options):
+    - Ankaray is **left out** of the sheet.
+    - The list shows **all stations; chips only mark a line** (tapping a chip also jumps the list to that line, and a finger scroll moves the mark).
+    - Added stops become **extra rows like "Şu istasyona"**.
+    - The old screen's "save route" and "share my station with family" options are **left out for now**; their code stays in CreateJourneyViewModel/Activity.
+- **Assets** (from Downloads/MainScreen, converted by a small attribute-preserving SVG → VectorDrawable script; path counts verified): `ic_station_start` (23dp, from row), `ic_station_destination` (26dp, to + added rows), `ic_marmaray` (24x25), `ic_train` (16x22, Başkentray), `ic_fasttrain` (17x24, YHT).
+- **Measured from the screenshots** → new tokens and shapes:
+  - Tokens: row circle `ds_circle #1B1B1B`; hint text `ds_text_hint #BCBCBC`; dashed border `ds_dashed_border #535353`; disabled button `ds_button_disabled #656565` with black text; sheet `ds_sheet #000000`; handle `ds_sheet_handle #484848`; unselected chip `ds_chip #2F2F2F`.
+  - Measured shapes: dashes 7dp/7dp at 1dp with about 6dp corners; sheet top corners about 20dp (fitted from 3 edge points), no border. A selected chip is white with black text.
+  - Shape drawables: `bg_ds_circle`, `bg_ds_dashed_box`, `bg_ds_sheet`, `bg_ds_sheet_handle`, `bg_ds_line_chip` (selector). Colour state lists: `color/ds_line_chip_text`, `color/ds_button_primary_bg` (white / #656565 when disabled). Style: `Widget.Marmaroty.LineChip`.
+- **New shared pieces:**
+  - `layout/view_home_header.xml` + `ui/main/HomeHeader.kt` `bindHomeHeader(root, header)`: the header chips, now included by fragment_main **and** fragment_journey_plan. It handles the top margin (max(36dp, status bar + 8)), profile → Profile tab, and gear → Settings.
+  - `layout/item_station_row.xml`: 52dp circle with icon, title Medium 15sp `ds_text_body`, subtitle Regular 13sp (up to 2 lines; the row grows past its 52dp min height only when needed), optional trailing action ("Kaldır"). Used for plan rows and sheet rows.
+- **Screen:** `ui/journey/JourneyPlanFragment` + `fragment_journey_plan.xml`, a new nav_graph destination `journeyPlanFragment`. It's part of the home tab: MainActivity keeps the Home icon white there, and Home pops back to main.
+  - Layout: header include; NestedScrollView with title "Nereye?" (SemiBold 20, header+82) and description (13sp, +37 under the title, Figma 324dp box). Rows start 27dp under the description, 63dp apart. The dashed "Durak ekle" box (55dp, text at 17dp) sits 26dp under the last row.
+  - Button "Seyahat başlat" is disabled (#656565) until a destination exists.
+  - **State** (`JourneyPlanViewModel`): from (null = "Otomatik bul"), to, extras. Rows show "<station> · <line chip> →".
+  - **Start:** requires the location permission (existing `RequestPermissionActivity`). With "Otomatik bul", the start is the **nearest station on the destination's line** via `getCurrentLocation` (50 km cut-off; the old screen took the nearest stop of any line). `resolveRoute()` prefers the destination's line, else any line containing all picked station names; otherwise it shows the existing `msg_warning_station_not_on_line` / `msg_stations_not_on_line`. On success it starts JourneyTrackingActivity with the same extras as the old screen (`EXTRA_START_STATION`, `EXTRA_TARGET_STATION` = extras + destination, `EXTRA_LINE_ID`, `EXTRA_CITY_ID`), then pops back to main. Buttons and rows ignore taps while busy.
+- **Sheet:** `ui/journey/StationPickerSheet` (BottomSheetDialogFragment) + `sheet_station_picker.xml`.
+  - Geometry: the top edge is at 456/852 of the full screen (computed from the screen height at runtime); handle at +17; chips at +42 (12dp/10dp gaps); list at +97.
+  - No dim (Figma shows the page unchanged). The container's surface tint is set transparent, and the dialog's nav-bar colour is black.
+  - The list comes from `ui/journey/StationCatalog.kt` (`PickerLine` enum: chip label, "… üzerinden" text and icon per line; `StationOption` = stop + line, since stations like Halkalı exist on both Marmaray and YHT; `StationChoice` = ids).
+  - The pick comes back via `setFragmentResult("station_pick")` with a target ("from", "to", "extra_new", "extra_<i>"). Only one sheet at a time.
+- **MainFragment:** "Seyahat başlat" now navigates to `journeyPlanFragment`. **CreateJourneyActivity is kept** only for the FCM "start_journey" notification (PREFILL_* extras), which still opens it.
+- **Strings (TR/EN):** `plan_*`, `line_chip_*`, `station_via_*`.
+- **Fix on the main screen too:** the description's end margin is now 9dp with max width 324dp, so the text box is Figma's 324dp on a 360dp phone as well (it was 309dp and wrapped differently).
+- **Verification on device** (Infinix, 360dp):
+  - Layout matches the screenshot. The description wraps exactly like Figma. The sheet top is at 53.5% of the screen; chips are 99.8dp (Figma 99); rows start 98dp under the sheet top (Figma 97).
+  - Flow: to-row → sheet; YHT chip jumps to YHT; picking a row fills "Eryaman YHT Garı · YHT →" and enables the button. "Durak ekle" opens on the destination's line, the added row appears, "Kaldır" removes it, and Home returns to main. No crashes.
+  - Two bugs found and fixed on device: gray corners behind the sheet (Material surface tint) and a gray nav band under the sheet (dialog nav-bar colour). On 360dp, the long YHT subtitle was cut off with "…"; it now wraps.
+  - **Not tested on device:** actually starting a trip (location permission → GPS fix → JourneyTrackingActivity), to avoid starting tracking and the foreground service on the user's phone. The code path reuses the old screen's extras and permission screen and compiles.
+- **Observed on the phone (not a code issue):** app data was cleared around 17:08 (the prefs files were recreated then), and the intro was completed at 17:09:06 without logging in, so the greeting correctly shows "Misafir". My installs were at 16:25, about 17:15 and 17:19, so the wipe didn't come from them.
+- **Security check:**
+  - The location is used only on the device to pick the nearest station; nothing is sent.
+  - No new permissions or exported components; fragment results stay inside the app.
+- **Open (user):**
+  - Font weights of rows and chips were read by eye (Figma limit).
+  - Not designed, so my choices: the selected-station text, the added-stop title "Şu istasyonda da:" and its "Kaldır" action, and the sheet having no dim.
+  - "Otomatik bul" can't be restored once a start station is picked (no row for it in the sheet).
+
+### 2026-10-28 — CORRECTION: ic_train restored; new Başkentray icon renamed to ic_line_train
+- **Corrects:** the "Redesign screen 6" entry, which says the user's `ic_train.svg` was converted to `res/drawable/ic_train.xml`.
+- **Problem:** `res/drawable/ic_train.xml` already existed: a Material 24dp train icon filled with `?attr/colorControlNormal`. It is the **small icon of almost every notification**: JourneyService (tracking, arrival alarm, alerts), MyFirebaseMessagingService, ChatSyncActivity. It also appears on the home-screen widget (`journey_widget.xml`), `activity_alarm.xml`, `bottom_sheet_station_status.xml`, the quiz screen and the welcome screen. The SVG converter silently overwrote it. This was caught before committing, because `git status` showed the file as modified instead of new.
+- **Change:**
+  - `git checkout` restored the original `ic_train.xml`.
+  - The user's icon now lives in `res/drawable/ic_line_train.xml`, with a comment explaining the name. `StationCatalog.PickerLine.BASKENTRAY` uses it.
+  - The other converted icons (`ic_marmaray`, `ic_fasttrain`, `ic_station_start`, `ic_station_destination`) were new files; nothing else was overwritten in this batch.
+  - Earlier overwrites (`ic_home`, `ic_tools`) are logged in the main-screen entry.
+- **Rule for future asset imports:** check `res/drawable*/<name>.*` (and grep for users) before writing a converted asset. If the name is taken, pick a new name and log it.
+- **Verification:** `./gradlew :app:assembleDebug` passes. The Başkentray rows were **not** re-checked on the device (the phone disconnected); the icon content is unchanged, only the file name.
+
+### 2026-10-28 — Committed "Nereye?" screen + station sheet
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: journey plan screen and station sheet". It holds everything from the "FIGMA API LIMIT", "Redesign screen 6" and ic_train correction entries above. Find it with `git log --oneline -- PROJECT_LOG.md`.
+- **Kept on purpose / avoided:** Not pushed. Root `*.mp4`, `hp/` and `marmarotay_app_map.html` are still untracked. The diff was scanned for secrets; nothing found.

@@ -98,7 +98,11 @@ class MainActivity : BaseActivity() {
             }
         }
         binding.tabHome.setOnClickListener {
-            if (navController.currentDestination?.id != R.id.mainFragment) {
+            // From a home-tab screen like "Nereye?", go back to the main screen
+            // instead of stacking a second copy of it
+            if (navController.currentDestination?.id != R.id.mainFragment &&
+                !navController.popBackStack(R.id.mainFragment, false)
+            ) {
                 navController.navigate(R.id.mainFragment)
             }
         }
@@ -124,7 +128,8 @@ class MainActivity : BaseActivity() {
 
         ImageViewCompat.setImageTintList(binding.ivTabTools, if (activeDestinationId == R.id.toolsFragment) selected else normal)
         ImageViewCompat.setImageTintList(binding.ivTabAuto, if (activeDestinationId == R.id.gamesHubFragment) selected else normal)
-        ImageViewCompat.setImageTintList(binding.ivTabHome, if (activeDestinationId == R.id.mainFragment) selected else normal)
+        val homeTab = activeDestinationId == R.id.mainFragment || activeDestinationId == R.id.journeyPlanFragment
+        ImageViewCompat.setImageTintList(binding.ivTabHome, if (homeTab) selected else normal)
         binding.ivTabProfile.alpha = if (activeDestinationId == R.id.profileFragment) 1f else 0.61f
     }
 

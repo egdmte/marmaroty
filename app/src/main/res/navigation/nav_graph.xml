@@ -9,6 +9,12 @@
         android:name="com.avtgelt.marmaroty.ui.main.MainFragment"
         android:label="Ana Sayfa" />
 
+    <!-- "Nereye?" (Figma selectiona), part of the home tab -->
+    <fragment
+        android:id="@+id/journeyPlanFragment"
+        android:name="com.avtgelt.marmaroty.ui.journey.JourneyPlanFragment"
+        android:label="Nereye?" />
+
     <fragment
         android:id="@+id/toolsFragment"
         android:name="com.avtgelt.marmaroty.ui.tools.ToolsFragment"

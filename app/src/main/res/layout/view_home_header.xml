@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Header of the home tab screens (main 485:71, journey plan 523:1243): profile/sync
+    chip on the left, settings chip on the right, 24dp side margins. Bound by
+    bindHomeHeader() (ui/main/HomeHeader.kt), which also sets the top margin.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="33dp"
+    android:paddingHorizontal="24dp">
+
+    <!-- Figma 515:307: 60x33 chip with the avatar (18dp at 7,6) and sync icon (13dp at 35,9) -->
+    <FrameLayout
+        android:id="@+id/pillProfileStatus"
+        android:layout_width="60dp"
+        android:layout_height="33dp"
+        android:layout_gravity="start"
+        android:background="@drawable/bg_ds_chip"
+        android:contentDescription="@string/main_cd_profile"
+        android:foreground="?attr/selectableItemBackgroundBorderless">
+
+        <ImageView
+            android:id="@+id/ivHeaderProfile"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginTop="6dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/pic_account_noprofilepicture" />
+
+        <!-- 14dp drawable = the 13dp icon plus its stroke, so it starts 0.5dp earlier -->
+        <ImageView
+            android:id="@+id/ivHeaderSync"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="34.5dp"
+            android:layout_marginTop="8.5dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_cloud_unsynced" />
+    </FrameLayout>
+
+    <!-- Figma 515:315: 34x33 chip with the 12dp gear centred -->
+    <ImageView
+        android:id="@+id/btnSettings"
+        android:layout_width="34dp"
+        android:layout_height="33dp"
+        android:layout_gravity="end"
+        android:background="@drawable/bg_ds_chip"
+        android:contentDescription="@string/main_cd_settings"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:scaleType="center"
+        android:src="@drawable/ic_settings_icon" />
+</FrameLayout>

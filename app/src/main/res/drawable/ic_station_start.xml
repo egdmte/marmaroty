@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Journey plan: 'from' row (Figma selectiona ic_station_start 523:1301), from Downloads/MainScreen/ic_station_start.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="23dp" android:height="23dp"
+    android:viewportWidth="23" android:viewportHeight="23">
+    <path android:pathData="M12.3002 0.750244L0.750244 6.00024M11.2502 1.80024V6.00024M11.2502 6.00024V21.7499M11.2502 6.00024L17.5502 9.15024M11.2502 21.7499V21.7502H6.00024C4.02034 21.7502 3.03039 21.7502 2.41532 21.1352C1.80024 20.5201 1.80024 19.5301 1.80024 17.5502V6.00024M11.2502 21.7499H9.15024M11.2502 21.7499H15.9752M17.5502 9.15024L20.7002 10.7252M17.5502 9.15024V6.00024M20.7002 10.7252L21.7502 11.2502M20.7002 10.7252V17.5499C20.7002 19.5298 20.7002 20.5197 20.0852 21.1348C19.4701 21.7499 18.4801 21.7499 16.5002 21.7499H15.9752M15.9752 21.7499V21.7502M15.9752 21.7499V17.5502M6.00024 10.2002H7.05024M6.00024 14.4002H7.05024M15.4502 13.3502H16.5002"
+        android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

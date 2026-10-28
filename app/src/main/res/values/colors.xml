@@ -94,4 +94,13 @@
     <!-- Nav icons: the SVGs draw them white @ 44% (= #777777 on ds_surface) -->
     <color name="ds_nav_icon">#70FFFFFF</color>
     <color name="ds_nav_icon_selected">#FFFFFF</color>
+    <!-- Journey plan + station sheet (Figma selectiona 523:1243 / selectionb 624:317;
+         sampled from the user's 1x screenshots, Figma API limit reached) -->
+    <color name="ds_circle">#1B1B1B</color>
+    <color name="ds_text_hint">#BCBCBC</color>
+    <color name="ds_dashed_border">#535353</color>
+    <color name="ds_button_disabled">#656565</color>
+    <color name="ds_sheet">#000000</color>
+    <color name="ds_sheet_handle">#484848</color>
+    <color name="ds_chip">#2F2F2F</color>
 </resources>

@@ -775,4 +775,24 @@ Bindiğin durağı otomatik tanı</string>
     <string name="nav_cd_automations">Otomasyonlar</string>
     <string name="nav_cd_home">Ana sayfa</string>
     <string name="nav_cd_profile">Profil</string>
+
+    <!-- Journey plan (Figma selectiona 523:1243) + station sheet (selectionb 624:317) -->
+    <string name="plan_title">Nereye?</string>
+    <string name="plan_desc">İki durak arası seçebilir veya birden fazla kez uyarılması gereken kişiler için farklı alarm merkezleri de ayarlayabilirsiniz.</string>
+    <string name="plan_from_title">Şu istasyondan:</string>
+    <string name="plan_from_auto">Otomatik bul →</string>
+    <string name="plan_to_title">Şu istasyona:</string>
+    <string name="plan_to_pick">Seçim yapın →</string>
+    <string name="plan_extra_title">Şu istasyonda da:</string>
+    <string name="plan_add_stop">Durak ekle →</string>
+    <string name="plan_remove_stop">Kaldır</string>
+    <string name="plan_station_value">%1$s · %2$s →</string>
+    <string name="plan_nearest_not_found">Yakınınızda bu hatta bir istasyon bulunamadı. Başlangıç istasyonunu seçin.</string>
+    <string name="plan_location_unavailable">Konumunuz alınamadı. Başlangıç istasyonunu seçin.</string>
+    <string name="line_chip_marmaray">Marmaray</string>
+    <string name="line_chip_yht">YHT</string>
+    <string name="line_chip_baskentray">Başkentray</string>
+    <string name="station_via_marmaray">Marmaray Hattı üzerinden</string>
+    <string name="station_via_yht">İstanbul Ankara Yüksek Hızlı Treni üzerinden</string>
+    <string name="station_via_baskentray">Başkentray üzerinden</string>
 </resources>

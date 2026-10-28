@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Station sheet, Figma "Best Designs" 624:317 (selectionb): not a page, it opens over
+    the journey plan screen. Black, 20dp top corners, 46.5% of the screen height
+    (top at 456/852; set in StationPickerSheet). Handle 75x4 at +17, chips at +42
+    (30dp tall, 12/10dp apart), list at +97 with 52dp rows 11dp apart.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_ds_sheet"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="75dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="17dp"
+        android:background="@drawable/bg_ds_sheet_handle" />
+
+    <LinearLayout
+        android:id="@+id/chipsRow"
+        android:layout_width="wrap_content"
+        android:layout_height="30dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="21dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/chipMarmaray"
+            style="@style/Widget.Marmaroty.LineChip"
+            android:text="@string/line_chip_marmaray" />
+
+        <TextView
+            android:id="@+id/chipYht"
+            style="@style/Widget.Marmaroty.LineChip"
+            android:layout_marginStart="12dp"
+            android:text="@string/line_chip_yht" />
+
+        <TextView
+            android:id="@+id/chipBaskentray"
+            style="@style/Widget.Marmaroty.LineChip"
+            android:layout_marginStart="10dp"
+            android:text="@string/line_chip_baskentray" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/stationList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="25dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="27dp"
+        android:paddingEnd="24dp" />
+
+</LinearLayout>
