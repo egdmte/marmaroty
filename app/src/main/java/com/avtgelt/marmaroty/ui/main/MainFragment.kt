@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -19,6 +20,7 @@ import com.avtgelt.marmaroty.SavedJourneyAdapter
 import com.avtgelt.marmaroty.data.AppData
 import com.avtgelt.marmaroty.data.SavedJourney
 import com.avtgelt.marmaroty.service.JourneyService
+import com.avtgelt.marmaroty.ui.journey.JourneyPlanFragment
 import com.avtgelt.marmaroty.ui.journey.JourneyTrackingActivity
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
@@ -47,6 +49,15 @@ class MainFragment : Fragment() {
         if (navigateTo == "emergency_setup") {
             activity?.intent?.removeExtra("navigate_to")
             findNavController().navigate(R.id.emergencySetupFragment)
+        }
+        // The chat bot's "start_journey" push: "Nereye?" with both stations filled in
+        if (navigateTo == "journey_plan") {
+            val intent = activity?.intent ?: return
+            val keys = listOf(JourneyPlanFragment.ARG_PREFILL_START, JourneyPlanFragment.ARG_PREFILL_TARGET, JourneyPlanFragment.ARG_PREFILL_LINE_ID)
+            val args = bundleOf(*keys.map { it to intent.getStringExtra(it) }.toTypedArray())
+            intent.removeExtra("navigate_to")
+            keys.forEach { intent.removeExtra(it) }
+            findNavController().slideTo(R.id.journeyPlanFragment, args = args)
         }
     }
 
@@ -103,8 +114,8 @@ class MainFragment : Fragment() {
 
         viewModel.navigateToCreateJourney.observe(viewLifecycleOwner) { navigate ->
             if (navigate) {
-                // The redesigned "Nereye?" screen lives in the home tab. CreateJourneyActivity
-                // stays only for the FCM "start_journey" notification (PREFILL_* extras).
+                // The redesigned "Nereye?" screen lives in the home tab (the chat bot's
+                // "start_journey" push opens it too, through navigate_to=journey_plan).
                 viewModel.onCreateJourneyNavigated()
                 if (findNavController().currentDestination?.id == R.id.mainFragment) {
                     findNavController().slideTo(R.id.journeyPlanFragment)

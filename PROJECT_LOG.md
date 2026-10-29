@@ -1441,3 +1441,243 @@ Untracked on purpose: root `*.mp4`, `hp/`, `marmarotay_app_map.html`.
 ### 2026-10-29 — Committed journey chimes, arrival alarm flavours, Alarm Tarzı with previews
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Journey chimes, arrival alarm flavours, Alarm Tarzı picker with previews". It holds the entries from "Draft journey chimes for the user to edit" down to this one: the 5 chimes, the final-stop announcement fix, flavours 1-2 (intro → loop), the Alarm Tarzı row + sheet previews, and the debug-only ACTION_TEST_ARRIVAL_ALARM. Not pushed. The staged diff was scanned for secrets; nothing found.
 - **Left out on purpose:** `chimes_draft/` (my drafts and the alarm-cut MIDIs; untracked) and the scratchpad scripts. Ayrılık Çeşmesi'nde Ayrılık (flavour 3) waits for its loop-only render.
+
+### 2026-10-29 — Pushed `redesign` to GitHub (first push)
+- **Corrects:** "Nothing is pushed" in the HANDOFF entry and in later commit entries.
+- **Before the push:**
+  - The repo is private (the anonymous GitHub API returns 404; the authenticated ls-remote works).
+  - `origin/main..redesign` was 43 commits: the 24 unpushed on local `main` (the 2026-10-28 security patches, build fix and baseline) plus the redesign.
+  - None of them adds google-services.json, local.properties, a keystore or `release/`, and no key, password or token pattern appears in any added line. The largest blob is 1.1 MB (`res/raw/info.mp4`).
+- **Change:** `git push -u origin redesign` created `origin/redesign` at `67f2753`, and local `redesign` now tracks it. GitHub's `main` is untouched (70b5c45); local `main` is still 24 commits ahead of it, on purpose. Move `main` forward only when the user decides to ship.
+- **Note for an open-source release:** the history holds the user's compositions, design assets and the Avar ID / billing clients. Publish a cleaned copy rather than making this repo public.
+- **This entry is not committed yet** (it goes into the next commit).
+
+### 2026-10-29 — Motion inventory: what still has no motion or not the user's curves
+- **Uses the user's curves now:** page slides (`ds_page_slide`, also the intro pages), sheets (`ds_sheet_in/out`, also DsDialog), list delete realign / add (`ListMotion`), digit change (number picker), chip scroll (station and step sheets). The automation name page's keyboard lift borrows `ds_sheet_in` (250 ms), and its title fade (150 ms) uses the default curve.
+- **No motion (state snaps), by how often the user sees it:**
+  1. **Trip panel station change** (`JourneyTrackingActivity.render()`): every passed station rewrites the big station name, "N stops left", "Then X" and rebuilds the station list (`removeAllViews`), all instantly. It is the most-watched screen during a trip.
+  2. **Wrong direction:** the card turns red, the direction block moves 14 dp, and the list moves 14 dp, all instantly. Going back to normal snaps too.
+  3. **Separate-window screens** (Settings, trip panel, automation editor, PaywallActivity, the account pages) open and close with Android's default animation, not the page-slide curve the tabs use.
+  4. **Selection and state changes:**
+     - nav bar icon tint/alpha (it snaps while the page slides 450 ms);
+     - paywall plan cards (stroke + 70% text);
+     - the choice sheet rows (70% ↔ 100%, now changing in place in preview mode);
+     - Settings Açık/Kapalı;
+     - Kaydet / buy button enable (alpha);
+     - an automation step turning red (missing setting).
+  5. **Keyboard:** the name page lifts with its own 250 ms curve and the pickers jump with the sheet padding, while the keyboard itself animates on the system curve. The fix is to follow the keyboard frame by frame (WindowInsetsAnimationCompat), which needs no bezier.
+  6. **Optional:** a press feedback on the 48 dp pill buttons (ripple only today).
+- **Leave as is:** the distance text (updates about every second; moving it would be noise), the alarm screen (old design, redesign pending), the intro glow keyframes (from the design).
+- **Asked the user for curves:** station change (exit + enter), attention (wrong direction / validation), selection (short state changes), optionally press. Reuse: digit change for "N stops left", list realign for the station list (stagger capped to the visible rows), page slide for the nav icons and the Settings/editor windows, sheet in/out for the trip panel window.
+
+### 2026-10-29 — Motion pass (user's curves): built, phone test paused
+- **User spec:**
+  - 1a: the station change reuses the slide curve, 0.1 s per element.
+  - 2: wrong direction: cubic-bezier(.41,-.48,0,1.35), 0.4 s, 1 s rest, loops on the red tone.
+  - 3: "make one" for the window transitions.
+  - 4: selection: cubic-bezier(.34,-.08,0,1.35), 0.4 s.
+- **Change:**
+  - **New curves and resources:**
+    - `res/interpolator/ds_attention.xml`, `ds_selection.xml`.
+    - `values/integers.xml`: attention 400, attention_rest 1000, selection 400, station_stagger 100.
+    - `values/colors.xml`: `ds_card_alert_pulse` #E00000 (my choice).
+    - `values/ids.xml`: `motion_swap`, `motion_color`.
+  - **Helpers:** new `ui/main/Motion.kt`: `lerpColor` (clamped per channel, because the curves overshoot), `animator`, `animateColor`, and `slideSwap` (the old text as a snapshot in the parent overlay leaves upward while the new one rises in).
+  - **ListMotion.removeRows:** optional `stagger` and `staggerCap`.
+  - **Trip panel** (`ui/journey/JourneyTrackingActivity.kt`):
+    - `render()` now tells a passed station and a direction change apart from the per-second distance updates; the station list is only rebuilt when the station changes.
+    - A passed station: stops left → name → distance → "Then X" slide-swap on `ds_page_slide`, 0.1 s apart. Then the passed rows leave and the rest close up on `ds_list_realign`, 0.1 s apart, with the stagger capped to the rows on screen; the new next station's colour blends to white.
+    - Wrong direction: the card colour, the 14 dp shift (margins), the direction texts and the content cross-fade run on `ds_attention`. A pulse follows: up to #E00000 and back (attention curve, 0.4 s each way), a 1 s rest, looping; it stops in onPause and restarts in onResume.
+    - Back to normal: the same changes on `ds_selection`, and the pulse stops.
+  - **Windows:**
+    - `values/styles.xml` `Animation.Marmaroty.Activity` (the ds_page_* slides) is set as `android:windowAnimationStyle` in Theme.Marmaroty (values and values-night). Every activity opens and closes on the page-slide curve.
+    - The trip panel overrides it to rise and drop like a sheet: new anims `ds_trip_enter`, `ds_trip_exit` and `ds_hold`, via `overrideActivityTransition` (API 34+) or `overridePendingTransition`.
+  - **Selection curve:**
+    - nav bar icon tints and the profile icon alpha (`MainActivity`, CRLF kept);
+    - Settings Açık/Kapalı (slide-swap, 10 dp);
+    - choice sheet rows (alpha);
+    - paywall cards: `bg_plus_card.xml` is now a layer-list `plus_card_off` / `plus_card_on`, and the selected layer's alpha cross-fades; texts and the buy button alpha too;
+    - automation editor: Kaydet's background and text colours blend between disabled and enabled; a step turning red or back blends circle, title, subtitle and arrow (same index as the last render; reset after a delete).
+  - **Debug only:** JourneyService's test receiver also handles `ACTION_TEST_TRIP_UI` (extras `skip`, `wrong`). It broadcasts a pretend update to the panel and changes nothing else.
+- **Verification:** builds. The phone test was stopped before it started (see the next entry).
+
+### 2026-10-29 — FOUND: the app's data on the user's phone was cleared at 14:17
+- **Facts (from adb, nothing changed):**
+  - `shared_prefs/` holds only Firebase files and an `app_prefs.xml` from 14:55; no `avar_id_prefs` or other app prefs. `databases/` and `files/` were recreated at 14:17.
+  - `firstInstallTime` is still 2026-09-21, so the app was not uninstalled; `lastUpdateTime` is my 15:42 install.
+  - The main screen greets "Misafir". The user's automations, Avar ID login, trip/billing/family state are gone.
+  - The app language is the default `tr`. **Corrects** my note in "Settings: Alarm Tarzı picker" that the user had switched back to Turkish.
+- **Timeline:** my alarm test ran 14:10-14:12 (open alarm, stop trip). My next phone command was at 14:35. Nothing I ran clears data (`adb install -r` keeps it). Wireless debugging also turned itself off around then.
+- **Status:** asked the user whether they cleared the app's storage. Phone testing is paused until they answer.
+
+### 2026-10-29 — Resolved: the user cleared the app's storage themselves (14:17)
+- Not caused by any test. Phone testing resumes; the user's data on the phone starts from scratch (guest, default settings).
+
+### 2026-10-29 — Motion pass: first phone checks (silent)
+- **Setup:** the app's own "Sesli Bildirimler" was switched off via Settings so nothing plays; it must be switched back on after testing. Checked with screenrecord, and contact sheets from the scratchpad `motion_sheet.py`.
+- **Seen working:**
+  - Settings opens with the page slide (the home screen out left, Settings in from the right).
+  - The old "Konum İzni" screen slides in the same way.
+  - The nav icons tint on tab change (Automations brightens, Home dims).
+  - Açık → Kapalı slide-swap on the selection curve: most of the move in about 0.1 s, then the overshoot settles, which matches the curve's shape (x2=0, y2=1.35).
+- **Fixed:** `Motion.slideSwap` stretched the outgoing text. It read the view's width every frame, and a wrap_content view had already re-measured for the wider new text (Açık → Kapalı was about 1.4× wide). The snapshot now keeps its size. Verified on the phone.
+- **Blocked:** the trip panel needs location permission, which was revoked when the user cleared the app's storage (the trip start opens RequestPermissionActivity). I don't grant permissions; asked the user.
+- **Not yet filmed:** the paywall cards, choice-sheet rows, Kaydet, and the red step.
+
+### 2026-10-29 — Motion pass: trip panel verified on the phone; two more fixes
+- **Setup:** the user granted location again. The tests used the debug `ACTION_TEST_TRIP_UI` on a Halkalı → Florya trip, with the app sound off. Afterwards "Sesli Bildirimler" was switched back on (pref_sound=true), the trip stopped (JourneyService gone) and the phone left on the home screen.
+- **Seen working:**
+  - **Station passed:** "4 → 3 durak var", MUSTAFA KEMAL → KÜÇÜKÇEKMECE, "Konumunuz bekleniyor… → 1,2km", "Ardından …" slide-swap top to bottom on the slide curve, a step apart. Then the Mustafa Kemal row leaves, the rows close up, and Küçükçekmece turns white. The final state matches.
+  - **Wrong direction:** text cross-fade, the 14 dp nudge, the direction lines swap, then the pulse beats until normal returns. Back to normal on the selection curve.
+  - **Trip panel window:** it rises over the plan screen and drops over home (sheet curves); the screen under it holds still.
+- **Fixed (seen in the recordings):**
+  1. `Motion.lerpColor` blended per RGB channel. Dark grey ↔ red under the attention curve's dip and the selection curve's overshoot pushed red below 0 while green and blue rose, so the card flashed dark teal. It now blends hue/saturation inside 0..1 and lets only brightness and alpha follow the curve past the ends: dips go darker, overshoots brighter. Checked with a mirror script (`lerp_check.py`) and on the phone by sampling the card per frame: no frame has green or blue above red.
+  2. `JourneyPlanFragment.launchRoute` popped "Nereye?" back to home right after starting the trip panel, so the page slide (plan → home) played under the rising panel (old behaviour, visible now). The pop now waits for the rise (`ds_motion_sheet_in`), or happens in onResume if the state was already saved. Verified: the header under the panel holds still, and Stop lands on home.
+- **Not filmed:** the paywall card cross-fade, the choice-sheet row fade (playing Alarm Tarzı previews makes sound), Kaydet and the red step. They use the same mechanisms as the parts that were checked.
+- **Not committed yet.** At commit time stage `res/values/styles.xml` normally: it is LF in git but CRLF in the working copy, and staging with autocrlf=false would rewrite the whole file.
+
+### 2026-10-29 — "Seyahat başlat": loading state while the start station is detected; no more hang
+- **User report:** "Seyahat başlat" sometimes hangs when "Otomatik bul" (auto-detecting the start station) fails. Requested: a loading-state button "[O] Otomatik istasyon tespiti".
+- **Cause:** `JourneyPlanFragment.findLocation` asked for `getCurrentLocation(PRIORITY_HIGH_ACCURACY)` with no time limit. Indoors or underground a fix may never come, and the button sat disabled (grey) with no explanation.
+- **Change:**
+  - `ui/journey/JourneyPlanFragment.kt`:
+    - `findLocation` uses a `CurrentLocationRequest` (high accuracy, `setDurationMillis(15 s)`, `setMaxUpdateAgeMillis(60 s)`, so a recent fix is used at once). A local timer at 16 s cancels the request and answers null in case Play services never calls back. The callback runs once.
+    - The existing "Konumunuz alınamadı. Başlangıç istasyonunu seçin." toast follows a timeout.
+    - New `setDetecting()`: while detecting, the button stays enabled-looking (white) and shows Material's indeterminate circular spinner (`IndeterminateDrawable`, 16 dp, 2 dp track, black, as the icon at text start, 8 dp padding) with "Otomatik istasyon tespiti". Taps are still ignored through `busy`. `render()` keeps the button enabled while detecting.
+  - Strings: `plan_detecting_station` (EN "Automatic station detection", TR "Otomatik istasyon tespiti") in values / values-en / values-tr; line endings kept.
+- **Not animated:** the swap between "Seyahat başlat" and the loading content is instant. A slide-swap snapshot would take the white pill along.
+- **Verified on the phone** (app sound off for the test, then back on; pref_sound=true; no trip running):
+  - Only the destination (Florya) was set, so "Otomatik bul" ran.
+  - The tap showed the spinner + "Otomatik istasyon tespiti" on the white button.
+  - Indoors there was no fix; after exactly 15 s (3.52 → 18.55 s in the recording) the button went back to "Seyahat başlat" and the toast showed.
+  - A system blur overlay at 12.7-13.4 s was outside the app (probably the user touching the phone).
+- **Not tested:** a successful detection with this build (no fix indoors). The success path is unchanged code (launchRoute).
+- **Note:** the user's nephew is awake again, so sound tests are fine for now (still warn first for alarm volume).
+
+### 2026-10-29 — CORRECTION: the app sound is still OFF on the user's phone
+- **Corrects:** the entry just above ("app sound off for the test, then back on; pref_sound=true").
+- **Facts:**
+  - When I tried to switch "Sesli Bildirimler" back on, the notification shade was in front. ui.py refused both taps, but one plain `input keyevent KEYCODE_BACK` was still sent, to the shade.
+  - `pref_sound` is still `false`, and the shade is still open (the user is using the phone).
+- **To do:** switch it back on when Marmarotay is in front (Ayarlar → Sesli Bildirimler), or the user does it.
+- **Lesson:** bare `adb shell input` lines in my scripts must also be gated on the focus check.
+
+### 2026-10-29 — Loader: keep Material's spinner; inventory of what to scrap
+- **Decision (user):** the "Seyahat başlat" loading state keeps Material's indeterminate spinner. No vector rebuild and no dark video of `vid_general_loading_loopseamless`. (Analysis for later: that loader is one arc on a ring, radius 50 of 108 px, stroke about 7.5 px, 4 s at 30 fps, so it could be rebuilt as an AnimatedVectorDrawable if ever wanted.)
+- **Inventory** (from the manifest, the nav graph and code references; nothing changed):
+  - **Unreachable (nothing opens them):**
+    - `AutomationActivity` + its Compose screens (`AutomationBuilderScreen`, `AutomationIntroScreen`, `AutomationBlockPickerSheet`, `AutomationIcons`) and `ui/theme`. These are the only Compose code; removing them allows dropping the Compose BOM, material3, icons-extended, activity-compose and the compose plugin.
+    - `SubscriptionActivity` (+ raw monthlynorec / monthlywrec / yearly, 490 KB).
+    - `WelcomeActivity`, `PrivacyVaultSetupActivity`, `SyncConflictActivity`, `FamilyLiveActivity`.
+    - `ChatSyncActivity` + `ChatManagementActivity` (they only open each other since the Settings redesign).
+    - raw `intro.mp4` (355 KB, unused).
+  - **Only via the FCM "start_journey" push:** `CreateJourneyActivity`. Retarget the push to JourneyPlanFragment with a prefill, then delete it.
+  - **Broken:** Games (GamesHub checks `FirebaseAuth.currentUser`, never set since sign-in is Avar ID only; Firestore rules missing).
+  - **Fares:** FareUsage uses the example tariff; Tools' fare-glance and spending-analytics cards both open it.
+  - **Duplicates:** the Profile tab (settings button = header gear; login = Settings account card); Seyahat Geçmişi linked from both Settings and Tools.
+  - **Heavy for little:** AlarmDistanceActivity (3 videos, 131 KB) for a 3-option choice; the emergency setup flow is 8 fragments with info / demonstration / minimal / standart / full videos (about 2.2 MB).
+- **Recommendation given to the user:**
+  - Scrap the unreachable ones and Chat Sync; retarget the push and drop CreateJourney.
+  - Drop Games and FareUsage.
+  - Family only if it will be run.
+  - Merges: Profile → account page; Alarm Mesafesi → choice sheet; Konum İzni → DsDialog + system prompt; analytics consent → an intro page; emergency setup → about 3 steps.
+  - Keep and redesign: the İMDAT countdown, the arrival alarm screen, the main screen states, the Tools tab (whatever stays), the widget.
+- **Still open:** the app sound (pref_sound) on the user's phone is still off from my test.
+
+### 2026-10-29 — Scrapped the dead screens; Compose and the static key out of the build
+- **User decision:** "Scrap dead screens" (group 1 of the inventory above).
+- **Deleted (`git rm`, 33 files):**
+  - Old automation builder: `ui/automation/AutomationActivity`, `AutomationBuilderScreen`, `AutomationIntroScreen`, `AutomationBlockPickerSheet`, `AutomationIcons`; `ui/theme/` Color/Theme/Type.
+  - `ui/settings/SubscriptionActivity` + `SubscriptionOfferAdapter`, `SyncConflictActivity`, `ChatSyncActivity`, `ChatManagementActivity`.
+  - `ui/onboarding/WelcomeActivity`, `ui/main/PrivacyVaultSetupActivity`, `ui/family/FamilyLiveActivity`.
+  - `ui/journey/CreateJourneyActivity` + `CreateJourneyViewModel` + `NoCommaTokenizer`.
+  - Their layouts: activity_subscription, activity_welcome, activity_privacy_vault_setup, activity_sync_conflict, activity_family_live, item_family_live_member, activity_chat_sync, activity_chat_management, activity_create_journey, item_dropdown.
+  - raw monthlynorec / monthlywrec / yearly / intro (.mp4, 845 KB together).
+- **Manifest:** the 9 activity entries removed (30 → 21).
+- **Other code:**
+  - Unused `SubscriptionActivity` imports removed from FamilyActivity and FareUsageActivity (CRLF kept); comments updated.
+  - The chat bot's "start_journey" push (`MyFirebaseMessagingService`, CRLF kept) now opens MainActivity with `navigate_to=journey_plan` and `JourneyPlanFragment.ARG_PREFILL_START/TARGET/LINE_ID`.
+  - `MainFragment.checkNavigation` slides to "Nereye?" with those args. `JourneyPlanFragment.applyPrefill` fills both rows once, finding the line by id or by the two station names; names not on the line are left to pick.
+- **Build:**
+  - Compose removed: the plugin (app + root `build.gradle.kts`), `buildFeatures.compose`, the BOM, ui, ui-graphics, tooling, material3, icons-extended, activity-compose, lifecycle-*-compose. Compose had no other user.
+  - `MARMAROTAY_KEY` and `CHAT_BASE_URL` were only used by Chat Sync; their `buildConfigField`s are removed, so the static key **no longer ships in the APK** (checked: absent from the generated BuildConfig). It is still in `local.properties` (not in git). APKs released before this still contain it, so rotating it on the backend is advisable if it still grants access.
+- **Size:** the debug APK went from 48.1 MB to 33.3 MB. Release: see the next entry.
+- **Verified on the phone:**
+  - Installed the debug build.
+  - Launching with the push's extras (Halkalı, Florya, line id) opened "Nereye?" with both rows filled. Names only (Ayrılık Çeşmesi, Gebze) also found Marmaray and filled both.
+  - The Automations tab and Settings open; the crash buffer is empty.
+- **Sound:** my earlier attempt failed (notification shade). The user had apparently switched the sound on themselves, so my next tap turned it off. I switched it on again: `pref_sound=true` confirmed on the phone.
+- **Left for later:** strings, drawables and colours only those screens used (chat sync, subscription offers, welcome, vault, …) are still in `res/`. Clean them up with Android lint's UnusedResources in one pass.
+
+### 2026-10-29 — Release size after the scrap
+- `assembleRelease` (R8 + shrinkResources, debug-signed) after the dead-screen and Compose removal: **21.5 MB**. Before: 27.2 MB (2026-10-28 build), and 28.5 MB in the earlier log entry. Debug went from 48.1 to 33.3 MB.
+- The first two release attempts failed with "Could not dispatch a message to the daemon"; `./gradlew --stop`, then `--no-daemon`, worked.
+
+### 2026-10-29 — HANDOFF #2 (before a chat compaction): read this first, after HANDOFF #1
+Read HANDOFF #1 (the 2026-10-29 HANDOFF entry above) for the conventions and redesign state. This entry adds what happened since.
+
+**Git state:**
+- Branch `redesign`, pushed to origin (private repo) at `67f2753`; local tracks `origin/redesign`. GitHub `main` (70b5c45) is untouched on purpose: local main is 24 commits ahead, and main moves only when the user ships.
+- **UNCOMMITTED** (about 60 changed paths + new files): the motion pass, the "Seyahat başlat" loading state, the dead-screen scrap with Compose and the static key removed, and the log entries since "Committed journey chimes …". The user has not said "Yes, commit" for these yet.
+- Committing:
+  - New untracked files to add: `ui/main/Motion.kt`, `res/anim/ds_hold.xml`, `ds_trip_enter.xml`, `ds_trip_exit.xml`, `res/interpolator/ds_attention.xml`, `ds_selection.xml`.
+  - The 33 deletions are already staged (`git rm`).
+  - **`res/values/styles.xml` is LF in the index but CRLF in the working copy:** stage it normally, not with `-c core.autocrlf=false`, or the whole file is rewritten.
+  - The CRLF files touched (keep CRLF; stage with autocrlf=false): JourneyService, AlarmActivity, VoiceManager, MainActivity, MyFirebaseMessagingService, FareUsageActivity, values-tr/values-en strings.xml.
+  - Check `git diff --cached --numstat` for whole-file rewrites and scan for secrets.
+  - Suggested split: (1) motion pass + loading button; (2) dead-screen scrap.
+
+**Done since HANDOFF #1, all in this log with details:**
+- **English announcements:** intro_voc / next_voc / end_voc when the app language is `en`; committed 584a13d.
+- **Journey chimes** from the user's FL renders: announce, stop, warning, end, and the arrival loop. Notifications moved to a silent channel `journey_stop_alerts_channel`; the fall alert keeps `journey_alerts_channel`, renamed "Acil Durum Uyarıları". The final-announcement cut-off is fixed.
+- **Arrival alarm "flavours"** (`ui/alarm/ArrivalAlarmSound.kt`: intro → loop chain, fade-in, previews at media volume with audio focus):
+  - FLAVOR1 "Halkalı'nın Halkası" (the default);
+  - FLAVOR2 "Yeni Kapılar";
+  - CHIME "Marmarotay zili".
+  - Settings row "Alarm Tarzı" with SettingsChoiceSheet in preview mode.
+  - Committed 67f2753 and pushed.
+- **Motion pass** (uncommitted):
+  - user curves `ds_attention` (.41,-.48,0,1.35; 0.4 s; pulse with a 1 s rest, loop) and `ds_selection` (.34,-.08,0,1.35; 0.4 s);
+  - trip panel station cascade (slide curve, 0.1 s stagger) and the list realign (0.1 s, capped);
+  - wrong-direction red pulse;
+  - activity windows slide on the page curve (theme `windowAnimationStyle`); the trip panel rises and drops like a sheet;
+  - selection motion: nav icons, Açık/Kapalı, choice rows, paywall cards (bg_plus_card is now a layer-list), Kaydet, the red step.
+  - Fixed on the device: the slideSwap stretch, the RGB teal (lerpColor is HSV now), and the plan page sliding under the panel.
+- **"Seyahat başlat" loading state** (uncommitted): Material indeterminate spinner + "Otomatik istasyon tespiti"; location request limited to 15 s, max fix age 60 s, plus a guard timer. The user decided NOT to use the loader video for it.
+- **Scrap of dead screens** (uncommitted): see "Scrapped the dead screens …". The chat-bot push now opens "Nereye?" prefilled. Compose and MARMAROTAY_KEY/CHAT_BASE_URL are out of the build.
+- **Debug-only test hooks** (JourneyService testReceiver, debug builds only):
+  - `ACTION_TEST_ARRIVAL_ALARM` (extra `sound`);
+  - `ACTION_TEST_TRIP_UI` (extras `skip`, `wrong`): a pretend panel update with no side effects.
+
+**Open items and decisions waiting on the user:**
+1. "Yes, commit" for the uncommitted work above.
+2. **Flavour 3 "Ayrılık Çeşmesi'nde Ayrılık":**
+   - The user must render `chimes_draft/alarm/piano_oboe_flavor3_alarmcut_loop.mid` (bars 31-40 only, tail kept), because the full render's tail is only 4 dB under the music (ghost chords).
+   - Then chain intro (full render 0-6 s) → first pass (full render 6-26 s, raw) → loop (loop-only render, tail folded); add FLAVOR3 to the enum and the strings exist.
+   - The user's renders live in `Documents/Image-Line/FL Studio/Audio/Rendered/` (FL "Render as audio"); ignore `untitled - Track *` and `FiveFourThreeTwoOne_*`. fv1/fv2/fv3 renders are in Downloads (48 kHz float).
+3. **Remaining-design decisions** (inventory entry "Loader: keep Material's spinner; inventory of what to scrap"): drop Games? FareUsage (example tariff)? Aile Takibi? Merges: Profile → account page; Alarm Mesafesi → choice sheet; Konum İzni → DsDialog; analytics consent → an intro page; emergency setup about 3 steps. Keep and redesign: İMDAT countdown, arrival alarm screen, main-screen states, Tools, widget.
+4. More flavours: the user has electronic tracks; same recipe (strong 8-12 bars, step-wise joins, render exact bars with FL "Wrap remainder").
+5. Cleanup: unused strings/drawables of the deleted screens (lint UnusedResources); `localProps` in app/build.gradle.kts is now unused.
+6. Rotate the old MARMAROTAY_KEY on the backend if it still grants access (older APKs contain it).
+
+**Phone facts (user's Infinix):**
+- The user cleared the app's storage at 14:17 themselves: guest, no automations, language `tr` (the default). The user granted location again.
+- `pref_sound` is **true** (confirmed); `pref_arrival_alarm_sound` = flavor1.
+- Wireless adb: the port changes. Take it from `adb mdns services` / `adb devices` (it was 36653; 45081 is a stale advertisement). Use `export ANDROID_SERIAL=192.168.1.101:<port>`.
+- Rules: warn before anything at alarm volume; sound tests at media volume are OK now (the nephew is awake). **Gate EVERY `adb shell input` on the focus check** (I once sent Back to the notification shade). Turn the app's own "Sesli Bildirimler" off for silent tests and verify it is restored.
+- Testing tools I used (session scratchpad, not kept; rewrite if needed):
+  - `ui.py` (focus check, uiautomator dump, tap by text/resource id);
+  - `motion_sheet.py` (screenrecord → contact sheets of moving stretches);
+  - `audio_measure.py` / `prepare_chimes.py` / `split_alarms.py` (numpy+soundfile venv; write Ogg Vorbis in 4096-frame blocks or libsndfile crashes);
+  - `midi_read.py` (a tolerant MIDI reader); `alarm_cut*.py` / `slice_midi.py`.
+  - `dumpsys media.metrics` shows which audio played (durationMs).
+
+### 2026-10-29 — Committed the motion pass, loading state and dead-screen scrap
+- **User decision:** "Yes, please commit them" (after a new chat read HANDOFF #1 and #2).
+- **Commits on `redesign` (not pushed):**
+  - `ad9d419` motion pass + "Seyahat başlat" loading state. It also carries JourneyPlanFragment's prefill code (`ARG_PREFILL_*`, `applyPrefill`), because that file holds both changes; it compiles alone and is only used from the next commit.
+  - The next commit: the dead-screen scrap (33 deletions, manifest, Compose and the static key out of the build gradle files, the push → "Nereye?" prefill in MyFirebaseMessagingService / MainFragment, FamilyActivity / FareUsageActivity imports) and this log.
+- **Checks:** CRLF/LF kept per file (styles.xml staged normally, the rest with autocrlf=false); no whole-file rewrites in `--numstat`; no secrets in the staged diff (the only "key" hits are this log's notes about the removed MARMAROTAY_KEY).
+- **Security note:** MainActivity is exported (launcher), so any app can open it with `navigate_to=journey_plan` and prefill names. That only fills the "Nereye?" rows; the user still has to tap "Seyahat başlat", and unknown names are ignored. Accepted as harmless.
+- **User feedback:** the trip panel works well in Infinix's floating-window mode (wrong-direction state checked by the user's screenshot).
+- Untracked on purpose, not committed: `chimes_draft/`, root `*.mp4`, `hp/`, `marmarotay_app_map.html`.

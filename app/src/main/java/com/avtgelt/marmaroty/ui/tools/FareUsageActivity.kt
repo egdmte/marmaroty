@@ -21,7 +21,6 @@ import com.avtgelt.marmaroty.data.BillingRepository
 import com.avtgelt.marmaroty.data.FareCalculator
 import com.avtgelt.marmaroty.data.local.AppDatabase
 import com.avtgelt.marmaroty.data.local.JourneyLog
-import com.avtgelt.marmaroty.ui.settings.SubscriptionActivity
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

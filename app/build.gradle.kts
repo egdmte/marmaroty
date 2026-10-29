@@ -7,7 +7,6 @@ plugins {
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
     id("com.google.firebase.firebase-perf")
-    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 // local.properties'ten güvenli key okuma
@@ -31,12 +30,11 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
 
-        // API anahtarları BuildConfig'e taşındı — APK'da obfuscated olarak bulunur
-        buildConfigField("String", "MARMAROTAY_KEY", "\"${localProps["MARMAROTAY_KEY"] ?: ""}\"")
+        // MARMAROTAY_KEY and CHAT_BASE_URL were only for Chat Sync (removed 2026-10-29); the static
+        // key no longer ships in the APK. local.properties may still hold them.
         // "play": the full, de-sanitized build (Play dependencies). An F-Droid build (sanitized, the
         // basic trip app only, user plan 2026-10-29) would set "fdroid"; Settings shows which.
         buildConfigField("String", "DISTRIBUTION", "\"play\"")
-        buildConfigField("String", "CHAT_BASE_URL", "\"${localProps["CHAT_BASE_URL"] ?: "https://api.avartech.net/api"}\"")
     }
 
     buildTypes {
@@ -67,7 +65,6 @@ android {
         viewBinding = true
         dataBinding = true
         buildConfig = true
-        compose = true
     }
 
     lint {
@@ -163,16 +160,5 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
 
-    // Jetpack Compose
-    val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
-    implementation(composeBom)
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.activity:activity-compose:1.9.3")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    // Jetpack Compose was removed on 2026-10-29 with the old automation builder, its only user
 }

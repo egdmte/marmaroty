@@ -9,7 +9,8 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.avtgelt.marmaroty.R
-import com.avtgelt.marmaroty.ui.journey.CreateJourneyActivity
+import com.avtgelt.marmaroty.ui.journey.JourneyPlanFragment
+import com.avtgelt.marmaroty.ui.main.MainActivity
 import com.avtgelt.marmaroty.data.EmergencyContactRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ktx.firestore
@@ -54,7 +55,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     /**
      * Bot'tan gelen yolculuk başlatma isteğini tıklanabilir bildirim olarak gösterir.
-     * Kullanıcı bildirime tıklayınca CreateJourneyActivity açılır ve alanlar otomatik doldurulur.
+     * Kullanıcı bildirime tıklayınca "Nereye?" sayfası açılır ve duraklar otomatik doldurulur.
+     * [cityId] is no longer needed: the line id (or the two station names) finds the line.
      */
     private fun showJourneyStartNotification(
         start: String,
@@ -74,12 +76,14 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             notificationManager.createNotificationChannel(channel)
         }
 
-        val intent = Intent(this, CreateJourneyActivity::class.java).apply {
+        // Opens the redesigned "Nereye?" page with both stations filled in (MainFragment reads
+        // navigate_to; the old CreateJourneyActivity is gone, 2026-10-29)
+        val intent = Intent(this, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            putExtra("PREFILL_START", start)
-            putExtra("PREFILL_TARGET", target)
-            putExtra("PREFILL_LINE_ID", lineId)
-            putExtra("PREFILL_CITY_ID", cityId)
+            putExtra("navigate_to", "journey_plan")
+            putExtra(JourneyPlanFragment.ARG_PREFILL_START, start)
+            putExtra(JourneyPlanFragment.ARG_PREFILL_TARGET, target)
+            putExtra(JourneyPlanFragment.ARG_PREFILL_LINE_ID, lineId)
         }
 
         val pendingIntent = PendingIntent.getActivity(

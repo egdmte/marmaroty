@@ -17,7 +17,6 @@ import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.data.BillingRepository
 import com.avtgelt.marmaroty.data.FamilyRepository
-import com.avtgelt.marmaroty.ui.settings.SubscriptionActivity
 import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch

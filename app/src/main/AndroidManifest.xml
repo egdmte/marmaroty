@@ -6,7 +6,6 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="com.android.vending.BILLING" />
 
-
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -25,7 +24,6 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature
@@ -85,17 +83,7 @@
        
 
         <activity
-            android:name=".ui.main.PrivacyVaultSetupActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
             android:name=".ui.main.AnalyticsConsentActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
-            android:name=".ui.journey.CreateJourneyActivity"
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 
@@ -151,10 +139,6 @@
             android:name=".ui.automation.AutomationEditorActivity"
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-        <activity
-            android:name=".ui.automation.AutomationActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 
         <activity
             android:name=".ui.game.DailyChallengeActivity"
@@ -177,18 +161,9 @@
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 
         <activity
-            android:name=".ui.settings.SyncConflictActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
             android:name=".ui.plus.PaywallActivity"
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar" />
-        <activity
-            android:name=".ui.settings.SubscriptionActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 
         <activity android:name=".ui.onboarding.RequestPermissionActivity"
             android:exported="false"
@@ -206,21 +181,6 @@
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar" />
 
-        <activity android:name=".ui.onboarding.WelcomeActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"
-            />
-
-        <activity
-            android:name=".ui.settings.ChatSyncActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
-            android:name=".ui.settings.ChatManagementActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar" />
-
         <activity
             android:name=".ui.emergency.FallAlertActivity"
             android:exported="false"
@@ -229,11 +189,6 @@
 
         <activity
             android:name=".ui.family.FamilyActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar" />
-
-        <activity
-            android:name=".ui.family.FamilyLiveActivity"
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar" />
 
