@@ -1023,4 +1023,6 @@
     <!-- Dialogs (redesign) -->
     <string name="dlg_delete_account_msg">Your account and all its data will be deleted for good. Enter your password to confirm.</string>
     <string name="dlg_save">Save</string>
+    <string name="stg_alarm_flavor">Alarm flavor</string>
+    <string name="alarm_flavor_chime">Marmarotay chime</string>
 </resources>

@@ -14,6 +14,7 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import androidx.core.app.ActivityCompat
@@ -50,10 +51,18 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         const val EXTRA_WRONG_DIRECTION = "extra_wrong_direction"
 
         const val CHANNEL_ID = "journey_channel"
+        // Since the journey chimes, only the fall alert uses this (sounding) channel
         const val CHANNEL_ALERTS_ID = "journey_alerts_channel"
+        // Stop, wrong-direction, resync and arrival notifications: silent, because the chimes
+        // play through the VoiceManager queue instead (a channel's sound can't be changed later)
+        const val CHANNEL_STOP_ALERTS_ID = "journey_stop_alerts_channel"
         const val NOTIFICATION_ID = 1
         const val FALL_ALERT_NOTIFICATION_ID = 5
         private const val FALL_ALERT_TIMEOUT_MS = 10 * 60 * 1000L
+        // Debug builds only (see testReceiver)
+        private const val ACTION_TEST_ARRIVAL_ALARM = "com.avtgelt.marmaroty.ACTION_TEST_ARRIVAL_ALARM"
+        // Longest wait for the final announcement before the service stops anyway
+        private const val FINAL_ANNOUNCEMENT_TIMEOUT_MS = 20_000L
 
         const val EXTRA_START_STATION = "start_station"
         const val EXTRA_TARGET_STATION = "target_station"
@@ -114,6 +123,15 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             if (intent?.action == "com.avtgelt.marmaroty.ACTION_TEST_FALL") {
                 fallDetector?.simulateFall()
             }
+            // Opens the arrival alarm without arriving, to check its sound (extra: "sound",
+            // an ArrivalAlarmSound.prefValue). Shown only, nothing is sent anywhere.
+            if (intent?.action == ACTION_TEST_ARRIVAL_ALARM) {
+                startActivity(Intent(this@JourneyService, AlarmActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    putExtra("station_name", "Test")
+                    putExtra(AlarmActivity.EXTRA_DEBUG_SOUND, intent.getStringExtra("sound"))
+                })
+            }
         }
     }
     private var isTestReceiverRegistered = false
@@ -157,7 +175,9 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         // fire a real IMDAT alert (112 call + push to every emergency contact).
         // Never register it in release builds.
         if (BuildConfig.DEBUG) {
-            val filter = IntentFilter("com.avtgelt.marmaroty.ACTION_TEST_FALL")
+            val filter = IntentFilter("com.avtgelt.marmaroty.ACTION_TEST_FALL").apply {
+                addAction(ACTION_TEST_ARRIVAL_ALARM)
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 registerReceiver(testReceiver, filter, Context.RECEIVER_EXPORTED)
             } else {
@@ -385,6 +405,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     private fun triggerWrongDirectionAlert() {
         isWrongDirection = true
+        voiceManager.playWarning()
         val manager = getSystemService(NotificationManager::class.java)
         manager.notify(4, createAlertNotification(
             getString(R.string.notif_wrong_direction_title),
@@ -442,7 +463,20 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
              tripEnded = true
              clearState()
              stopLocationUpdates()
-             stopServiceInternal()
+             // The end chime, unless the full-screen alarm (with its own looping chime) takes over
+             if (!prefs.getBoolean("pref_alarm_mode", true)) voiceManager.playTripEnd()
+             // Stopping right away released the queue, cutting the final announcement after a
+             // few ms. Wait for it to finish; the timeout covers a player that never reports
+             // back. tripEnded is false again if a new trip has started in the meantime.
+             var stopped = false
+             val stopOnce = {
+                 if (!stopped && tripEnded) {
+                     stopped = true
+                     stopServiceInternal()
+                 }
+             }
+             voiceManager.whenIdle(stopOnce)
+             Handler(Looper.getMainLooper()).postDelayed(stopOnce, FINAL_ANNOUNCEMENT_TIMEOUT_MS)
         }
     }
 
@@ -468,13 +502,14 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
             val pendingIntent = PendingIntent.getActivity(this, 100, alarmIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             
-            val builder = NotificationCompat.Builder(this, CHANNEL_ALERTS_ID)
+            // Silent channel: AlarmActivity plays the looping arrival chime
+            val builder = NotificationCompat.Builder(this, CHANNEL_STOP_ALERTS_ID)
                 .setContentTitle(getString(R.string.notif_alight_title))
                 .setContentText(getString(R.string.notif_target_reached_body, station.name))
                 .setSmallIcon(R.drawable.ic_train)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
-                .setDefaults(Notification.DEFAULT_ALL)
+                .setDefaults(Notification.DEFAULT_VIBRATE or Notification.DEFAULT_LIGHTS)
                 .setFullScreenIntent(pendingIntent, true)
                 .setAutoCancel(true)
 
@@ -553,11 +588,11 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     private fun createAlertNotification(title: String, content: String): Notification {
         val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
-        val builder = NotificationCompat.Builder(this, CHANNEL_ALERTS_ID)
+        val builder = NotificationCompat.Builder(this, CHANNEL_STOP_ALERTS_ID)
             .setContentTitle(title).setContentText(content).setSmallIcon(R.drawable.ic_train)
             .setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_ALARM).setAutoCancel(true)
         if (prefs.getBoolean("pref_vibration", true)) builder.setVibrate(longArrayOf(0, 500, 200, 500))
-        if (prefs.getBoolean("pref_sound", true)) builder.setDefaults(Notification.DEFAULT_SOUND)
+        // No notification sound: the journey chimes play through VoiceManager
         return builder.build()
     }
 
@@ -584,11 +619,18 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(NotificationManager::class.java) ?: return
             manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Yolculuk Takibi", NotificationManager.IMPORTANCE_LOW))
-            val alertChannel = NotificationChannel(CHANNEL_ALERTS_ID, "Durak Bildirimleri", NotificationManager.IMPORTANCE_HIGH).apply {
+            // Same id as before, so re-creating it only renames it
+            val alertChannel = NotificationChannel(CHANNEL_ALERTS_ID, "Acil Durum Uyarıları", NotificationManager.IMPORTANCE_HIGH).apply {
                 enableVibration(true)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
             manager.createNotificationChannel(alertChannel)
+            val stopChannel = NotificationChannel(CHANNEL_STOP_ALERTS_ID, "Durak Bildirimleri", NotificationManager.IMPORTANCE_HIGH).apply {
+                setSound(null, null)
+                enableVibration(true)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+            manager.createNotificationChannel(stopChannel)
         }
     }
 

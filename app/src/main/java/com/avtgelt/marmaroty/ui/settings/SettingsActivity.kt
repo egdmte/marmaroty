@@ -6,6 +6,8 @@ import android.content.SharedPreferences
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -30,6 +32,8 @@ import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.data.DataSharing
 import com.avtgelt.marmaroty.databinding.ActivitySettingsBinding
+import com.avtgelt.marmaroty.ui.alarm.ArrivalAlarmPlayer
+import com.avtgelt.marmaroty.ui.alarm.ArrivalAlarmSound
 import com.avtgelt.marmaroty.ui.auth.LoginActivity
 import com.avtgelt.marmaroty.ui.history.SavedJourneysActivity
 import com.avtgelt.marmaroty.ui.main.MainActivity
@@ -54,6 +58,10 @@ class SettingsActivity : BaseActivity() {
 
     /** Rows whose value text changes elsewhere (alarm distance page, language/font sheets). */
     private var distanceValue: TextView? = null
+    private var alarmSoundValue: TextView? = null
+    private val previewPlayer by lazy { ArrivalAlarmPlayer(this, preview = true) }
+    private val handler = Handler(Looper.getMainLooper())
+    private val stopPreviewLater = Runnable { previewPlayer.stop() }
     private var languageValue: TextView? = null
     private var fontValue: TextView? = null
     private val toggleRows = mutableListOf<Pair<TextView, () -> Boolean>>()
@@ -95,7 +103,25 @@ class SettingsActivity : BaseActivity() {
             val value = result.getString(SettingsChoiceSheet.RESULT_VALUE) ?: return@setFragmentResultListener
             prefs.edit().putString(key, value).apply()
             renderChoices()
+            if (key == ArrivalAlarmSound.PREF_KEY) startPreview(ArrivalAlarmSound.fromPref(value))
         }
+        supportFragmentManager.setFragmentResultListener(SettingsChoiceSheet.REQUEST_CLOSED_KEY, this) { _, _ -> stopPreview() }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        stopPreview()
+    }
+
+    /** The alarm style just picked, at media volume, for at most [PREVIEW_MS]. */
+    private fun startPreview(sound: ArrivalAlarmSound) {
+        handler.removeCallbacks(stopPreviewLater)
+        if (previewPlayer.start(sound)) handler.postDelayed(stopPreviewLater, PREVIEW_MS)
+    }
+
+    private fun stopPreview() {
+        handler.removeCallbacks(stopPreviewLater)
+        previewPlayer.stop()
     }
 
     override fun onResume() {
@@ -129,6 +155,9 @@ class SettingsActivity : BaseActivity() {
         toggleRow(binding.cardTrip, R.string.stg_fullscreen_alarm, "pref_alarm_mode", default = true)
         distanceValue = valueRow(binding.cardTrip, R.string.stg_alarm_distance, R.color.ds_settings_value_dim) {
             startActivity(Intent(this, AlarmDistanceActivity::class.java))
+        }
+        alarmSoundValue = valueRow(binding.cardTrip, R.string.stg_alarm_flavor, R.color.ds_settings_value_dim) {
+            showChoice(R.string.stg_alarm_flavor, ArrivalAlarmSound.PREF_KEY, alarmSounds(), currentAlarmSound().prefValue, preview = true)
         }
 
         toggleRow(binding.cardData, R.string.stg_diagnostics, read = { DataSharing.diagnostics(this) }) {
@@ -252,11 +281,16 @@ class SettingsActivity : BaseActivity() {
     private fun renderChoices() {
         languageValue?.text = LANGUAGES.firstOrNull { it.first == prefs.getString("language_preference", "tr") }?.second ?: LANGUAGES.first().second
         fontValue?.text = FONTS.firstOrNull { it.first == prefs.getString("font_preference", "haskoy") }?.second ?: FONTS.first().second
+        alarmSoundValue?.setText(currentAlarmSound().label)
     }
 
-    private fun showChoice(@StringRes title: Int, key: String, options: List<Pair<String, String>>, current: String?) {
+    private fun currentAlarmSound() = ArrivalAlarmSound.fromPref(prefs.getString(ArrivalAlarmSound.PREF_KEY, null))
+
+    private fun alarmSounds() = ArrivalAlarmSound.entries.map { it.prefValue to getString(it.label) }
+
+    private fun showChoice(@StringRes title: Int, key: String, options: List<Pair<String, String>>, current: String?, preview: Boolean = false) {
         if (supportFragmentManager.findFragmentByTag(SettingsChoiceSheet.TAG) != null) return
-        SettingsChoiceSheet.newInstance(getString(title), key, options, current)
+        SettingsChoiceSheet.newInstance(getString(title), key, options, current, preview)
             .show(supportFragmentManager, SettingsChoiceSheet.TAG)
     }
 
@@ -277,6 +311,8 @@ class SettingsActivity : BaseActivity() {
     companion object {
         /** AlarmDistanceActivity's default; the design marks it "(Önerilen)". */
         private const val RECOMMENDED_DISTANCE = 200
+        /** Longest preview of an alarm style; flavour 2's violin enters at 13s. */
+        private const val PREVIEW_MS = 30_000L
         private val LANGUAGES = listOf("tr" to "Türkçe", "en" to "English")
         private val FONTS = listOf("haskoy" to "Hasköy", "roboto" to "Roboto")
     }

@@ -1243,3 +1243,201 @@ Untracked on purpose: root `*.mp4`, `hp/`, `marmarotay_app_map.html`.
 
 ### 2026-10-29 — Committed English announcements
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "English station announcements when the app is in English". It holds the entries from "Phone testing now over Wi-Fi" down to this one. Not pushed. The diff was scanned for secrets; nothing found.
+
+### 2026-10-29 — Draft journey chimes for the user to edit (not in the app)
+- **Context:** the user wants chimes for the journey ("just like how we have an alarm"). Today every journey sound except the voice and İMDAT (`marmarorayalarm.mp3`) is the phone's default notification or alarm sound. `res/raw/alertnoc.mp3` is unused; the user hasn't said what it is for.
+- **Change:** generated original drafts into `chimes_draft/` at the repo root (untracked on purpose; not in `res/raw`, not used by code). Each comes as a 24-bit 44.1 kHz WAV plus a type-0 MIDI with the same notes, tempo and a GM program, so the user can audition and re-voice them in FL Studio:
+  - `sfx_journey_announce`: before each voice announcement. G5-D6-B5, vibraphone, 120 BPM, 2.6 s.
+  - `sfx_journey_arrival_loopseamless`: replaces the phone's alarm ringtone in AlarmActivity. D6-G6-B6 twice, glockenspiel, exactly 1 bar at 160 BPM (1.5 s). Rendered from 3 loops keeping the middle, so it repeats without a click.
+  - `sfx_journey_warning`: wrong direction / signal lost. A5-D#5 falling tritone twice, out of key on purpose, 120 BPM.
+  - `sfx_journey_stop`: intermediate stop / GPS resync. C6-G6, quiet (-6 dBFS).
+  - `sfx_journey_end`: trip finished/stopped. D6-B5-G5 over G4.
+  - `demo_announce_then_voice.wav`: the announce chime followed, 1.0 s later, by the English start announcement, timed like the queue.
+  - All notes sit on the 1/16 grid. The set is in G major except the warning.
+- **Tools:** synthesis + MIDI writer + checker are session-scratchpad scripts (`gen_chimes.py`, `check_chimes.py`, numpy + soundfile venv); they are not kept.
+- **Next:** the user tweaks them in FL and sends finals. Then wire them up: chime before announcements (with the voice overlap measured again), AlarmActivity's own sound, the warning/stop/end chimes in JourneyService notifications. All follow `pref_sound`.
+
+### 2026-10-29 — Decision: the user makes the final chimes in FL
+- **Decision:** the user liked the draft melodies ("not bad") but wants a better synth. They will make the final chimes in FL Studio and put them in `Downloads`. Wire up only those files; the `chimes_draft/` WAVs are reference only and must not go into `res/raw`.
+
+### 2026-10-29 — Decision: the arrival chime loops; first FL export checked
+- **Decision (the user left it to me):** the arrival sound loops until the user dismisses AlarmActivity, as the phone ringtone does today (`ringtone.isLooping = true`, vibration also loops). A one-shot chime is easy to miss with music, headphones or the phone in a pocket. For headphone users, the code will fade the volume in over the first ~10 s instead of starting at full level. The file must be one seamless loop, named `sfx_journey_arrival_loopseamless.wav` (FL render option "Wrap remainder").
+- **Checked:** `Downloads/sfx_journey_stop.wav` is the only exported file so far (32-bit float, 44.1 kHz stereo, 5.15 s). Its peak is -26.3 dBFS, about 20 dB quieter than the draft and likely too quiet as a notification sound. After about 2 s it is silent (below -87 dBFS) for about 3 s. Waiting for the other exports; nothing is wired up yet.
+
+### 2026-10-29 — Journey chimes wired in (the user's FL renders)
+- **Sources:** the user rendered the chimes with FL's "Render as audio", which writes to `Documents/Image-Line/FL Studio/Audio/Rendered/`: `Announce.wav`, `Arrive.wav`, `End.wav`, `Warning.wav` (13:06). The fifth is `Downloads/sfx_journey_stop.wav`. Ignore `untitled - Track *` and `FiveFourThreeTwoOne_Mellow male.wav` in that folder (not ours). The user changed only the synth ("old Macintosh type"); the notes are my draft MIDI. FL played the arrival MIDI at the project tempo of 120 BPM (the file said 160), so its loop is one 4/4 bar = 2.0 s.
+- **Audio prep (scratchpad script `prepare_chimes.py`, not kept):**
+  - The renders were very quiet: active RMS about -37 dB against about -13 dB for the voice files.
+  - Gain about +22 dB, to an active RMS of -16 (announce, end), -15 (warning), -14 (arrival) and -20 dB (stop, kept soft). Peaks are at most -2.5 dBFS.
+  - Tails were trimmed at -60 dB below peak, with a 60 ms fade.
+  - The arrival tail beyond 2.0 s was folded back onto bar 1 (like FL's "Wrap remainder"); the seam jump is 0.0007 vs 0.032 inside.
+  - Encoded as Ogg Vorbis into `res/raw/`: `sfx_journey_announce`, `sfx_journey_arrival_loopseamless`, `sfx_journey_warning`, `sfx_journey_stop`, `sfx_journey_end` (60-140 KB each).
+- **Code:**
+  - `util/VoiceManager.kt` (CRLF):
+    - `chimeIfIdle()` opens an announcement only when nothing is playing, so a group of clips gets one chime: announce before the trip start and the final stop, stop chime before each intermediate stop / resync.
+    - `VoiceItem.startNextAfter` lets the voice come in 1.4 s into the announce chime and 0.7 s into the stop chime, where the notes release; the long tails make an overlap value unreliable.
+    - `playWarning()`, `playTripEnd()`, `whenIdle()`.
+    - `companion playTripEndOnce()` plays a one-shot for the Stop button (the service and its queue die at once). It sets its attributes before `prepare()`.
+    - All chimes follow `pref_sound` like the voice.
+  - `service/JourneyService.kt` (CRLF):
+    - New silent channel `journey_stop_alerts_channel` "Durak Bildirimleri" (sound null, vibration on) for the stop / wrong-direction / resync / target-reached notifications and the full-screen arrival notification. A channel's sound can't be changed after creation, hence a new id.
+    - The old `journey_alerts_channel` now only carries the fall alert; it was renamed "Acil Durum Uyarıları" by re-creating it with the same id.
+    - `createAlertNotification` no longer sets `DEFAULT_SOUND`; the arrival notification uses `DEFAULT_VIBRATE | DEFAULT_LIGHTS` instead of `DEFAULT_ALL` (pre-O).
+    - Wrong direction plays the warning chime; it repeats only every further 600 m, like the notification.
+    - The end chime plays after the final announcement only when `pref_alarm_mode` is off.
+  - `ui/alarm/AlarmActivity.kt` (CRLF): the looping arrival chime replaces the phone's alarm ringtone. It uses `USAGE_ALARM`, so it is still heard in silent mode like the ringtone, and fades from 15% to 100% over 10 s for headphone users. If the file fails, it falls back to the ringtone.
+  - `ui/journey/JourneyTrackingActivity.kt`: "Stop trip" plays the end chime. It is not in `JourneyService.stopByUser()`, because MainFragment calls that whenever no journey is active, including at app start.
+- **Bug fixed along the way:** at the final stop, `handleArrival` called `stopServiceInternal()` right after queueing "son durak / please disembark + station". `onDestroy` then released the VoiceManager, so the final announcement was cut after a few ms. The service now stops when the queue is idle (`whenIdle`), with a 20 s safety timeout; the timeout does nothing if a new trip has started (`tripEnded` false).
+- **Verified on the phone** (app in English, Halkalı → Florya, then "Stop trip"): media.metrics showed announce 3253 ms → intro_voc → next_voc → station_2 → (after Stop) end 3577 ms. The voice started 1.46 s into the chime (1.4 planned), and the other gaps matched the queue rule. JourneyService stopped. `dumpsys notification` showed the new channel with sound null and vibration on, and the renamed fall-alert channel.
+- **Not verified on the device:** the arrival alarm loop and fade (AlarmActivity isn't exported, so adb can't open it; it needs a real arrival), the stop and warning chimes and the final-stop wait (they need GPS movement). The arrival loop was checked offline.
+- **Security:** no new exported components or inputs. Only fixed raw resources and existing private prefs are read; the new channel only changes sound.
+- **Not committed yet.** `chimes_draft/` (my synthesized drafts) stays untracked and is not used.
+
+### 2026-10-29 — Draft arrival alarm arrangement (for the user to render in FL)
+- **Context:** the user asked for a proper custom arrival alarm made the same way as the chimes: I arrange, they re-voice and render in FL. This is the arrival alarm only, not İMDAT. The current `sfx_journey_arrival_loopseamless` works as an alarm, but it is a 2 s chime repeated, with no build.
+- **Change:** `chimes_draft/alarm/` (untracked, not used by the app):
+  - `marmarotay_alarm.mid`: a type-1 MIDI with a tempo track plus 5 tracks, each on its own channel: Lead (ch1, GM 80 square), Arp (ch2, GM 8 celesta), Bass (ch3, GM 38), Pad (ch4, GM 48 strings), Drums (ch10).
+    - 8 bars at 120 BPM = a 16 s loop. Chords G | D/F# | Em | C | G | D/F# | C | D.
+    - The lead is the arrival hook D-G-B, so it matches the other chimes.
+    - The arrangement builds: bars 1-2 lead + driving bass; bars 3-4 add the 16th arpeggio and hats; bars 5-8 add pad, kick and clap, with a snare fill in bar 8 back into bar 1.
+    - The lead sits in octaves 6-7, which carry on phone speakers; the bass in octave 3.
+  - `marmarotay_alarm_preview_loopseamless.wav` (16.00 s; rendered 3x with the middle kept) and `marmarotay_alarm_preview_2loops.wav`. These are rough synth previews only.
+- **Verification:** all tracks parse back at exactly 32 beats. The loop wrap step is 0.092, against 0.082 at the bar-5 downbeat inside the loop, so there is no click.
+- **Open question for the user:** a Settings picker for the arrival alarm, with their own compositions (MuseScore, orchestra with a fugal piano, flavours energetic / melancholic-relaxing / upbeat) as options.
+
+### 2026-10-29 — The user's composition as an arrival alarm: review + alarm cut
+- **Input:** `Downloads/fl_ob_pno_orch_alarmtype1.mid`, the user's MuseScore export (MIDI only, no audio).
+  - Flute (ch2), oboe (ch3), bassoon (ch4), piano RH + LH (ch1). 4/4, 120 BPM, C major / A minor.
+  - 40 bars = 80 s. Every velocity is 80 (no dynamics in the export).
+- **Review (as an alarm):**
+  - Strong: the piano RH 16th motif (bars 3-8, 17-24); bars 17-24 (motif + walking bass E-C / A-G-F / D-E-C / E-D-C-B, oboe in 22-24); bars 37-40 (16ths in both hands).
+  - Weak for an alarm:
+    - it opens with its quietest bars (LH alone, A3 A3 B3);
+    - two long calm stretches, bars 9-16 (16 s) and 25-36 (24 s), where it would be missed;
+    - no dynamics;
+    - the melody sits in octave 4-5 and the bass in octave 2-3, which phone speakers barely reproduce.
+  - Verdict: very good material, not appropriate as an alarm as a whole piece.
+- **Iteration:** `chimes_draft/alarm/fl_ob_pno_orch_alarmtype1_alarmcut.mid` (untracked), made with the scratchpad scripts `midi_read.py` + `alarm_cut.py` (not kept).
+  - Only the user's own bars: 17-24 then 37-40, looping, 12 bars = 24 s. The joins resolve by step: bar 24 → 37 is B → C, bar 40 → 17 is D → E.
+  - Every original note and length is kept. Additions: the flute doubles the RH an octave up from the cut's bar 5; the bassoon doubles the LH (on the beats in the 16th section).
+  - Velocities: downbeats accented, the 37-40 section 6 hotter.
+  - Track names, channels and programs kept.
+- **Next:** the user listens and renders it. If they like the approach, the alarm picker in Settings with their flavours, one alarm cut per piece.
+
+### 2026-10-29 — Flavour 2 (piano + violin) reviewed; alarm cut made
+- **Input:** `Downloads/pia_vio_flavor2.mid` (MuseScore export).
+  - Piano RH + LH (ch4) and violin (ch1, with pizzicato/tremolo channels set up but every note arco). 4/4, 120 BPM, C major / A minor.
+  - 57 bars (about 113 s), all velocity 80.
+- **Review:**
+  - Theme in bars 13-20: violin melody over the LH 16th ostinato and an RH pulse, a 2-bar harmonic unit repeated; the strongest material.
+  - Climax in 45-47 (LH in octaves, violin up to G5-B5), with an LH fill in 48.
+  - Weak for an alarm: the intro (1-12); 21-34, 28 s without melody; 35-42, violin almost solo, the calm area; 49-57, the theme without RH, then the ending.
+- **Alarm cut:** `chimes_draft/alarm/pia_vio_flavor2_alarmcut.mid` (untracked; scratchpad script `alarm_cut2.py`, not kept).
+  - Bars 13-20 then 45-48, looping, 12 bars = 24 s. The joins copy moves the piece already makes: 20→45 = the original 44→45 (same RH); 48→13 = the original 48→49 (49 is the theme).
+  - Every original note kept. Added "Keman 2" (ch5, violin: the melody an octave up in the theme's second half, unison in the climax) and "Viyolonsel" (ch6, cello: the lowest on-beat LH note, held a beat). Velocities added, climax +8.
+  - The loop's last bar (source 48) is LH + cello only: a 2 s breath that keeps the 16th pulse.
+
+### 2026-10-29 — Flavour 2 alarm cut: the user's revision reviewed
+- **Input:** the user overwrote `Downloads/pia_vio_flavor2_alarmcut.mid` (13:52; saved from MuseScore, so there is no separate tempo track and the track indexes shift by one).
+- **Changes found, matched by track name:**
+  - Violin and Violin II now enter at beat 26 (bar 7, the A4 pickup) instead of bar 1; Violin II lost its octave-up notes in beats 16-23.
+  - Piano RH removed from bars 1-4 (it enters at bar 5); RH notes 0.25 → 0.5 beat.
+  - LH unchanged (lengths 0.248 → 0.235 beat from the re-export).
+  - The cello's 48 notes are still in the file: the user "muted" it, and a mute isn't stored in MIDI. It must stay muted in the render.
+- **Review:** the delayed violin works, especially with the app's 10 s fade-in. But inside the loop it repeats every 24 s. Each cycle then has about 10 s of LH alone (bars 1-4 + bar 12) at E2-E4, which phone speakers barely reproduce, so about 40% of the alarm would be near-silent on a phone speaker.
+- **Proposal (waiting for the user):** intro + loop from one render of the 12-bar cut (cello muted, tail kept). Intro = bars 1-4 (8 s), played once. Loop = bars 5-12 (16 s) with bar 12's tail folded onto its start. AlarmActivity would chain them with `MediaPlayer.setNextMediaPlayer` (gapless).
+
+### 2026-10-29 — Flavour 3 (oboe + piano) reviewed; intro + loop alarm cut
+- **Input:** `Downloads/piano_oboe_flavor3.mid` (MuseScore export).
+  - Oboe (ch2), piano RH + LH (ch1), an empty "Soprano" track. 4/4, 120 BPM, A minor.
+  - 54 bars (108 s), all velocity 80. The LH only enters at bar 19.
+  - The user's candidates: measures 20-40.
+- **Review:**
+  - 20-26 is very calm: oboe whole-note chords, the RH one note per bar (E5-C5-A4), an LH 8th arpeggio. Bar 23 is only the held chord; 27 is LH alone.
+  - 28-30 starts moving: RH quarters, oboe half notes.
+  - 31-40 is a built-in crescendo: a steady RH 8th ostinato (D5 A4 D5 A4 …), oboe half notes rising C5 → A5, the RH peaking at B5 in bar 40. The best alarm material.
+  - Why 20-26 is dropped: the arrival alarm fires at the alarm distance (200 m recommended), which is roughly 10 s before the station plus a 30-40 s dwell, about 40 s in all. A 14 s slow intro would use a third of that before the alarm says anything.
+- **Alarm cut:** `chimes_draft/alarm/piano_oboe_flavor3_alarmcut.mid` (untracked; scratchpad script `alarm_cut3.py`, not kept).
+  - Bars 28-40 in one file (13 bars = 26 s), with markers "Intro" at 0 and "Loop start" at bar 4 = 6.000 s.
+  - Intro = bars 28-30, played once; loop = bars 31-40 (20 s). The join 40 → 31 steps E5 → D5 in the ostinato, so the climb restarts smoothly.
+  - Every source note is identical (checked: 22 + 88 + 53). No instruments added, after the user's cello feedback. Only dynamics: intro about 84-98, then a crescendo over the climb from 88 to about 120, beats 1 and 3 accented; LH 6 softer.
+- **Next:** the user renders the cut (tail kept) like flavour 2. I split it at 6.000 s and fold the tail onto the loop start. AlarmActivity then needs intro → loop chaining (`setNextMediaPlayer`), which is not built yet.
+
+### 2026-10-29 — Arrival alarm flavours: renders split, intro → loop playback built
+- **Renders from the user (Downloads, 14:01-14:02):** `fv1_render.wav`, `fv2_render.wav`, `fv3_render.wav`.
+  - 48 kHz float stereo, the first sound within 1 ms, so bar n starts at exactly (n-1)·2 s.
+  - Each has about 3 s of tail past its last bar.
+  - `piano_oboe_flavor3_alarmcut.mid` in Downloads is unchanged from mine (same MD5).
+- **Split (scratchpad `split_alarms.py`, not kept):**
+  - The loop is [loop start, loop end) with the rendered tail folded onto its start.
+  - One gain per flavour, so intro and loop keep the user's balance; peak at -1 dBFS.
+  - Written as Ogg Vorbis in 4096-frame blocks: one long write crashes libsndfile's Vorbis encoder on Windows (stack overflow).
+  - Results:
+    - fv1: a loop only, 0-24 s, +5.2 dB; wrap step 0.0035 vs inner bar-line steps up to 0.015. Clean.
+    - fv2: intro 0-8 s plus loop 8-24 s, +0.7 dB. The folded tail is 24 dB under the music, so inaudible.
+    - fv3: the folded tail is only 4 dB under the music (the oboe and piano hold to the bar line). That gives an audible ghost of bar 40's chord after the intro, and of bar 30's chord on each repeat. Not shipped.
+- **For fv3:** asked the user for a loop-only render. `chimes_draft/alarm/piano_oboe_flavor3_alarmcut_loop.mid` is bars 31-40 of the cut, same notes and velocities (checked), made with scratchpad `slice_midi.py`. Plan, three parts chained:
+  1. intro = full render 0-6 s;
+  2. first pass = full render 6-26 s, raw, with the intro's natural ringing;
+  3. loop = the loop-only render with its tail folded.
+- **res/raw:** `sfx_alarm_flavor1_loopseamless.ogg` (550 KB), `sfx_alarm_flavor2_intro.ogg` (173 KB), `sfx_alarm_flavor2_loopseamless.ogg` (378 KB).
+- **Code:**
+  - New `ui/alarm/ArrivalAlarmSound.kt`:
+    - `enum ArrivalAlarmSound(prefValue, once, loop)`: CHIME (the journey chime loop, the default), FLAVOR1, FLAVOR2. Stored in `app_prefs/pref_arrival_alarm_sound`; there is no picker UI yet.
+    - `ArrivalAlarmPlayer`: plays the parts on USAGE_ALARM, chains them with `setNextMediaPlayer` (gapless), loops the last part, fades the volume 15% → 100% over 10 s on all parts. It releases everything on stop or failure.
+  - `ui/alarm/AlarmActivity.kt` (CRLF) uses it; the fade code moved there. If the sound fails, it falls back to the phone's alarm ringtone. In debug builds only, the intent extra `debug_alarm_sound` overrides the pref.
+  - `service/JourneyService.kt` (CRLF): the debug-only test receiver (registered only when `BuildConfig.DEBUG`, next to ACTION_TEST_FALL) also handles `com.avtgelt.marmaroty.ACTION_TEST_ARRIVAL_ALARM` (extra `sound`). It opens AlarmActivity with station "Test"; nothing is sent anywhere. Usage during a trip: `adb shell am broadcast -a com.avtgelt.marmaroty.ACTION_TEST_ARRIVAL_ALARM -p com.avtgelt.marmaroty --es sound flavor2`.
+- **Verified on the phone:**
+  - The broadcast opened AlarmActivity ("YOU HAVE ARRIVED AT THE TARGET!", station "Test").
+  - media.metrics: the intro player (dur 8000) played 7.7 s, then the loop player (dur 16000) took over, logged 45 ms apart. The loop had played 8.6 s when the alarm was dismissed, about 17 s in, before my tap (probably the user).
+  - A full loop repeat was not observed on the device; the files' seams were checked offline.
+  - The trip was stopped afterwards; JourneyService is gone.
+- **Security:** no new exported component in release. The test action exists only in debug builds, like the fall test, and the override extra is ignored in release.
+- **Open:** fv3's loop-only render; flavour names; a Settings picker design; which sound is the default (still CHIME). The chimes + alarm work is not committed yet.
+
+### 2026-10-29 — Settings: "Alarm Tarzı / Alarm flavor" picker
+- **User decisions:**
+  - The names (the user's puns, the same in every language): flavour 1 = "Halkalı'nın Halkası", flavour 2 = "Yeni Kapılar", flavour 3 = "Ayrılık Çeşmesi'nde Ayrılık".
+  - The journey chime stays as a choice ("Marmarotay zili / Marmarotay chime").
+  - The default is Halkalı'nın Halkası.
+  - Warn the user before anything plays at alarm volume (they stopped the earlier test alarm because a child was sleeping); noted in memory.
+- **Change:**
+  - `ui/alarm/ArrivalAlarmSound.kt`: each sound has a `label`. Entries are in display order: FLAVOR1, FLAVOR2, CHIME. `DEFAULT = FLAVOR1`, also used for an unknown stored value. FLAVOR3 is added once its loop-only render arrives.
+  - `ui/settings/SettingsActivity.kt`: a value row "Alarm Tarzı" in the Seyahat card, under Alarm Mesafesi (dimmed value, like the distance). It opens the existing `SettingsChoiceSheet` (as for Arayüz dili) and stores `app_prefs/pref_arrival_alarm_sound`.
+  - Strings:
+    - `values/` has the three flavour names, `translatable="false"`, with apostrophes escaped.
+    - `stg_alarm_flavor` + `alarm_flavor_chime` are in values / values-en / values-tr; the line endings were kept (values LF, values-tr/en CRLF).
+  - Not built: a preview sound in the sheet. The sheet stays silent; to ask the user.
+- **Design check:** no new design; it reuses the Settings value row and the choice sheet. On the phone the row matches its neighbours, and "Halkalı'nın Halkası" fits on one line in the 40dp row. The sheet shows the current choice white and the others at 70%.
+- **Verified on the phone (silent):** the row shows the default. Picking Yeni Kapılar updated the row and stored `flavor2`. Switched back to Halkalı'nın Halkası (`flavor1` = the default), so the phone ends as it started. The app language is Turkish again (the user's change; not touched).
+- **Security:** the value comes from a fixed list and an unknown value falls back to the default; no new surfaces.
+
+### 2026-10-29 — Alarm Tarzı: previews at media volume
+- **User request:** previews in the Alarm Tarzı sheet, at normal content (media) volume.
+- **Change:**
+  - `ui/alarm/ArrivalAlarmSound.kt`, `ArrivalAlarmPlayer(context, preview)`:
+    - With preview: USAGE_MEDIA / CONTENT_TYPE_MUSIC (the volume keys control it), full media volume, no fade.
+    - Takes AUDIOFOCUS_GAIN_TRANSIENT (the user's music pauses and resumes after; AudioFocusRequest on O+, the deprecated call below), abandons it on stop, and stops on any focus loss.
+    - The alarm itself is unchanged: USAGE_ALARM, 10 s fade, no focus request.
+  - `ui/settings/SettingsChoiceSheet.kt`: an optional preview mode. A tap selects (the row turns white, the rest 70%) and sends the result, but the sheet stays open; tapping the current row sends it again (replay). Closing sends `REQUEST_CLOSED_KEY`. The current choice survives rotation (saved state). The language and font sheets are unchanged (pick and close).
+  - `ui/settings/SettingsActivity.kt`: the Alarm Tarzı sheet opens in preview mode.
+    - Each pick saves the pref and plays that style.
+    - The preview stops when the sheet closes, in onPause (leaving Settings, screen off), on the next pick, or after 30 s (`PREVIEW_MS`; flavour 2's violin enters at 13 s).
+- **Verification:** builds. Not run on the phone yet: it makes sound, so I asked the user first.
+
+### 2026-10-29 — Alarm Tarzı previews verified on the phone
+- **Setup:** wireless debugging had switched itself off; after the user turned it on again, mDNS advertised a new port (192.168.1.101:36653). The 45081 entry is a stale advertisement and refuses connections. Always take the port from `adb mdns services` / `adb devices`.
+- **Test (the user approved it; media volume):**
+  - Opened Settings → Alarm Tarzı and tapped Yeni Kapılar, Marmarotay zili, then Halkalı'nın Halkası, about 6 s apart (each uiautomator tap takes about 3 s).
+  - **The sheet stayed open** between taps. While playing, there was exactly one app player in state "started", USAGE_MEDIA / CONTENT_TYPE_MUSIC at 48 kHz.
+  - **Audio focus:** the app held GAIN_TRANSIENT and YouTube (in the focus stack) was at LOSS_TRANSIENT. After closing, the app's focus entry was gone and YouTube had its focus back.
+  - **media.metrics:**
+    - flavour 2 intro (dur 8000) played 5.6 s;
+    - chime loop (dur 2000) played 5.8 s, so it looped;
+    - flavour 1 loop (dur 24000) played 5.7 s.
+    Each player was released at the next tap; the last one was released when Back closed the sheet.
+  - **After closing:** no app player is in "started" and the sheet is gone. The pref ended as `flavor1` (the default), so the phone is as before.
+
+### 2026-10-29 — Committed journey chimes, arrival alarm flavours, Alarm Tarzı with previews
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Journey chimes, arrival alarm flavours, Alarm Tarzı picker with previews". It holds the entries from "Draft journey chimes for the user to edit" down to this one: the 5 chimes, the final-stop announcement fix, flavours 1-2 (intro → loop), the Alarm Tarzı row + sheet previews, and the debug-only ACTION_TEST_ARRIVAL_ALARM. Not pushed. The staged diff was scanned for secrets; nothing found.
+- **Left out on purpose:** `chimes_draft/` (my drafts and the alarm-cut MIDIs; untracked) and the scratchpad scripts. Ayrılık Çeşmesi'nde Ayrılık (flavour 3) waits for its loop-only render.

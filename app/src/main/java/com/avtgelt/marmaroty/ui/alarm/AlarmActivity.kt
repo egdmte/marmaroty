@@ -16,13 +16,20 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.avtgelt.marmaroty.BaseActivity
+import com.avtgelt.marmaroty.BuildConfig
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 
 class AlarmActivity : BaseActivity() {
 
     private var ringtone: Ringtone? = null
+    private val alarmSound by lazy { ArrivalAlarmPlayer(this) }
     private var vibrator: Vibrator? = null
+
+    companion object {
+        /** Debug builds only: an [ArrivalAlarmSound.prefValue] to play instead of the setting. */
+        const val EXTRA_DEBUG_SOUND = "debug_alarm_sound"
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,7 +70,7 @@ class AlarmActivity : BaseActivity() {
         val vibrationEnabled = prefs.getBoolean("pref_vibration", true)
 
         try {
-            if (soundEnabled) {
+            if (soundEnabled && !startArrivalChime()) {
                 var notification: Uri? = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                 if (notification == null) {
                     notification = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
@@ -99,8 +106,21 @@ class AlarmActivity : BaseActivity() {
         }
     }
 
+    /**
+     * The chosen arrival alarm (journey chime or one of the user's flavours, see
+     * [ArrivalAlarmSound]). False if it couldn't start; the phone's alarm ringtone is used then.
+     */
+    private fun startArrivalChime(): Boolean {
+        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
+        // Debug builds only: lets a test pick a flavour without changing the user's setting
+        val override = if (BuildConfig.DEBUG) intent.getStringExtra(EXTRA_DEBUG_SOUND) else null
+        val sound = ArrivalAlarmSound.fromPref(override ?: prefs.getString(ArrivalAlarmSound.PREF_KEY, null))
+        return alarmSound.start(sound)
+    }
+
     private fun stopAlarm() {
         try {
+            alarmSound.stop()
             ringtone?.stop()
             vibrator?.cancel()
         } catch (e: Exception) {

@@ -28,6 +28,7 @@ import com.avtgelt.marmaroty.data.Stop
 import com.avtgelt.marmaroty.databinding.ActivityJourneyTrackingBinding
 import com.avtgelt.marmaroty.service.JourneyService
 import com.avtgelt.marmaroty.ui.emergency.FallAlertActivity
+import com.avtgelt.marmaroty.util.VoiceManager
 import java.util.Locale
 
 /**
@@ -225,6 +226,7 @@ class JourneyTrackingActivity : BaseActivity() {
         if (stopping) return
         stopping = true
         JourneyService.stopByUser(this)
+        VoiceManager.playTripEndOnce(this)
         finish()
     }
 
