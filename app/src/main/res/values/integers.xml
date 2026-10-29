@@ -10,4 +10,10 @@
     <integer name="ds_motion_digit">500</integer>
     <integer name="ds_motion_item_add">500</integer>
     <integer name="ds_motion_chip_scroll">500</integer>
+    <!-- 2026-10-29, user spec: attention (wrong direction; the pulse rests 1s between beats),
+         selection, and the trip panel's station-change cascade (0.1s per element, slide curve) -->
+    <integer name="ds_motion_attention">400</integer>
+    <integer name="ds_motion_attention_rest">1000</integer>
+    <integer name="ds_motion_selection">400</integer>
+    <integer name="ds_motion_station_stagger">100</integer>
 </resources>

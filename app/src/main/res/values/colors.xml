@@ -107,6 +107,8 @@
          user's screenshot, #B30000 given by the user) -->
     <color name="ds_card">#0F0F0F</color>
     <color name="ds_card_alert">#B30000</color>
+    <!-- The wrong-direction pulse's bright beat (my choice; the curve overshoots past it) -->
+    <color name="ds_card_alert_pulse">#E00000</color>
     <color name="ds_sos">#F00000</color>
     <color name="ds_text_muted">#939393</color>
     <color name="ds_text_dim">#7E7E7E</color>

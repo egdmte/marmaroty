@@ -2,6 +2,8 @@ package com.avtgelt.marmaroty.ui.main
 
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.view.animation.AnimationUtils
+import android.widget.ImageView
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -119,13 +121,26 @@ class MainActivity : BaseActivity() {
 
         // Games opens from Tools → Oyunlar, so it counts as the Tools tab
         val toolsTab = activeDestinationId == R.id.toolsFragment || activeDestinationId == R.id.gamesHubFragment
-        ImageViewCompat.setImageTintList(binding.ivTabTools, if (toolsTab) selected else normal)
+        tintTab(binding.ivTabTools, if (toolsTab) selected else normal)
         val autoTab = activeDestinationId == R.id.automationNameFragment || activeDestinationId == R.id.automationListFragment ||
             activeDestinationId == R.id.paywallFragment
-        ImageViewCompat.setImageTintList(binding.ivTabAuto, if (autoTab) selected else normal)
+        tintTab(binding.ivTabAuto, if (autoTab) selected else normal)
         val homeTab = activeDestinationId == R.id.mainFragment || activeDestinationId == R.id.journeyPlanFragment
-        ImageViewCompat.setImageTintList(binding.ivTabHome, if (homeTab) selected else normal)
-        binding.ivTabProfile.alpha = if (activeDestinationId == R.id.profileFragment) 1f else 0.61f
+        tintTab(binding.ivTabHome, if (homeTab) selected else normal)
+        val profileAlpha = if (activeDestinationId == R.id.profileFragment) 1f else 0.61f
+        if (binding.ivTabProfile.alpha != profileAlpha) {
+            binding.ivTabProfile.animate().alpha(profileAlpha)
+                .setInterpolator(AnimationUtils.loadInterpolator(this, R.interpolator.ds_selection))
+                .setDuration(resources.getInteger(R.integer.ds_motion_selection).toLong()).start()
+        }
+    }
+
+    /** Tab icon tint, changing on the selection curve (user spec 2026-10-29). */
+    private fun tintTab(icon: ImageView, target: ColorStateList) {
+        val from = ImageViewCompat.getImageTintList(icon)?.defaultColor ?: target.defaultColor
+        Motion.animateColor(icon, from, target.defaultColor, R.interpolator.ds_selection, R.integer.ds_motion_selection) {
+            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(it))
+        }
     }
 
     override fun onResume() {

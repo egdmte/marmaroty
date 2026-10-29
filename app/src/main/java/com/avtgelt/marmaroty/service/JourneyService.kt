@@ -61,6 +61,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         private const val FALL_ALERT_TIMEOUT_MS = 10 * 60 * 1000L
         // Debug builds only (see testReceiver)
         private const val ACTION_TEST_ARRIVAL_ALARM = "com.avtgelt.marmaroty.ACTION_TEST_ARRIVAL_ALARM"
+        private const val ACTION_TEST_TRIP_UI = "com.avtgelt.marmaroty.ACTION_TEST_TRIP_UI"
         // Longest wait for the final announcement before the service stops anyway
         private const val FINAL_ANNOUNCEMENT_TIMEOUT_MS = 20_000L
 
@@ -125,6 +126,20 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
             // Opens the arrival alarm without arriving, to check its sound (extra: "sound",
             // an ArrivalAlarmSound.prefValue). Shown only, nothing is sent anywhere.
+            // Shows the trip panel a pretend update (extras: "skip" stations ahead, "wrong"
+            // direction) to check its motion. Display only: no announcement, notification or
+            // state change; the next real location update shows the real state again.
+            if (intent?.action == ACTION_TEST_TRIP_UI) {
+                val target = activeRoute.getOrNull(nextStationIndex + intent.getIntExtra("skip", 0)) ?: return
+                sendBroadcast(Intent(ACTION_JOURNEY_UPDATE).apply {
+                    putExtra(EXTRA_CURRENT_STATION, currentStationName)
+                    putExtra(EXTRA_NEXT_STATION, target.name)
+                    putExtra(EXTRA_REMAINING_DISTANCE, 1200f)
+                    putExtra(EXTRA_IS_ARRIVED, false)
+                    putExtra(EXTRA_WRONG_DIRECTION, intent.getBooleanExtra("wrong", false))
+                    setPackage(packageName)
+                })
+            }
             if (intent?.action == ACTION_TEST_ARRIVAL_ALARM) {
                 startActivity(Intent(this@JourneyService, AlarmActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -177,6 +192,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (BuildConfig.DEBUG) {
             val filter = IntentFilter("com.avtgelt.marmaroty.ACTION_TEST_FALL").apply {
                 addAction(ACTION_TEST_ARRIVAL_ALARM)
+                addAction(ACTION_TEST_TRIP_UI)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 registerReceiver(testReceiver, filter, Context.RECEIVER_EXPORTED)

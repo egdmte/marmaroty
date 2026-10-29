@@ -37,6 +37,7 @@ import com.avtgelt.marmaroty.ui.alarm.ArrivalAlarmSound
 import com.avtgelt.marmaroty.ui.auth.LoginActivity
 import com.avtgelt.marmaroty.ui.history.SavedJourneysActivity
 import com.avtgelt.marmaroty.ui.main.MainActivity
+import com.avtgelt.marmaroty.ui.main.Motion
 
 /**
  * Settings (user's design, 2026-10-29). Rows show "Açık"/"Kapalı" and toggle on tap; the keys are
@@ -271,7 +272,11 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun renderValues() {
-        toggleRows.forEach { (view, read) -> view.setText(if (read()) R.string.stg_on else R.string.stg_off) }
+        // Açık ↔ Kapalı slides on the selection curve (user spec 2026-10-29); unchanged rows stay
+        toggleRows.forEach { (view, read) ->
+            Motion.slideSwap(view, getString(if (read()) R.string.stg_on else R.string.stg_off),
+                R.interpolator.ds_selection, R.integer.ds_motion_selection, distance = dp(10).toFloat())
+        }
         val distance = prefs.getInt("pref_alarm_distance", RECOMMENDED_DISTANCE)
         distanceValue?.text = getString(
             if (distance == RECOMMENDED_DISTANCE) R.string.stg_distance_recommended else R.string.stg_distance, distance

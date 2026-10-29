@@ -38,6 +38,16 @@
         <item name="android:windowExitAnimation">@null</item>
     </style>
 
+    <!-- Screens that open as their own window (Settings, the editor, account pages, ...) slide
+         like the tabs: page-slide curve, 0.45s. The trip panel rises like a sheet instead
+         (JourneyTrackingActivity sets ds_trip_enter / ds_trip_exit itself). -->
+    <style name="Animation.Marmaroty.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/ds_page_enter_from_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/ds_page_exit_to_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/ds_page_enter_from_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/ds_page_exit_to_right</item>
+    </style>
+
     <!-- Settings (redesign): section label, card, footer line -->
     <style name="Widget.Marmaroty.SettingsSection" parent="">
         <item name="android:layout_width">wrap_content</item>

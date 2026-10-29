@@ -1,6 +1,7 @@
 package com.avtgelt.marmaroty.ui.plus
 
 import android.content.Intent
+import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.text.SpannableStringBuilder
@@ -10,8 +11,10 @@ import android.text.style.ClickableSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AnimationUtils
 import android.widget.Toast
 import com.avtgelt.marmaroty.ui.main.DsDialog
+import com.avtgelt.marmaroty.ui.main.Motion
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -67,6 +70,9 @@ class PaywallFragment : Fragment() {
     /** The plan this account already has, or null for a free user. */
     private var currentPlan: Plan? = null
     private var restoring = false
+    // What the cards and the button show, so only a change animates (render() runs for every price update)
+    private var shownSelected: Plan? = null
+    private var shownBuyEnabled: Boolean? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -98,6 +104,9 @@ class PaywallFragment : Fragment() {
         binding.cardYearly.setOnClickListener { select(Plan.YEARLY) }
         binding.btnBuy.setOnClickListener { onBuy() }
         binding.tvRestore.setOnClickListener { restore() }
+        // A new view starts in its final state; only later changes animate
+        shownSelected = null
+        shownBuyEnabled = null
         render()
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -154,20 +163,46 @@ class PaywallFragment : Fragment() {
             ?: getString(R.string.subscription_price_loading)
         b.tvPill.isVisible = monthly?.trial == true && currentPlan == null
 
-        // Unselected card: its text at 70% (user spec)
+        // Unselected card: its text at 70% (user spec). Picking a plan cross-fades the cards and
+        // their text on the selection curve (user spec 2026-10-29)
+        val selectionChanged = shownSelected != null && shownSelected != selected
         for ((plan, card, texts) in listOf(
             Triple(Plan.MONTHLY, b.cardMonthly, listOf(b.tvMonthlyLabel, b.tvMonthlyPrice)),
             Triple(Plan.YEARLY, b.cardYearly, listOf(b.tvYearlyLabel, b.tvYearlyPrice))
         )) {
-            card.isSelected = plan == selected
-            texts.forEach { it.alpha = if (plan == selected) 1f else 0.7f }
+            val on = plan == selected
+            card.isSelected = on
+            val selectedLook = (card.background?.mutate() as? LayerDrawable)?.findDrawableByLayerId(R.id.plus_card_on)
+            if (selectionChanged) {
+                selectedLook?.let { look ->
+                    val from = look.alpha
+                    val to = if (on) 255 else 0
+                    Motion.animator(card, R.interpolator.ds_selection, R.integer.ds_motion_selection) { f ->
+                        look.alpha = (from + (to - from) * f).toInt().coerceIn(0, 255)
+                    }.start()
+                }
+                texts.forEach { fade(it, if (on) 1f else 0.7f) }
+            } else if (shownSelected == null) {
+                selectedLook?.alpha = if (on) 255 else 0
+                texts.forEach { it.alpha = if (on) 1f else 0.7f }
+            }
             card.contentDescription = texts.joinToString(", ") { it.text } +
                 if (plan == currentPlan) ", " + getString(R.string.plus_current) else ""
         }
+        shownSelected = selected
 
         b.btnBuy.setText(if (currentPlan != null) R.string.plus_manage else R.string.plus_buy)
         b.btnBuy.isEnabled = currentPlan != null || offers[selected] != null
-        b.btnBuy.alpha = if (b.btnBuy.isEnabled) 1f else 0.5f
+        val buyAlpha = if (b.btnBuy.isEnabled) 1f else 0.5f
+        if (shownBuyEnabled == null) b.btnBuy.alpha = buyAlpha
+        else if (shownBuyEnabled != b.btnBuy.isEnabled) fade(b.btnBuy, buyAlpha)
+        shownBuyEnabled = b.btnBuy.isEnabled
+    }
+
+    private fun fade(view: View, alpha: Float) {
+        view.animate().alpha(alpha)
+            .setInterpolator(AnimationUtils.loadInterpolator(view.context, R.interpolator.ds_selection))
+            .setDuration(resources.getInteger(R.integer.ds_motion_selection).toLong()).start()
     }
 
     /** The fine print with "Google İade Platformu" underlined and opening Google's refund help. */

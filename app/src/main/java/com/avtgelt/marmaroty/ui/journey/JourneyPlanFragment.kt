@@ -26,9 +26,13 @@ import com.avtgelt.marmaroty.service.JourneyService
 import com.avtgelt.marmaroty.ui.main.ListMotion
 import com.avtgelt.marmaroty.ui.main.bindHomeHeader
 import com.avtgelt.marmaroty.ui.onboarding.RequestPermissionActivity
+import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.progressindicator.CircularProgressIndicatorSpec
+import com.google.android.material.progressindicator.IndeterminateDrawable
 
 /**
  * "Nereye?" (Figma selectiona 523:1243), opened from "Seyahat başlat" on the main
@@ -38,11 +42,19 @@ import com.google.android.gms.tasks.CancellationTokenSource
  */
 class JourneyPlanFragment : Fragment() {
 
-    private companion object {
-        const val TARGET_FROM = "from"
-        const val TARGET_TO = "to"
-        const val TARGET_NEW_EXTRA = "extra_new"
-        const val TARGET_EXTRA_PREFIX = "extra_"
+    companion object {
+        /** Prefill from the chat bot's "start_journey" push (station names, optional line id). */
+        const val ARG_PREFILL_START = "prefill_start"
+        const val ARG_PREFILL_TARGET = "prefill_target"
+        const val ARG_PREFILL_LINE_ID = "prefill_line_id"
+
+        private const val TARGET_FROM = "from"
+        private const val TARGET_TO = "to"
+        private const val TARGET_NEW_EXTRA = "extra_new"
+        private const val TARGET_EXTRA_PREFIX = "extra_"
+        // "Otomatik bul": the longest wait for a new fix, and how old a known fix may be
+        private const val LOCATION_TIMEOUT_MS = 15_000L
+        private const val LOCATION_MAX_AGE_MS = 60_000L
     }
 
     private var _binding: FragmentJourneyPlanBinding? = null
@@ -52,6 +64,19 @@ class JourneyPlanFragment : Fragment() {
     /** Extra stops on screen (-1 before the first render: no motion then). */
     private var shownExtras = -1
     private var locationRequest: CancellationTokenSource? = null
+    private var pendingPop = false
+    private var detecting = false
+
+    override fun onResume() {
+        super.onResume()
+        popIfPending() // the trip panel came back before the delayed pop could run
+    }
+
+    private fun popIfPending() {
+        if (!pendingPop || !isAdded || parentFragmentManager.isStateSaved) return
+        pendingPop = false
+        findNavController().popBackStack()
+    }
 
     // RequestPermissionActivity is the app's existing location permission screen
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -92,7 +117,29 @@ class JourneyPlanFragment : Fragment() {
             }
         }
 
+        applyPrefill()
         viewModel.state.observe(viewLifecycleOwner) { render(it) }
+    }
+
+    /**
+     * The chat bot's push names a start and a destination (and usually the line): fill both rows
+     * once. Names that don't match a station on that line are left for the user to pick.
+     */
+    private fun applyPrefill() {
+        val args = arguments ?: return
+        val start = args.getString(ARG_PREFILL_START)
+        val target = args.getString(ARG_PREFILL_TARGET)
+        val lineId = args.getString(ARG_PREFILL_LINE_ID)
+        // Once only: a recreated view (rotation) keeps the user's own changes
+        listOf(ARG_PREFILL_START, ARG_PREFILL_TARGET, ARG_PREFILL_LINE_ID).forEach { args.remove(it) }
+        if (start.isNullOrBlank() || target.isNullOrBlank()) return
+        val line = AppData.getLineById(lineId)
+            ?: AppData.findLineByStopNames(start.trim(), target.trim()) ?: return
+        fun choice(name: String) = line.stops.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
+            ?.let { StationChoice(it.id, line.id) }
+            ?.takeIf { it.option != null } // only lines the picker offers
+        choice(start)?.let { viewModel.setFrom(it) }
+        choice(target)?.let { viewModel.setTo(it) }
     }
 
     override fun onDestroyView() {
@@ -144,7 +191,8 @@ class JourneyPlanFragment : Fragment() {
             ListMotion.playAdd(before, extraViews(state.extras.indices.toList()))
         }
 
-        binding.btnStartTrip.isEnabled = state.to != null && !busy
+        // Detecting the start station keeps the button white (loading state); taps check busy
+        binding.btnStartTrip.isEnabled = state.to != null && (!busy || detecting)
     }
 
     /** Extra-stop rows keyed by [keys] (one per row, in order) plus the dashed box. */
@@ -192,7 +240,9 @@ class JourneyPlanFragment : Fragment() {
             return
         }
         val toLine = state.to?.option?.line ?: return setBusy(false)
+        setDetecting(true)
         findLocation { location ->
+            setDetecting(false)
             val nearest = location?.let { viewModel.nearestStopOn(toLine, it) }
             when {
                 location == null -> { setBusy(false); toast(getString(R.string.plan_location_unavailable)) }
@@ -217,18 +267,45 @@ class JourneyPlanFragment : Fragment() {
                     putExtra("EXTRA_LINE_ID", route.line.id)
                     putExtra("EXTRA_CITY_ID", AppData.getCityIdByLineId(route.line.id))
                 })
-                findNavController().popBackStack()
+                // Back to home only once the trip panel has risen over this page: popping at once
+                // played the page slide under the rising panel (seen on the device)
+                pendingPop = true
+                view?.postDelayed({ popIfPending() }, resources.getInteger(R.integer.ds_motion_sheet_in).toLong())
             }
         }
     }
 
+    /**
+     * One position for "Otomatik bul". It used to wait for a fresh high-accuracy fix with no time
+     * limit, so indoors or underground the start button could hang for good. Now a fix up to a
+     * minute old is used at once, a new one is waited for at most [LOCATION_TIMEOUT_MS], and a
+     * local timer makes sure [onResult] runs (null: "Konumunuz alınamadı") even if Play services
+     * never answers.
+     */
     @SuppressLint("MissingPermission") // only called after hasLocationPermission()
     private fun findLocation(onResult: (Location?) -> Unit) {
         val client = LocationServices.getFusedLocationProviderClient(requireActivity())
         val cancel = CancellationTokenSource().also { locationRequest = it }
-        client.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cancel.token)
-            .addOnSuccessListener { location -> if (_binding != null) onResult(location) }
-            .addOnFailureListener { if (_binding != null) onResult(null) }
+        var answered = false
+        fun answer(location: Location?) {
+            if (answered) return
+            answered = true
+            if (_binding != null) onResult(location)
+        }
+        val request = CurrentLocationRequest.Builder()
+            .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
+            .setDurationMillis(LOCATION_TIMEOUT_MS)
+            .setMaxUpdateAgeMillis(LOCATION_MAX_AGE_MS)
+            .build()
+        client.getCurrentLocation(request, cancel.token)
+            .addOnSuccessListener { answer(it) }
+            .addOnFailureListener { answer(null) }
+        view?.postDelayed({
+            if (!answered) {
+                cancel.cancel()
+                answer(null)
+            }
+        }, LOCATION_TIMEOUT_MS + 1_000L)
     }
 
     // ---------------------------------------------------------------- helpers
@@ -240,6 +317,33 @@ class JourneyPlanFragment : Fragment() {
     private fun setBusy(value: Boolean) {
         busy = value
         if (_binding != null) viewModel.state.value?.let { render(it) }
+    }
+
+    /**
+     * Loading state while "Otomatik bul" looks for the nearest station (user request 2026-10-29):
+     * the button stays white and shows a spinner and "Otomatik istasyon tespiti" instead of
+     * turning grey with no explanation. Taps are still ignored ([busy]).
+     */
+    private fun setDetecting(value: Boolean) {
+        detecting = value
+        val button = _binding?.btnStartTrip ?: return
+        if (value) {
+            val spec = CircularProgressIndicatorSpec(requireContext(), null).apply {
+                indicatorSize = dp(16)
+                trackThickness = dp(2)
+                indicatorInset = 0
+                indicatorColors = intArrayOf(ContextCompat.getColor(requireContext(), R.color.ds_on_button_primary))
+            }
+            button.icon = IndeterminateDrawable.createCircularDrawable(requireContext(), spec)
+            button.iconTint = null
+            button.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+            button.iconPadding = dp(8)
+            button.setText(R.string.plan_detecting_station)
+        } else {
+            button.icon = null
+            button.setText(R.string.main_start_trip)
+        }
+        viewModel.state.value?.let { render(it) }
     }
 
     private fun toast(text: String) = Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show()

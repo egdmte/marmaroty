@@ -22,8 +22,18 @@ object ListMotion {
      * and the rows below its new end were not drawn: seen on the device). Then [onDone] rebuilds
      * the list, which ends up exactly where the rows stopped. Taps are off meanwhile.
      * [belowShift] overrides how far the [below] views move, for lists whose spacing changes too.
+     * [stagger] (ms) replaces the 0.2s step (the trip panel's station list uses 0.1s); moves past
+     * [staggerCap] start with the last capped one, so rows off screen add no delay.
      */
-    fun removeRows(rows: List<View>, removed: Set<Int>, below: List<View>, belowShift: Int? = null, onDone: () -> Unit) {
+    fun removeRows(
+        rows: List<View>,
+        removed: Set<Int>,
+        below: List<View>,
+        belowShift: Int? = null,
+        stagger: Long? = null,
+        staggerCap: Int = Int.MAX_VALUE,
+        onDone: () -> Unit
+    ) {
         val context = rows.firstOrNull()?.context ?: return onDone()
         val resources = context.resources
         // How far everything after each removed row moves up
@@ -50,12 +60,12 @@ object ListMotion {
         interactive.forEach { it.isEnabled = false }
         val interpolator = AnimationUtils.loadInterpolator(context, R.interpolator.ds_list_realign)
         val duration = resources.getInteger(R.integer.ds_motion_list_realign).toLong()
-        val stagger = resources.getInteger(R.integer.ds_motion_list_realign_stagger).toLong()
+        val step = stagger ?: resources.getInteger(R.integer.ds_motion_list_realign_stagger).toLong()
         moves.forEachIndexed { i, (view, dy) ->
             view.animate().translationY(-dy.toFloat()).setInterpolator(interpolator)
-                .setDuration(duration).setStartDelay(i * stagger).start()
+                .setDuration(duration).setStartDelay(minOf(i, staggerCap) * step).start()
         }
-        val total = if (moves.isEmpty()) 0L else duration + stagger * (moves.size - 1)
+        val total = if (moves.isEmpty()) 0L else duration + step * minOf(moves.size - 1, staggerCap)
         rows.first().postDelayed({
             below.forEach { it.animate().cancel(); it.translationY = 0f }
             interactive.forEach { it.isEnabled = true }

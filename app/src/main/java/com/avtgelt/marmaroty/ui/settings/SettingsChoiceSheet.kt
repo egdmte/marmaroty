@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AnimationUtils
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -127,14 +128,22 @@ class SettingsChoiceSheet : DsBottomSheet() {
 
     private fun isPreview() = arguments?.getBoolean(ARG_PREVIEW) == true
 
-    private fun markCurrent() = rowsByValue.forEach { (value, row) ->
-        row.alpha = if (value == current || current == null) 1f else 0.7f
+    /** White for the current option, 70% for the rest; a tap fades them on the selection curve. */
+    private fun markCurrent(animate: Boolean = false) = rowsByValue.forEach { (value, row) ->
+        val target = if (value == current || current == null) 1f else 0.7f
+        if (!animate) {
+            row.alpha = target
+        } else if (row.alpha != target) {
+            row.animate().alpha(target)
+                .setInterpolator(AnimationUtils.loadInterpolator(row.context, R.interpolator.ds_selection))
+                .setDuration(resources.getInteger(R.integer.ds_motion_selection).toLong()).start()
+        }
     }
 
     private fun pick(key: String, value: String) {
         if (isPreview()) {
             current = value
-            markCurrent()
+            markCurrent(animate = true)
             parentFragmentManager.setFragmentResult(REQUEST_KEY, bundleOf(RESULT_KEY to key, RESULT_VALUE to value))
             return
         }

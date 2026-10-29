@@ -998,4 +998,5 @@ Bindiğin durağı otomatik tanı</string>
     <string name="dlg_save">Kaydet</string>
     <string name="stg_alarm_flavor">Alarm Tarzı</string>
     <string name="alarm_flavor_chime">Marmarotay zili</string>
+    <string name="plan_detecting_station">Otomatik istasyon tespiti</string>
 </resources>

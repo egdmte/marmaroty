@@ -1025,4 +1025,5 @@
     <string name="dlg_save">Save</string>
     <string name="stg_alarm_flavor">Alarm flavor</string>
     <string name="alarm_flavor_chime">Marmarotay chime</string>
+    <string name="plan_detecting_station">Automatic station detection</string>
 </resources>

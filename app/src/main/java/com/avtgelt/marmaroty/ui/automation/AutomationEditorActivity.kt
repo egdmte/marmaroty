@@ -32,6 +32,8 @@ import com.avtgelt.marmaroty.databinding.ItemAutomationStepBinding
 import com.avtgelt.marmaroty.ui.journey.StationCatalog
 import com.avtgelt.marmaroty.ui.journey.StationPickerSheet
 import com.avtgelt.marmaroty.ui.main.ListMotion
+import com.avtgelt.marmaroty.ui.main.Motion
+import androidx.core.animation.doOnEnd
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.util.Locale
@@ -176,7 +178,38 @@ class AutomationEditorActivity : BaseActivity() {
                 else -> R.string.automa_add_connector
             }
         )
-        binding.btnSave.isEnabled = AutomationChain.isComplete(steps) && steps.none { AutomationBlocks.isMissingSetting(it) }
+        setSaveEnabled(AutomationChain.isComplete(steps) && steps.none { AutomationBlocks.isMissingSetting(it) })
+        shownMissing = steps.map { AutomationBlocks.isMissingSetting(it) }
+    }
+
+    // What the screen showed last, so only changes animate (render() rebuilds every row)
+    private var shownSaveEnabled: Boolean? = null
+    private var shownMissing: List<Boolean>? = null
+
+    /** Kaydet's colours blend between disabled and enabled on the selection curve (user spec 2026-10-29). */
+    private fun setSaveEnabled(enabled: Boolean) {
+        val button = binding.btnSave
+        val before = shownSaveEnabled
+        shownSaveEnabled = enabled
+        button.isEnabled = enabled
+        if (before == null || before == enabled) return
+        val background = ContextCompat.getColorStateList(this, R.color.ds_save_button_bg) ?: return
+        val text = ContextCompat.getColorStateList(this, R.color.ds_on_save_button) ?: return
+        fun ColorStateList.colorWhen(on: Boolean) =
+            getColorForState(intArrayOf(if (on) android.R.attr.state_enabled else -android.R.attr.state_enabled), defaultColor)
+        val fromBackground = background.colorWhen(before)
+        val toBackground = background.colorWhen(enabled)
+        val fromText = text.colorWhen(before)
+        val toText = text.colorWhen(enabled)
+        Motion.animator(button, R.interpolator.ds_selection, R.integer.ds_motion_selection) { f ->
+            button.backgroundTintList = ColorStateList.valueOf(Motion.lerpColor(fromBackground, toBackground, f))
+            button.setTextColor(Motion.lerpColor(fromText, toText, f))
+        }.apply {
+            doOnEnd {
+                button.backgroundTintList = background
+                button.setTextColor(text)
+            }
+        }.start()
     }
 
     private fun bindStep(row: ItemAutomationStepBinding, index: Int, step: AutomationStep) {
@@ -192,11 +225,27 @@ class AutomationEditorActivity : BaseActivity() {
             info.setting == BlockSetting.NONE -> getString(info.description)
             else -> settingText(info.setting, step)
         }
-        row.circle.backgroundTintList = if (missing) ColorStateList.valueOf(color(R.color.ds_alert_circle)) else null
-        row.tvTitle.setTextColor(color(if (missing) R.color.ds_alert_text else R.color.ds_text_body))
-        row.tvSubtitle.setTextColor(color(if (missing) R.color.ds_alert_text_sub else R.color.ds_text_hint))
+        // Red while a setting is missing. A step that turns red or back (same place as before)
+        // blends its colours on the selection curve (user spec 2026-10-29)
+        val circle = intArrayOf(color(R.color.ds_circle), color(R.color.ds_alert_circle))
+        val title = intArrayOf(color(R.color.ds_text_body), color(R.color.ds_alert_text))
+        val subtitle = intArrayOf(color(R.color.ds_text_hint), color(R.color.ds_alert_text_sub))
+        val arrow = intArrayOf(color(R.color.ds_text_hint), color(R.color.ds_alert_arrow))
+        fun paint(from: Int, to: Int, f: Float) {
+            row.circle.backgroundTintList = ColorStateList.valueOf(Motion.lerpColor(circle[from], circle[to], f))
+            row.tvTitle.setTextColor(Motion.lerpColor(title[from], title[to], f))
+            row.tvSubtitle.setTextColor(Motion.lerpColor(subtitle[from], subtitle[to], f))
+            ImageViewCompat.setImageTintList(row.ivArrow, ColorStateList.valueOf(Motion.lerpColor(arrow[from], arrow[to], f)))
+        }
+        val now = if (missing) 1 else 0
+        val was = shownMissing?.getOrNull(index)?.let { if (it) 1 else 0 }
+        if (was != null && was != now) {
+            paint(was, was, 1f)
+            Motion.animator(row.root, R.interpolator.ds_selection, R.integer.ds_motion_selection) { paint(was, now, it) }.start()
+        } else {
+            paint(now, now, 1f)
+        }
         row.ivArrow.isVisible = info.setting != BlockSetting.NONE
-        ImageViewCompat.setImageTintList(row.ivArrow, ColorStateList.valueOf(color(if (missing) R.color.ds_alert_arrow else R.color.ds_text_hint)))
 
         // Stations use the station sheet, the rest AutomationSettingSheet; Takvim and Sesli oku
         // have no picker design yet
@@ -225,6 +274,7 @@ class AutomationEditorActivity : BaseActivity() {
             val newSteps = kept.map { steps[it] }
             ListMotion.removeRows(rows, steps.indices.toSet() - kept.toSet(), listOf(binding.btnAdd), boxShift) {
                 steps = newSteps
+                shownMissing = null // the rows moved: nothing to blend from
                 render()
             }
             Toast.makeText(this, R.string.automa_step_removed, Toast.LENGTH_SHORT).show()

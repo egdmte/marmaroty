@@ -2,4 +2,7 @@
 <resources>
     <!-- PaywallActivity's fragment container (stable across recreation) -->
     <item name="paywall_container" type="id" />
+    <!-- Motion: the running text swap / colour animation kept on the view (ui/main/Motion.kt) -->
+    <item name="motion_swap" type="id" />
+    <item name="motion_color" type="id" />
 </resources>

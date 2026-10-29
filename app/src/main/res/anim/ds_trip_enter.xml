@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trip panel window opening: rises from the bottom like a sheet (sheet-in curve). -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="@integer/ds_motion_sheet_in"
+    android:fromYDelta="100%"
+    android:toYDelta="0"
+    android:interpolator="@interpolator/ds_sheet_in" />

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Selection (0.4s): state changes such as toggles, picked rows and cards, nav icons, buttons
+     enabling, a step turning red. CSS cubic-bezier(0.34, -0.08, 0, 1.35) (user spec, 2026-10-29). -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.34"
+    android:controlY1="-0.08"
+    android:controlX2="0"
+    android:controlY2="1.35" />
