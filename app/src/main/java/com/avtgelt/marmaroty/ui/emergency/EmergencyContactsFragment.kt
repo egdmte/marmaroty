@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import com.avtgelt.marmaroty.ui.main.DsDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.MediaItem
@@ -147,11 +147,11 @@ class EmergencyContactsFragment : Fragment() {
     }
 
     private fun confirmRemoveContact(userId: String, label: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.emergency_remove_contact_title)
-            .setMessage(getString(R.string.emergency_remove_contact_message, label))
-            .setPositiveButton(R.string.emergency_remove_contact_button) { _, _ -> removeContact(userId) }
-            .setNegativeButton(R.string.cancel, null)
+        DsDialog(requireContext())
+            .title(R.string.emergency_remove_contact_title)
+            .body(getString(R.string.emergency_remove_contact_message, label))
+            .button(R.string.cancel)
+            .button(R.string.emergency_remove_contact_button, DsDialog.Style.DANGER) { removeContact(userId) }
             .show()
     }
 

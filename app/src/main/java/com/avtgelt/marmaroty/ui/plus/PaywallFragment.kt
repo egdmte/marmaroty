@@ -11,7 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import com.avtgelt.marmaroty.ui.main.DsDialog
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -242,21 +242,21 @@ class PaywallFragment : Fragment() {
     private fun onPurchased(plan: String) {
         applyPlan(plan)
         if (_binding == null) return
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.subscription_confirm_title)
-            .setMessage(getString(R.string.subscription_confirm_message, planLabel(plan)))
-            .setPositiveButton(android.R.string.ok, null)
+        DsDialog(requireContext())
+            .title(R.string.subscription_confirm_title)
+            .body(getString(R.string.subscription_confirm_message, planLabel(plan)))
+            .button(R.string.ok, DsDialog.Style.PRIMARY)
             .show()
     }
 
     /** Google has the payment but the Avar account didn't get the plan yet: offer a retry. */
     private fun showLinkError(message: String) {
         if (_binding == null) return
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.subscription_link_error_title)
-            .setMessage(getString(R.string.subscription_link_error_message, message))
-            .setPositiveButton(R.string.subscription_link_retry) { _, _ -> billing.retryLinkPurchase() }
-            .setNegativeButton(android.R.string.cancel, null)
+        DsDialog(requireContext())
+            .title(R.string.subscription_link_error_title)
+            .body(getString(R.string.subscription_link_error_message, message))
+            .button(R.string.cancel)
+            .button(R.string.subscription_link_retry, DsDialog.Style.PRIMARY) { billing.retryLinkPurchase() }
             .show()
     }
 

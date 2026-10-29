@@ -6,7 +6,7 @@ import android.util.Log
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import com.avtgelt.marmaroty.ui.main.DsDialog
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
@@ -65,13 +65,11 @@ class ChatManagementActivity : BaseActivity() {
     }
 
     private fun showUnlinkDialog() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.chat_mgmt_btn_disconnect)
-            .setMessage(R.string.msg_disconnect_error) // TODO: Need a better message for confirmation?
-            .setPositiveButton(R.string.chat_mgmt_btn_disconnect) { _, _ ->
-                performUnlink()
-            }
-            .setNegativeButton(R.string.cancel, null)
+        DsDialog(this)
+            .title(R.string.chat_mgmt_btn_disconnect)
+            .body(R.string.msg_disconnect_error) // TODO: Need a better message for confirmation?
+            .button(R.string.cancel)
+            .button(R.string.chat_mgmt_btn_disconnect, DsDialog.Style.DANGER) { performUnlink() }
             .show()
     }
 

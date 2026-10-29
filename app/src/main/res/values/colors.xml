@@ -135,6 +135,10 @@
     <color name="ds_settings_value_dim">#8B8B8B</color>
     <color name="ds_settings_account_body">#B9B9B9</color>
     <color name="ds_settings_danger">#E07272</color>
+    <!-- Dialog (measured): neutral button, destructive button and its text -->
+    <color name="ds_dialog_neutral">#454545</color>
+    <color name="ds_dialog_danger">#470000</color>
+    <color name="ds_dialog_danger_text">#FF2020</color>
     <!-- Paywall (user-given hex; the plan cards are drawn at 50% in the design, so their alpha is built in) -->
     <color name="ds_plus_button">#5D26C1</color>
     <color name="ds_plus_pill">#9B19F0</color>

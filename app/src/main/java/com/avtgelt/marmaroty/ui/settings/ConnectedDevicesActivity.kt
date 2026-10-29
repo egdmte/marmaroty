@@ -2,7 +2,7 @@ package com.avtgelt.marmaroty.ui.settings
 
 import android.os.Bundle
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import com.avtgelt.marmaroty.ui.main.DsDialog
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.avtgelt.marmaroty.BaseActivity
@@ -52,11 +52,11 @@ class ConnectedDevicesActivity : BaseActivity() {
     }
 
     private fun confirmRemoveDevice(device: DeviceInfo) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.device_sign_out)
-            .setMessage(device.label)
-            .setPositiveButton(R.string.device_sign_out) { _, _ -> removeDevice(device) }
-            .setNegativeButton(R.string.cancel, null)
+        DsDialog(this)
+            .title(R.string.device_sign_out)
+            .body(device.label)
+            .button(R.string.cancel)
+            .button(R.string.device_sign_out, DsDialog.Style.DANGER) { removeDevice(device) }
             .show()
     }
 

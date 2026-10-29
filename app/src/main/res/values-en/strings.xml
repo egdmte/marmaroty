@@ -1019,4 +1019,8 @@
     <string name="stg_copyright">Marmarotay © 2026. All rights reserved.</string>
     <string name="stg_build_play">Play Store version (de-sanitized)</string>
     <string name="stg_build_fdroid">F-Droid version (sanitized)</string>
+
+    <!-- Dialogs (redesign) -->
+    <string name="dlg_delete_account_msg">Your account and all its data will be deleted for good. Enter your password to confirm.</string>
+    <string name="dlg_save">Save</string>
 </resources>

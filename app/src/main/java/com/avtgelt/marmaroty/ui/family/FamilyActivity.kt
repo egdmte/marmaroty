@@ -10,7 +10,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import com.avtgelt.marmaroty.ui.main.DsDialog
 import androidx.lifecycle.lifecycleScope
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
@@ -235,25 +235,12 @@ class FamilyActivity : BaseActivity() {
     }
 
     private fun showInviteDialog() {
-        val input = EditText(this)
-        input.hint = getString(R.string.family_invite_dialog_hint)
-        input.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-
-        val container = FrameLayout(this)
-        val params = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        val margin16dp = (16 * resources.displayMetrics.density).toInt()
-        params.leftMargin = margin16dp
-        params.rightMargin = margin16dp
-        input.layoutParams = params
-        container.addView(input)
-
-        AlertDialog.Builder(this)
-            .setTitle(R.string.family_invite_dialog_title)
-            .setView(container)
-            .setPositiveButton(R.string.family_invite_button) { _, _ ->
+        val input = DsDialog.field(this, R.string.family_invite_dialog_hint, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        DsDialog(this)
+            .title(R.string.family_invite_dialog_title)
+            .content(input)
+            .button(R.string.cancel)
+            .button(R.string.family_invite_button, DsDialog.Style.PRIMARY) {
                 val email = input.text.toString().trim()
                 if (email.isEmpty()) {
                     Toast.makeText(this, R.string.family_invite_email_empty, Toast.LENGTH_SHORT).show()
@@ -261,7 +248,6 @@ class FamilyActivity : BaseActivity() {
                     sendInvite(email)
                 }
             }
-            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
@@ -284,29 +270,29 @@ class FamilyActivity : BaseActivity() {
 
     private fun confirmLeave() {
         val myUserId = avarIdRepo.getSavedUser()?.userId ?: return
-        AlertDialog.Builder(this)
-            .setTitle(R.string.family_leave_confirm_title)
-            .setMessage(R.string.family_leave_confirm_message)
-            .setPositiveButton(R.string.family_leave_button) { _, _ -> removeMember(myUserId) }
-            .setNegativeButton(R.string.cancel, null)
+        DsDialog(this)
+            .title(R.string.family_leave_confirm_title)
+            .body(R.string.family_leave_confirm_message)
+            .button(R.string.cancel)
+            .button(R.string.family_leave_button, DsDialog.Style.DANGER) { removeMember(myUserId) }
             .show()
     }
 
     private fun confirmDelete() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.family_delete_confirm_title)
-            .setMessage(R.string.family_delete_confirm_message)
-            .setPositiveButton(R.string.family_delete_button) { _, _ -> deleteFamily() }
-            .setNegativeButton(R.string.cancel, null)
+        DsDialog(this)
+            .title(R.string.family_delete_confirm_title)
+            .body(R.string.family_delete_confirm_message)
+            .button(R.string.cancel)
+            .button(R.string.family_delete_button, DsDialog.Style.DANGER) { deleteFamily() }
             .show()
     }
 
     private fun confirmRemoveMember(userId: String, label: String) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.family_remove_confirm_title)
-            .setMessage(getString(R.string.family_remove_confirm_message, label))
-            .setPositiveButton(R.string.family_remove_button) { _, _ -> removeMember(userId) }
-            .setNegativeButton(R.string.cancel, null)
+        DsDialog(this)
+            .title(R.string.family_remove_confirm_title)
+            .body(getString(R.string.family_remove_confirm_message, label))
+            .button(R.string.cancel)
+            .button(R.string.family_remove_button, DsDialog.Style.DANGER) { removeMember(userId) }
             .show()
     }
 

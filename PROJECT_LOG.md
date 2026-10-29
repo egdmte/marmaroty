@@ -1071,3 +1071,31 @@ These are the issues left after this batch. Each needs a product or backend deci
 
 ### 2026-10-29 — Committed Takvim/Sesli oku pickers + Settings
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: Settings; Takvim and Sesli oku pickers". One commit, not two: the two changes share the strings and colours files, so the pickers alone would not build. It holds the pickers entry, the decisions entry, the Settings inventory and the Settings entry above. Not pushed. The diff was scanned for secrets; nothing found.
+
+### 2026-10-29 — Dialog redesign (DsDialog) + old dialogs converted
+- **Source:** the user's dialog card (drawn at ~1.09x; buttons taken as 48dp): black card, 1dp #383838 outline, ~20dp corners; an icon (**placeholder, not used**: user); heading 18sp bold; body 18sp lighter; full-width 48dp buttons 5dp apart, 20dp from the card edges, 16sp text: grey **#454545**/white, destructive **#470000** with **#FF2020** text, primary white/black.
+- **Choices not in the design (mine):**
+  - **Placement:** the card floats 16dp above the bottom and from the sides, sliding in and out with the sheet curves.
+  - **Dim:** 60%.
+  - **Body font:** Haskoy has no Light weight, so the body is Regular.
+  - **Button order:** Cancel (grey) first, then the action (red or white) at the bottom, following the design's top-to-bottom grey/red/white.
+  - **Fields** (edit name, password, invite e-mail) use the pickers' pill field between the text and the buttons.
+- **Code:** `ui/main/DsDialog.kt` (builder: title/body/content/button(style), `DsDialog.field()`); `drawable/bg_ds_dialog`; tokens `ds_dialog_neutral/danger/danger_text`.
+- **Converted** (AlertDialog → DsDialog):
+  - Account: edit name (field), delete account (password field, red)
+  - Aile Takibi: invite (e-mail field), leave, delete family, remove member (red)
+  - Emergency contacts: remove (red)
+  - Connected devices: sign out (red)
+  - Chat management: disconnect (red)
+  - Paywall: purchase done (white Tamam), link error (white Tekrar Dene)
+- **Bug fixed:** the delete-account dialog's message was the analytics warning ("Analitiği devre dışı bırakmak…"). New `dlg_delete_account_msg`: "Hesabınız ve tüm verileriniz kalıcı olarak silinecek. Onaylamak için şifrenizi girin." (EN too).
+- **Left as they are:**
+  - the shake-feedback dialog (BaseActivity; the feature is now off)
+  - the old SubscriptionActivity's dialogs (unreachable)
+  - StationStatusBottomSheet (a sheet, not a dialog)
+  - AnalyticsConsentActivity (a full screen)
+- **Verification:** `assembleDebug` passes and the build is installed. **Not seen on the device:** the user was using the phone (notification shade open), so testing stopped before any dialog opened.
+- **Update (same day), dialogs seen on device:** edit name (Account) and "Sign out" (Connected devices) both match the design: card, centred heading/body, grey Cancel, white / red action, pill field. Both were cancelled; nothing changed (both devices still listed afterwards; a read taken while the dialog slid away briefly showed one). **Old bug fixed:** the edit-name save button said "Seyahati kaydet / Save this journey" (it reused `btn_save_journey`); new `dlg_save` "Kaydet" / "Save" (built and installed, not re-checked on screen).
+
+### 2026-10-29 — Committed dialog redesign
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: shared dialog (DsDialog) for the old dialogs". It holds the dialog entries above. Not pushed. The diff was scanned for secrets; nothing found.

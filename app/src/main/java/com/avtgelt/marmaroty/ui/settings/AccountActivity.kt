@@ -9,7 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
+import com.avtgelt.marmaroty.ui.main.DsDialog
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
@@ -126,31 +126,16 @@ class AccountActivity : BaseActivity() {
 
     private fun showEditProfileDialog() {
         val user = avarIdRepo.getSavedUser() ?: return
-        val input = EditText(this)
-        input.hint = getString(R.string.user_name_placeholder)
-        input.setText(user.displayName)
-
-        val container = android.widget.FrameLayout(this)
-        val params = android.widget.FrameLayout.LayoutParams(
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        val margin16dp = (16 * resources.displayMetrics.density).toInt()
-        params.leftMargin = margin16dp
-        params.rightMargin = margin16dp
-        input.layoutParams = params
-        container.addView(input)
-
-        AlertDialog.Builder(this)
-            .setTitle(R.string.edit_profile)
-            .setView(container)
-            .setPositiveButton(R.string.btn_save_journey) { _, _ ->
+        val input = DsDialog.field(this, R.string.user_name_placeholder, android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS, user.displayName)
+        DsDialog(this)
+            .title(R.string.edit_profile)
+            .content(input)
+            .button(R.string.cancel)
+            // Was "Seyahati kaydet" (the trip-saving text)
+            .button(R.string.dlg_save, DsDialog.Style.PRIMARY) {
                 val newName = input.text.toString().trim()
-                if (newName.isNotEmpty()) {
-                    updateDisplayName(newName)
-                }
+                if (newName.isNotEmpty()) updateDisplayName(newName)
             }
-            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
@@ -333,30 +318,15 @@ class AccountActivity : BaseActivity() {
     }
 
     private fun showDeleteAccountDialog() {
-        // The real backend requires password confirmation for account
-        // deletion — this used to just delete a Firebase shadow account and
-        // leave the real Avar ID account (and all its data) untouched.
-        val input = EditText(this)
-        input.hint = getString(R.string.hint_password)
-        input.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-
-        val container = android.widget.FrameLayout(this)
-        val params = android.widget.FrameLayout.LayoutParams(
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        val margin16dp = (16 * resources.displayMetrics.density).toInt()
-        params.leftMargin = margin16dp
-        params.rightMargin = margin16dp
-        input.layoutParams = params
-        container.addView(input)
-
-        AlertDialog.Builder(this)
-            .setTitle(R.string.delete_account)
-            .setMessage(R.string.dialog_analytics_warning_msg)
-            .setView(container)
-            .setIcon(android.R.drawable.ic_dialog_alert)
-            .setPositiveButton(R.string.delete_account) { _, _ ->
+        // The real backend requires password confirmation for account deletion. The message used
+        // to be the analytics warning (wrong string); now it says what happens.
+        val input = DsDialog.field(this, R.string.hint_password, android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        DsDialog(this)
+            .title(R.string.delete_account)
+            .body(R.string.dlg_delete_account_msg)
+            .content(input)
+            .button(R.string.cancel)
+            .button(R.string.delete_account, DsDialog.Style.DANGER) {
                 val password = input.text.toString()
                 if (password.isEmpty()) {
                     Toast.makeText(this, R.string.email_password_empty, Toast.LENGTH_SHORT).show()
@@ -364,7 +334,6 @@ class AccountActivity : BaseActivity() {
                     deleteRealAccount(password)
                 }
             }
-            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

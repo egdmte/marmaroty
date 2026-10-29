@@ -992,4 +992,8 @@ Bindiğin durağı otomatik tanı</string>
     <string name="stg_copyright">Marmarotay © 2026, Tüm hakları saklıdır.</string>
     <string name="stg_build_play">Play Store versiyonu (de-sanitize)</string>
     <string name="stg_build_fdroid">F-Droid versiyonu (sanitize)</string>
+
+    <!-- Dialogs (redesign) -->
+    <string name="dlg_delete_account_msg">Hesabınız ve tüm verileriniz kalıcı olarak silinecek. Onaylamak için şifrenizi girin.</string>
+    <string name="dlg_save">Kaydet</string>
 </resources>
