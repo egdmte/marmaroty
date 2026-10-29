@@ -1099,3 +1099,104 @@ These are the issues left after this batch. Each needs a product or backend deci
 
 ### 2026-10-29 — Committed dialog redesign
 - **Change:** Committed on branch `redesign`, in the commit that contains this entry: "Redesign: shared dialog (DsDialog) for the old dialogs". It holds the dialog entries above. Not pushed. The diff was scanned for secrets; nothing found.
+
+### 2026-10-29 — HANDOFF: state of the redesign and how to work on it (written before a chat compaction)
+Read this entry first in a new chat; earlier entries have the details.
+
+**Branch and commits:** all work is on `redesign` (from `main` 7094665). **Nothing is pushed**; the user decides about pushing. Latest commits, newest first:
+- 6ad33cb dialogs (DsDialog)
+- eb378dc Settings + Takvim/Sesli oku pickers
+- 56e8f7b drop "Ekranı yönet"
+- ecd7148 CRLF restore
+- 9429419 paywall
+- d6dc919 micro-interactions
+- 6e58b42 setting pickers
+- 51d64c7 automations list/editor/sheet
+- 33b84c6 Automations name page
+- f133e13 page motion
+
+Untracked on purpose: root `*.mp4`, `hp/`, `marmarotay_app_map.html`.
+
+**Redesigned so far** (all built from the user's Figma "Best Designs" file `qDNsmcrSjnfUvMtRq9ycmy` or screenshots):
+- **Intro and main:**
+  - intro welcome / sync / device check / unavailable
+  - main screen + floating nav bar + home header
+  - "Nereye?" journey plan + station sheet
+  - trip panel (normal / wrong direction)
+- **Automations:**
+  - tab: name page (no automations) → list ("Otomasyonlarınız") → full-screen editor + step sheet
+  - setting pickers: number / metres / seconds / km/h, HH:MM:SS, ÖÖ/ÖS time, date (Takvim: date → time → event name), contacts + "Elle gir", web request + "Yönerge" body, Sesli oku (weather → station sheet / last station / own text)
+- **Other:** Plus paywall (+ PaywallActivity for old callers) and the automations upsell; Settings + SettingsChoiceSheet; DsDialog (all old AlertDialogs).
+- **Motion:** page slides, sheet in/out, list delete realign / add, digit change, chip scroll; all the user's cubic-bezier curves (`res/interpolator/ds_*`, durations in `values/integers.xml`).
+
+**Still old (to redesign; the user sends designs):**
+- **Tabs:** Tools (+ Kayıtlı Rotalar, Harcama Analizleri/FareUsage, Oyunlar hub/quiz/memory/daily) and Profile.
+- **Main screen states:** saved routes and active trip.
+- **Safety:** emergency setup flow (8 fragments), the İMDAT countdown (FallAlertActivity), the arrival alarm (AlarmActivity).
+- **Account and family:** AccountActivity page, Aile Takibi, ConnectedDevices / SavedJourneys / AlarmDistance pages.
+- **Smaller:** the location permission screen, the widget, AnalyticsConsentActivity.
+- **Assets owed by the user:** the avar logo for the Settings footer (a text placeholder is in place).
+- **User said no to:** "Ekranı yönet"; the Figma automation result/permission screens and trip automation panels; a delete-step design (long-press stays).
+
+**Functionality phase** (after the designs; the user's order):
+- run automations: triggers/actions, calendar/call/weather permissions and sources
+- backup limit (5 free assumed) and the Plus limit
+- the data restore promised on i3
+- the Games/Firebase vs Avar ID login problem
+- delete the old screens (SubscriptionActivity, old Compose AutomationActivity/builder, ChatSync*, CreateJourneyActivity once FCM is moved, …)
+- the **F-Droid "sanitized" build** (basic trip app, no Play/Firebase/Billing; `BuildConfig.DISTRIBUTION`) vs the Play "de-sanitized" build
+
+**How the user works / wants things:**
+- **Sources:**
+  - Screens arrive as 1x screenshots (393 wide; some are cards or catalogues at another scale: find the scale from a known size, e.g. buttons are 48dp, picker cards 381x345).
+  - Assets come in `Downloads` with prefixes `ic_` / `illust_` / `pic_` / `vid_<where>_<what>[_loopseamless]`; icons are named after the row they sit next to. **Don't open zips the user already extracted.**
+  - The Figma MCP is over its Starter-plan limit: measure from the screenshots (colours from pixels, sp from glyph heights, font weight by eye).
+- **Decisions:**
+  - Ask the user about real behaviour gaps (AskUserQuestion with a recommended option); decide small visual gaps yourself and say so.
+  - Measured design drift between screens is **accepted** (user decision); don't normalise.
+- **Commits:** one log entry per change, appended before the commit; a commit only when the user says so.
+- **Communication:** be specific and plain; name the user-facing thing and the concrete cause.
+
+**Testing on the user's phone** (Infinix X6871, Android 15, 1080x2436, 360x812dp, 3-button nav, adb serial `120692544J002975`; an offline emulator is also listed, so always `export ANDROID_SERIAL=…`):
+- **Check before driving it:** run `adb shell dumpsys window | grep mCurrentFocus` and only drive the phone when Marmarotay is in front. **The user often uses the phone at the same time**; stop if the notification shade or another app is in front.
+- **Screens and taps:**
+  - Find text with `uiautomator dump`; tap by text, not by fixed coordinates.
+  - The app language is currently **English** (the user switched it); don't change it, and use English labels in test scripts.
+  - With `MSYS_NO_PATHCONV=1`, use `C:/…` host paths.
+- **Motion checks:** `screenrecord` plus OpenCV (`py -3 -I`, cv2 is installed; no ffmpeg) to pull frames.
+- **The user's real data on the phone:**
+  - **Automations:** H, Ege, Otomasyon 3, m, Benim ilk otomasyonum, and a contact "Ablam" inside one.
+  - **Account:** logged in (Avar ID "Cannot Do It").
+  - **Don't save test data**: leave the editor with Back. If you must save, delete only what you created (`run-as … shared_prefs`) after stopping the app.
+- **Never do:** grant permissions, make purchases or sign out devices on the user's phone. Contacts permission is still not granted.
+
+**Code conventions that matter:**
+- **Line endings:** many files are stored **CRLF** in git (`git ls-files --eol`), including values-tr/values-en `strings.xml`, BaseActivity, MainViewModel, AccountActivity, ChatManagementActivity, activity_settings.xml, MainActivity, nav_graph.xml, most of `data/`. Rewrite them keeping CRLF and stage them with `git -c core.autocrlf=false add`; before committing, check `git diff --cached --numstat` for whole-file rewrites.
+- **Strings:**
+  - `values/` is **English** (the default), TR is in `values-tr`, and EN is also in `values-en`.
+  - Add strings to all three with a script that keeps each file's EOL (long bash heredocs break in this shell: write scripts to the scratchpad with the Write tool, then run them).
+- **Fonts:** set both `android:fontFamily` and `app:fontFamily` (the theme overrides `android:` alone). Haskoy has Regular/Medium/SemiBold/Bold only.
+- **Building blocks (`ui/main/`):**
+  - `DsBottomSheet` (all sheets: no dim, the user's curves, `topFraction` / `sheetHeight()`)
+  - `DsDialog`
+  - `ListMotion` (delete realign / add, `smoothScrollToTop` for chips)
+  - `PageSlide.slideTo()` (tab/page slides, page positions)
+  - `HomeHeader.bindHomeHeader()`
+  - `item_station_row` (the 52dp circle row used everywhere)
+  - the picker-card frame in `AutomationSettingSheet`
+  - tokens are `ds_*` in `values/colors.xml`
+- **Gotchas:**
+  - Material bottom sheets pad themselves by the nav bar, and with "adjust resize" also by the keyboard (see the pickers' `followPadding`).
+  - A list that shrinks before rows finish moving clips them: move first, rebuild after (`ListMotion.removeRows`).
+  - The sheet drag only knows its first scrolling child (WheelColumn claims its touches).
+- **Asset imports:** check `res/drawable*/<name>.*` before writing (ic_train, ic_home and ic_tools were overwritten once). The SVG → VectorDrawable converter handles plain `<path>` fill/stroke (it was in the session scratchpad and is not kept; rewrite it if needed).
+- **Security habits kept:** no new exported components; receivers NOT_EXPORTED; secrets stay out of git (`local.properties`, `google-services.json`, `app/egdmte`, `app/release/`); scan the staged diff for secrets before each commit.
+
+**Known open bugs / notes:**
+- **Possibly still in the old code:** `pref_keep_screen_on` and shake keys are still synced by SyncManager (harmless).
+- **Real-device checks still pending:**
+  - a real trip start/stop/finish
+  - a real purchase and the Plus-member view
+  - the contacts list
+  - the Settings logged-out view and the font sheet
+- **Prices:** the Play yearly price is 539.99 (the design says 429,99), and Play formats prices "TRY 41.99".
