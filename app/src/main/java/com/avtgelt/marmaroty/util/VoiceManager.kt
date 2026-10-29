@@ -21,14 +21,8 @@ class VoiceManager(private val context: Context) {
 
     data class VoiceItem(val resId: Int, val overlapDuration: Long)
 
-    fun playStart() {
-        // Reset warning flag for new journey
-        hasShownMissingSoundWarning = false
-        // Play starting announcement (basl_voc)
-        // Standard overlap 1.5s
-        val resId = getResId("basl_voc")
-        enqueue(resId, 1500L)
-    }
+    // Starting announcement for a non-Ankara line (basl_voc, or intro_voc in English)
+    fun playStart() = playStart(null)
 
     // Overload for specific line prefixes (e.g. Ankara)
     fun playStart(lineId: String?) {
@@ -36,7 +30,11 @@ class VoiceManager(private val context: Context) {
         hasShownMissingSoundWarning = false
         // Determine start prefix
         val isAnkara = lineId != null && isAnkaraLine(lineId)
-        val prefix = if (isAnkara) "baslangic_ankara" else "basl_voc"
+        val prefix = when {
+            isAnkara -> "baslangic_ankara"
+            isEnglish() -> "intro_voc"
+            else -> "basl_voc"
+        }
         val resId = getResId(prefix)
         // Ankara/YHT starts: 200ms overlap. Others: 1500ms
         val overlap = if (isAnkara) 200L else 1500L
@@ -47,10 +45,20 @@ class VoiceManager(private val context: Context) {
         // Play "Next Station" (siradaki_voc)
         // Overlap for the station name coming after
         val isAnkara = lineId != null && isAnkaraLine(lineId)
-        val prefixName = if (isAnkara) "siradaki_ankara" else "siradaki_voc"
+        val english = !isAnkara && isEnglish()
+        val prefixName = when {
+            isAnkara -> "siradaki_ankara"
+            english -> "next_voc"
+            else -> "siradaki_voc"
+        }
         val prefixId = getResId(prefixName)
-        // Ankara announcements: 200ms overlap. Others: 2500ms
-        val overlap = if (isAnkara) 200L else 2500L
+        // Ankara announcements: 200ms overlap. Others: 2500ms. "next_voc" is shorter than
+        // "siradaki_voc", so 2400ms keeps the same ~0.1s gap before the station name.
+        val overlap = when {
+            isAnkara -> 200L
+            english -> 2400L
+            else -> 2500L
+        }
         enqueue(prefixId, overlap)
 
         // Determine sound file
@@ -74,7 +82,11 @@ class VoiceManager(private val context: Context) {
     fun playArrival(stationId: String, lineId: String?, order: Int, isFinalDestination: Boolean, stationName: String = "") {
         // "Bitiş anonsu kullanıcının kendi ineceği son durak için"
         val isAnkara = lineId != null && isAnkaraLine(lineId)
-        val prefixName = if (isAnkara) "bu_ankara" else "son_voc" // "bu_ankara" = "Bu istasyon..." as user requested. "son_voc" = "Geldiniz/Bu istasyon"
+        val prefixName = when {
+            isAnkara -> "bu_ankara" // "Bu istasyon..." as user requested
+            isEnglish() -> "end_voc" // "Please disembark"
+            else -> "son_voc" // "Geldiniz/Bu istasyon"
+        }
 
         // Ankara için: Her durak varışında "Bu istasyon..." çalsın. Varış istasyonu ayrımı yok.
         // Diğerleri için: Sadece son durakta prefix çalsın.
@@ -118,6 +130,14 @@ class VoiceManager(private val context: Context) {
             }
         }
     }
+
+    // The app language (Settings) picks the user's English prefixes: intro_voc "Welcome",
+    // next_voc "Next station", end_voc "Please disembark". Station names stay Turkish, and Ankara
+    // lines keep their own Turkish set because there is no English one. Read here, not from the
+    // context's locale: the service context doesn't get the language BaseActivity applies.
+    private fun isEnglish(): Boolean =
+        context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+            .getString("language_preference", "tr") == "en"
 
     private fun isAnkaraLine(lineId: String?): Boolean {
         // Simple check for Ankara lines

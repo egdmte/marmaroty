@@ -1200,3 +1200,46 @@ Untracked on purpose: root `*.mp4`, `hp/`, `marmarotay_app_map.html`.
   - the contacts list
   - the Settings logged-out view and the font sheet
 - **Prices:** the Play yearly price is 539.99 (the design says 429,99), and Play formats prices "TRY 41.99".
+
+### 2026-10-29 — Phone testing now over Wi-Fi (wireless debugging); English announcers noted
+- **Change (testing setup, no code):** The user's phone (Infinix X6871) is now paired with this PC for wireless debugging. It was reached at `192.168.1.101:43033`. The port changes whenever wireless debugging restarts: find the current one with `adb mdns services` (the `_adb-tls-connect._tcp` row), then `adb connect <ip:port>`. Set `ANDROID_SERIAL=<ip:port>`, because the device is listed by ip:port instead of the USB serial `120692544J002975`. The phone-testing rules in the HANDOFF entry still apply (check mCurrentFocus first).
+- **Note from the user:** they have English station announcer recordings (file names contain "english"), but they don't use them. They are not in the app: `res/raw` has no English audio, and `util/VoiceManager.kt` always plays the Turkish files, even when the app language is English. If they are ever added: play the `…english` file when the app is in English, and fall back to Turkish when a station has none. Not planned for now.
+
+### 2026-10-29 — CORRECTION: the English announcer files are in res/raw (unused)
+- **Corrects:** (1) the 2026-10-28 entry "CORRECTION to the inspection: station audio is NOT duplicated", which lists `intro_voc` and `end_voc` among the prefix files in use; (2) the entry just above, which says `res/raw` has no English audio.
+- **Facts:**
+  - The user's English recordings are `res/raw/intro_voc.ogg` ("welcome") and `res/raw/end_voc.ogg` ("please disembark").
+  - `res/raw/next_voc.ogg` is also unused and is probably the English "next station" (the user didn't name it; ask before relying on that).
+  - No code references any of the three: `util/VoiceManager.kt` builds only `basl_voc`, `baslangic_ankara`, `siradaki_voc`, `siradaki_ankara`, `son_voc`, `bu_ankara`, `station_<order>` and stop-id/slug names. They still ship in the APK (about 210 KB together).
+- **Decision:** nothing changed. The user doesn't use them. Don't delete them; they are the user's recordings.
+
+### 2026-10-29 — Decision: the user approves backend work
+- **Decision:** the user's words: "You can write backend by the way, I approve that." Work on functionality and backend no longer has to wait for the end of the redesign. Ask about the exact scope when a server-side task comes up (the Avar ID backend `api.avartech.net` isn't in this repo).
+
+### 2026-10-29 — English station announcements when the app is in English
+- **Goal:** the user asked to use the English recordings (see the correction entry above).
+- **Change:** `util/VoiceManager.kt` (CRLF kept):
+  - New `isEnglish()` reads `app_prefs/language_preference == "en"`. It reads the pref because the service context doesn't get the locale BaseActivity applies.
+  - On non-Ankara lines in English: start `basl_voc` → `intro_voc`, next station `siradaki_voc` → `next_voc`, final-stop arrival `son_voc` → `end_voc`. Station names stay the Turkish recordings.
+  - The language is read on every announcement, so a change in Settings applies from the next one, even mid-trip.
+  - The unused no-argument `playStart()` now calls `playStart(null)`, so it can't play Turkish by mistake.
+- **Timing (measured, numpy + soundfile in a scratchpad venv):**
+  - Every recording ends with about 2.2-2.4 s of silence, and the queue's overlap values cut into that silence.
+  - `intro_voc` and `end_voc` end like their Turkish twins, so they keep 1500 ms.
+  - The speech in `next_voc` ends at 1.24 s (`siradaki_voc` at 2.62 s), so its overlap is 2400 ms instead of 2500. That gives the same ~0.12 s gap before the station name as in Turkish.
+  - Preview mixes timed like the queue were rendered to the session scratchpad (`preview/*.wav`) and sent to the user.
+- **Kept on purpose:** Ankara/Başkentray/YHT lines keep their Turkish set (`baslangic_ankara`, `siradaki_ankara`, `bu_ankara`) in both languages. There is no English Ankara set, and `end_voc` ("please disembark") doesn't fit the "Bu istasyon" announcement that plays at every Ankara stop.
+- **Security:** no new input or exported surface. The resource names are fixed strings, and only an existing private pref is read.
+
+### 2026-10-29 — English announcements verified on the phone
+- **Test (over Wi-Fi adb, with the user's go-ahead):**
+  - Set the app to English in Settings → Arayüz dili. The pref became `en`; the UI stays Turkish until a restart, but announcements don't need one.
+  - Started a Marmaray trip Halkalı → Florya and read `dumpsys media.metrics`.
+  - Three Vorbis players ran: 4629 ms (`intro_voc`), 3469 ms (`next_voc`) and 3183 ms (`station_2`, Mustafa Kemal). They started 3.19 s and 1.11 s apart; the queue rule expects 3.13 s and 1.07 s.
+  - Stopped the trip with "Stop trip". No history row was written: `saveJourneyToHistory` only runs on arrival at the final stop. JourneyService stopped.
+- **Not heard on the device:** the final-stop `end_voc`, which needs a real arrival. It uses the same code path as `son_voc`.
+- **Phone state:** at the user's request ("You can leave it English"), the app language on the phone stays **English**. This corrects my earlier note that it was Turkish.
+- **Testing aid:** `dumpsys media.metrics` lists every MediaPlayer with `durationMs`. Each recording has a different length, so the lengths show which files played. Measured lengths: basl_voc 5670, siradaki_voc 4942, intro_voc 4629, next_voc 3469, son_voc ~6120, end_voc ~6000 ms.
+
+### 2026-10-29 — Committed English announcements
+- **Change:** Committed on branch `redesign`, in the commit that contains this entry: "English station announcements when the app is in English". It holds the entries from "Phone testing now over Wi-Fi" down to this one. Not pushed. The diff was scanned for secrets; nothing found.
