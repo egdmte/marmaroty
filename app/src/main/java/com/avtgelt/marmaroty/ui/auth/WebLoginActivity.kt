@@ -17,6 +17,12 @@ import androidx.webkit.WebViewFeature
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.AvarIdRepository
+import com.avtgelt.marmaroty.data.EmergencyContactRepository
+import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import org.json.JSONObject
 
 /**
@@ -95,6 +101,13 @@ class WebLoginActivity : AppCompatActivity() {
                 }
 
                 avarIdRepo.saveSession(token, refreshToken, userJson)
+                // Emergency alerts reach this phone only once its push token is on the account
+                // (onNewToken only runs when Firebase issues a new token, not on login)
+                val appContext = applicationContext
+                CoroutineScope(Dispatchers.IO).launch {
+                    runCatching { FirebaseMessaging.getInstance().token.await() }.getOrNull()
+                        ?.let { EmergencyContactRepository(appContext).registerPushToken(it) }
+                }
                 setResult(Activity.RESULT_OK)
                 finish()
             }

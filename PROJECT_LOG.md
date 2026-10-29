@@ -1681,3 +1681,266 @@ Read HANDOFF #1 (the 2026-10-29 HANDOFF entry above) for the conventions and red
 - **Security note:** MainActivity is exported (launcher), so any app can open it with `navigate_to=journey_plan` and prefill names. That only fills the "Nereye?" rows; the user still has to tap "Seyahat başlat", and unknown names are ignored. Accepted as harmless.
 - **User feedback:** the trip panel works well in Infinix's floating-window mode (wrong-direction state checked by the user's screenshot).
 - Untracked on purpose, not committed: `chimes_draft/`, root `*.mp4`, `hp/`, `marmarotay_app_map.html`.
+
+### 2026-10-29 — REDESIGN TRACKER: what is left and what was decided (supersedes the "Still old" list in HANDOFF #1)
+- **Why:** the user asked for one place to keep track of the remaining redesign work. Updates go in new entries below that name this tracker (append-only); this one is the starting state.
+- **User decisions today:**
+  - "Seyahat başlat" deep link: any app can open "Nereye?" prefilled. Kept as an unintentional feature.
+  - **Profile tab stays** and becomes the **stats** page. **Kayıtlı Rotalar moves into Profile** (a link to it from a Profile section). The Settings account card stays for data and account changes (export / import / delete, login).
+  - **Aile Takibi stays** (it is featured on the Plus upsell page).
+  - **Alarm Mesafesi stays** as its own page.
+  - **Konum İzni** (RequestPermissionActivity): redesign.
+  - **Emergency setup** (8 fragments): redesign.
+  - **Analytics consent:** redesign, and show it **only when an account is signed in**.
+  - **Tools tab:** the user asked whether it is needed (open; see below).
+
+**To redesign (needs the user's designs/assets):**
+| # | Screen | Notes |
+|---|---|---|
+| 1 | Profile tab | Stats page + "Kayıtlı Rotalar" section link. Candidate stat: the Tools tab's "this month" fare total / trip count. |
+| 2 | Kayıtlı Rotalar (SavedJourneysActivity) | Opened from Profile. |
+| 3 | Main screen states | Saved routes on home; the active-trip state on home. |
+| 4 | İMDAT countdown (FallAlertActivity) | Also open: it is started directly from the service, which Android 10+ may block in the background (use a full-screen intent like AlarmActivity). |
+| 5 | Arrival alarm screen (AlarmActivity) | Sound is done (Alarm Tarzı); the screen is old. |
+| 6 | Alarm Mesafesi (AlarmDistanceActivity) | Stays a page; uses 3 videos. |
+| 7 | Konum İzni (RequestPermissionActivity) | Used by "Otomatik bul" on "Nereye?". |
+| 8 | Emergency setup flow | 8 fragments with videos (about 2.2 MB) today. |
+| 9 | Analytics consent (AnalyticsConsentActivity) | Shown only with an account. |
+| 10 | Aile Takibi (FamilyActivity) | Keep; redesign. |
+| 11 | Account page (AccountActivity) | Data and account changes (from the Settings account card). |
+| 12 | Bağlı Cihazlar (ConnectedDevices) | |
+| 13 | Seyahat Geçmişi | Linked from Settings and Tools today. |
+| 14 | Home-screen widget (JourneyWidget) | |
+
+**Waiting on a decision:**
+- **Tools tab:** it holds only 4 cards: the "this month" fare total, Kayıtlı Rotalar, Harcama Analizleri and Oyunlar. With Kayıtlı Rotalar moving to Profile, it is needed only if Games or Harcama Analizleri stay. Removing it leaves the nav bar with Automations / Home / Profile.
+- **Games** (hub, quiz, memory, daily): broken (Firebase login check vs Avar ID sign-in; Firestore rules missing). Recommended: drop. If kept without Tools, it needs a new entry point.
+- **Harcama Analizleri (FareUsageActivity):** runs on the example tariff. Recommended: drop, or keep only the monthly total as a Profile stat.
+- **Assets owed:** the avar logo for the Settings footer.
+
+**Done (for reference):** intro, main screen + nav bar + header, "Nereye?" + station sheet, trip panel, Automations (name page, list, editor, step sheet, all setting pickers), Plus paywall + upsell, Settings + choice sheet (Alarm Tarzı, Takvim, Sesli oku), DsDialog, motion pass, "Seyahat başlat" loading state.
+
+### 2026-10-29 — REDESIGN TRACKER update: Tools, Games, Harcama Analizleri to be dropped; backend next
+- **Updates:** the "REDESIGN TRACKER" entry above ("Waiting on a decision").
+- **User decision:** the Tools tab, Games and Harcama Analizleri will be dropped, at the end (not now). The nav bar will become Automations / Home / Profile. The monthly fare total is a candidate Profile stat.
+- **Next (user's order):** the user will provide the Avar backend (related to the app: Avar ID, family, emergency contacts, devices, account data) so the functionality phase can be done against the real API, then the remaining redesigns.
+
+### 2026-10-29 — Avar backend: where it is, what the app uses, security findings (read-only, nothing changed)
+- **Where:** `C:\Users\Nitro\Desktop\backendisinside` (the user called it "backendishere"), its own git repo `egdmte/avartech` (branch with the user's uncommitted `marmarotay/` site and panel edits: not touched). It has its own `SECURITY_AUDIT.md`, `AVAR_ID_API.md`, `MARMAROTAY_BILLING_MOBILE_SPEC.md`. Secrets there: `backend/.env` (git-ignored), Firebase service-account JSON names in its .gitignore. Not read; never copy any of it into this repo.
+- **What serves `api.avartech.net`:** the Vercel project; `vercel.json` rewrites `/api/*` to **`api/index.js`** (one Express file, about 5,950 lines, MongoDB). `backend/src/` is a separate Express deploy (Fly/Render) for chat realtime; `api-backup/`, `src_api_index.js`, `api/index_BROKEN_backup.js` are old copies.
+- **Auth model:** JWT (`JWT_EXPIRES_IN`, default **30 days**) + a server Session row (revocable; scopes come from the session). Login sessions get `openid profile email marmarotay:read marmarotay:write`. `/api/auth/refresh` exists.
+- **Endpoints the app calls (all exist, all `requireScopedAuth('marmarotay:*')` unless noted):**
+  - Billing (`BillingRepository`): `billing/link-purchase`, `billing/status`. The server verifies the purchase token with Google Play and refuses a token already linked to another account. (`billing/cancel` exists, unused by the app.)
+  - Family (`FamilyRepository`): GET/POST/DELETE `family`, `station-sharing`, `station`, `invite`, `invite/:token` (public), `decline` (public), `accept` (requireAuth), `members/:userId`.
+  - Emergency contacts (`EmergencyContactRepository`): list, `invite`, `invite/:token` (public), `accept`, delete, `push-token`, `trigger`, `notification-settings` GET/PATCH, `test-notification`.
+  - Devices (`DeviceRepository`): `users/me/sessions` list + delete (requireAuth).
+  - Account (`AccountActivity`): PATCH `users/me` (display name; needs `profile:write`, which login sessions do NOT get by default: check if it 403s).
+  - Login: WebView `avartech.net/marmarotay/panel/giris.html?mobile=1` → `/api/auth/login` → JS bridge hands back token + refresh token.
+- **On the server but unused by the app (functionality-phase candidates):** `users/me/export` and `users/me/import` (server-side backup/restore: the app's export/import is a local JSON file today), `DELETE /api/auth/account` and `/account/profile-only`, `auth/refresh`, `avar-id/credits`, `integrations/marmarotay/settings` + `consent` + `me`, `public/v1/marmarotay/profile`, `marmarotay/edu/*` (Marmarotay+ Edu: guardian applies for a student; admin approval), `announcements`.
+- **Gaps found in the app:**
+  - The app **never refreshes its token**: after 30 days every Avar call returns 401 until the user logs in again. Add a refresh on 401 (one shared HTTP helper; the repositories each open their own HttpURLConnection today).
+  - FCM token is saved to **Firestore** (`users/<firebase uid>`), which needs the Firebase login that no longer happens; the emergency `push-token` endpoint is the Avar path.
+- **SECURITY (important):** the static key the old APKs shipped (`MARMAROTAY_KEY`, sent as `x-marmarotay-key`) is checked by `requireMarmarotayKey` against `MARMAROTAY_API_KEY`. If they are the same value, anyone who unpacks an old APK can:
+  - `POST /api/auth/code/issue` and `/api/avar-id/code/issue`: mint promo codes with **any `credits` amount** (the body's `credits` is not capped), then redeem them on their own account via `code/validate`;
+  - `POST /api/integrations/marmarotay/sync`: write a payload and a **notification with arbitrary title/body** to any linked user whose external id they know (phishing-style text inside Avar);
+  - `POST /api/integrations/marmarotay/code` and `GET .../external/:id/status`: issue link codes / probe link status.
+  - **Recommended:** rotate `MARMAROTAY_API_KEY` in Vercel now (the new app no longer sends it; Chat Sync is gone); cap or server-fix `credits` in both `code/issue` routes. Not tested against production (no calls were made).
+- **Verification:** reading only; no requests sent to the live API, no backend files changed.
+
+### 2026-10-29 — Backend patch (avartech repo) + app session handling (token refresh, sign-out, push token)
+- **User decision:** "Patch and check what should be changed in the server." No new backend: the live one is patched in place.
+- **CORRECTION to the previous entry ("Avar backend: where it is …"):** a normal login DOES grant `profile:write` (`beginSessionOrRequire2FA` passes the full first-party scope list), so the display-name PATCH works. Ignore "check if it 403s".
+- **Backend changes** (`C:\Users\Nitro\Desktop\backendisinside\api\index.js`, LF kept; **not committed, not pushed, not deployed**: Vercel deploys on push, so it goes live only when the user pushes):
+  - `POST /api/auth/code/issue` and `/api/avar-id/code/issue`: the credit amount is now the server constant `PROMO_CODE_CREDITS` (1750); the request's `credits` is ignored. `source` is limited to 32 chars `[a-z0-9_-]`; `external_user_id` must be a string of 128 chars at most.
+  - `POST /api/integrations/marmarotay/emergency-contacts/push-token`: removes the same push token from any other account first (one token = one device), so after someone else signs in on a phone the previous account's emergency alerts stop going there.
+  - `POST /api/auth/logout`: still revokes the session; if the body also has `push_token` and that is still the account's token on file, it is cleared (alerts stop reaching a signed-out phone; another device's token is left alone).
+  - `node --check api/index.js` passes. Not run against a database (no local env).
+  - Note: `marmarotay_push_token` has no index; the dedupe `updateMany` scans users. Fine at the current size; add a sparse index if the user base grows.
+- **Still for the user:** rotate `MARMAROTAY_API_KEY` in Vercel (the old APKs contain it; it still lets anyone issue link/promo codes and post sync notifications to linked users). The new app no longer sends it.
+- **Server findings not changed (follow-ups):**
+  - An emergency contact who accepted cannot remove themself (only the owner can remove them); a "leave" endpoint + app button is needed.
+  - Family and emergency invites can be accepted by anyone holding the link (the token is the credential; not bound to the invited email). Acceptable for share-sheet links; note only.
+  - The family invite email puts `owner.handle` into HTML unescaped (handles are probably restricted; check the handle rules).
+- **App changes:**
+  - `data/AvarIdRepository.kt` (LF): `getAccessToken()` now refreshes the session (`POST /api/auth/refresh`) when the JWT has under 7 days left, off the main thread only (main-thread callers get the stored token). The server issues the access token and the refresh token together with the same 30-day default, so refreshing on a 401 would be too late. One refresh at a time (`refreshLock`; the server rotates refresh tokens). If the refresh is rejected (401) and the token has already expired, the session is cleared (logged-out state). Network errors keep the old token.
+  - New `signOut()`: clears the session locally, then in the background calls `/api/auth/logout` with the refresh token and this phone's FCM token.
+  - `ProfileFragment` "Çıkış" and `AccountActivity` sign-out (CRLF kept) now call `signOut()`. Account deletion still just clears locally (the server deletes the account).
+  - `WebLoginActivity`: after a login, registers this phone's FCM token with `emergency-contacts/push-token` (before, it was only sent when Firebase issued a new token, so a fresh login could miss emergency alerts until then).
+- **Security check:** no new exported components or permissions; tokens stay in the same private prefs; no secrets added; the refresh/logout calls go only to `api.avartech.net` over HTTPS.
+- **Verification:** `compileDebugKotlin` and `assembleDebug` pass. **Not tested on the phone:** wireless debugging was off, and these paths need a signed-in account (the phone is in guest mode; I don't sign in for the user). To test: sign in, check Bağlı Cihazlar still lists this phone, sign out and back in; the 7-day refresh can only be observed near expiry (or with a short `JWT_EXPIRES_IN` on a test deploy).
+
+### 2026-10-29 — Decision: move the Avar API and database to the user's own VPS
+- **Goal (user):** control the data ourselves instead of US clouds (Vercel hosting, MongoDB cloud, Firebase); the privacy policy already says the server will change; the website has almost no users, so a move loses nothing. We have to provide the security that Vercel/Google gave us ourselves.
+- **What the backend uses today** (env names in `api/index.js`, values not read): MongoDB (`MONGODB_URI`), JWT, Resend + SMTP email, Cloudflare R2 (Edu documents), firebase-admin (FCM push + Google sign-in), Google Play service account (billing checks), a Vercel cron (`/api/cron/edu-reminders`, `CRON_SECRET`). The app also sends Firebase Analytics, Crashlytics and Performance data to Google.
+- **User decisions:**
+  - **Scope, step 1:** the whole API (`api/index.js`: Avar ID, Marmarotay, chat API, Edu) and MongoDB move to the VPS. The static website and the chat realtime deploy (`backend/src`, Fly/Render) move later.
+  - **Push:** FCM only as a blind wake-up in the Play build (no titles/texts/data for Google; the app fetches the content from our server). F-Droid build: UnifiedPush via ntfy on the VPS.
+  - **Email:** stays on Resend.
+  - **Analytics/crashes:** the user asked for our own analytics engine instead of Firebase Analytics/Crashlytics/Performance. Later phase; proposal: opt-in events to our own endpoint, crash reports to a self-hosted Sentry-compatible server (GlitchTip) or our own endpoint.
+- **Unavoidable Google parts (Play build):** Play Billing verification (Google Play Developer API) and FCM as transport. Google sign-in on the web is optional (decide later).
+- **Security we must now provide ourselves (plan):** HTTPS with automatic certificates (Caddy), firewall (only 22/80/443), SSH key-only + fail2ban, automatic security updates, MongoDB on localhost only with auth, the API as a non-root systemd service, secrets in a root-only env file, rate limits at the proxy and in the app, encrypted off-site backups, uptime monitoring, log retention fitting KVKK.
+- **Next:** the user gives the VPS IP; first a read-only look at the server (OS, what runs, ports, disk), then a step-by-step plan before any change.
+
+### 2026-10-29 — VPS inspected (read-only) and the migration plan
+- **Access:** `ssh startech-vps` (alias in `~/.ssh/config`: `egemen@93.180.133.170`, key `startech_vps`). Use Windows OpenSSH (`C:\Windows\System32\OpenSSH\ssh.exe`); Git Bash's ssh doesn't see the alias/agent the same way. When piping a script from PowerShell, strip the BOM or the first command fails. `sudo` needs the user's password: I can't run privileged steps; the user runs them (scripts I write) and I verify read-only.
+- **Server:** Ubuntu 24.04.4, VMware VM, 4 vCPU (Xeon E5-2697 v2, has AVX so MongoDB 8 runs), 3.8 GB RAM (about 1.2 GB available), 56 GB disk (42 GB free), up 29 days, **a reboot is pending** (kernel updates). Located in **Istanbul, TR** (AS213657 HZD Teknoloji): good for KVKK.
+- **Already on it (shared server):** Caddy (80/443) serving `wiki.avartech.net` (MediaWiki, PHP 8.3 + MariaDB on localhost), `dymtal.avartech.net` (startech-cam gunicorn on 127.0.0.1:8765), `lot.avartech.net` (127.0.0.1:8766, nothing listening); a Minecraft Paper server (old 1.13, Java with a fixed 2 GB heap, in `screen`, public port 23857); Cockpit web admin (public port 9090); fail2ban; unattended-upgrades. No Node, no MongoDB, no Docker.
+- **TLS today:** Caddy uses a Cloudflare origin certificate, so `*.avartech.net` is proxied by Cloudflare, which decrypts all traffic at its edge.
+- **SSH:** key-only, root login off (`sshd_config.d/01-hardening.conf` wins over the `PermitRootLogin yes` further down the main file).
+- **Security notes on the existing box (not ours, for the user):** Cockpit's admin login is open to the internet on 9090; the Minecraft server is an old, unsupported version on a public port; the pending reboot means the running kernel is unpatched.
+- **Migration plan (nothing done yet):**
+  1. **Base (user runs one sudo script):** a dedicated `avar` system user; Node 22 LTS; MongoDB 8.0 bound to 127.0.0.1 with auth and a 256 MB cache limit; check ufw (22/80/443 only; Cockpit restricted).
+  2. **API as a service:** a small `server.js` so `api/index.js` (written for Vercel) listens on 127.0.0.1; a hardened systemd unit (non-root, no new privileges, read-only system); secrets in `/etc/avar/api.env` (root-only), filled by the user. The Vercel cron becomes a systemd timer.
+  3. **Caddy:** a new site block for the API on a staging name first (e.g. `api-new.avartech.net`), with automatic certificates.
+  4. **Data:** `mongodump` from the current database → `mongorestore` on the VPS during a short freeze.
+  5. **Test** with a debug build pointed at the staging name; then switch `api.avartech.net` to the VPS. Rollback = point DNS back at Vercel.
+  6. **Backups:** daily encrypted dump, copied off the server (target to decide).
+  7. **Later:** blind FCM ping + UnifiedPush; our own analytics/crash reports; R2 files to the VPS; the website and chat realtime.
+
+### 2026-10-29 — VPS decisions + step 1 script ready (not run yet)
+- **User decisions:**
+  - The new API is reached **directly** (Cloudflare DNS-only / grey cloud for its hostname, Let's Encrypt certificate via Caddy): no Cloudflare decryption; protection comes from rate limits and fail2ban. Note: Caddy ignores client-sent `X-Forwarded-For` unless `trusted_proxies` is set, so the API's IP-based rate limits stay honest behind it.
+  - **Minecraft is stopped** (frees its fixed 2 GB); the user stops it.
+  - **Root steps:** I write each script, it goes to `~/avar-setup/` on the VPS, the user runs it with sudo, I check read-only.
+- **Step 1 script:** `deploy/vps/setup-base.sh` in the backend repo (`C:\Users\Nitro\Desktop\backendisinside`), copied to `~/avar-setup/setup-base.sh` (sha256 `302d3e70…7397`, matches). It: creates the `avar` system user and `/srv/avar`, `/etc/avar`; installs Node 22 (NodeSource repo) and MongoDB 8.0 (official repo, noble); MongoDB on 127.0.0.1 only, 256 MB cache, auth on; creates `admin` and `avar` (readWrite on db `avar`) with random passwords generated on the server and stored only in `/etc/avar/mongo-admin.txt` (root, 600) and `/etc/avar/mongo-app.env` (root:avar, 640); passwords go to mongosh via environment, not the command line. It does not touch the firewall, Caddy or the other sites.
+- **Run:** `sudo bash ~/avar-setup/setup-base.sh` (user). Then I verify and prepare step 2 (API service).
+
+### 2026-10-29 — CORRECTION: the VPS is the user's own server, not shared
+- **Corrects:** "VPS inspected (read-only) and the migration plan" and "VPS decisions + step 1 script ready", where "shared server" was used.
+- **Fact (user):** the server is dedicated to the user, bought from HZD; no other customers use it. "Shared" only meant that several of the user's own services run on it (wiki, startech-cam, Minecraft, Cockpit) next to the new API.
+- **Detail kept for accuracy:** the OS reports a VMware virtual machine (`hostnamectl`: Virtualization vmware), so it is probably a dedicated VM on HZD's hardware; it changes nothing in the plan.
+- **Still valid:** keeping passwords out of command lines (other service accounts on the box, e.g. www-data running the PHP wiki, could see process arguments if one were compromised), and the separate `avar` user.
+
+### 2026-10-29 — VPS step 1 verified; PHP/wiki hardening script ready (not run yet)
+- **Step 1 result (user ran it):** Node v22.23.4, MongoDB 8.0.34 active, listening on 127.0.0.1:27017 only; `avar` user (uid 995) exists; `/etc/avar` unreadable to egemen (as intended). The script stopped after "active" because its `ss | grep 27017` check ran before mongod had finished restarting with auth (set -e); nothing was skipped except printing the firewall state. Kernel 6.8.0-147 is installed and waiting for a reboot.
+- **User request:** fix "PHP to shell" risks first (a PHP hole → planted/edited PHP file → shell commands).
+- **Found (wiki.avartech.net, MediaWiki 1.43.9, PHP 8.3.6 FPM as www-data):**
+  - The whole wiki code tree is owned by www-data (writable by PHP), so a wiki hole could rewrite any PHP file.
+  - Caddy runs any .php file under the wiki (e.g. one dropped into `cache/`); `mw-config/` (installer), `maintenance/`, `vendor/`, `images/deleted` are reachable over the web.
+  - `disable_functions` empty; `cgi.fix_pathinfo=1`; php-fpm has no systemd sandbox (can see /home, gain privileges via setuid).
+  - Already OK: uploads in `images/` are served as files, not run as PHP; `expose_php` and `display_errors` off; `allow_url_include` off; no PHP files in `images/`; no PHP files changed in the last 14 days.
+- **Script:** `deploy/vps/harden-php-wiki.sh` → `~/avar-setup/harden-php-wiki.sh` (sha256 `009a33f5…c92a`, matches). Run `sudo bash ~/avar-setup/harden-php-wiki.sh`; undo with `--undo` (backups in `/root/avar-hardening-backup`: Caddyfile, www.conf, every file's owner/mode).
+  1. Code owned by root and read-only to PHP; only `images/` and `cache/` writable by www-data; `LocalSettings.php` root:www-data 640. (Wiki/extension updates now need sudo.)
+  2. Caddy: only `index|api|load|rest|thumb|thumb_handler|img_auth|opensearch_desc.php` run; other .php/.phar/.phtml, private folders, deleted/stashed uploads and dotfiles → 404; uploads get a sandboxing CSP.
+  3. Pool: `exec, system, passthru, shell_exec, popen, pcntl_exec, show_source` disabled, `cgi.fix_pathinfo=0`. **`proc_open` kept**: MediaWiki runs ImageMagick (`/usr/bin/convert` is installed) through it; disabling it would break thumbnails.
+  4. systemd override for php8.3-fpm: NoNewPrivileges, PrivateTmp, ProtectHome, ProtectSystem=full, kernel/cgroup protection, RestrictSUIDSGID.
+  - `open_basedir` deliberately not set: easy to bypass and likely to break MediaWiki's file checks; the sandbox and ownership cover the same ground.
+  - Each step is tested before restarting (`php-fpm8.3 -t`, `caddy validate`) and rolls back on failure; it ends with HTTP checks through Caddy (entry points 200/301, private paths 404).
+
+### 2026-10-29 — PHP/wiki hardening applied and verified
+- **User ran** `harden-php-wiki.sh`; all its checks passed (index.php 301, load.php and api.php 200; cache, mw-config, maintenance, includes, LocalSettings 404).
+- **Verified by me (read-only, and from outside through Cloudflare):**
+  - php8.3-fpm sandbox active: NoNewPrivileges, ProtectHome, ProtectSystem=full, PrivateTmp.
+  - Owners: wiki code root:root 755/644; `images/` and `cache/` www-data; `LocalSettings.php` root:www-data 640.
+  - Public: `/`, Special:RecentChanges and Special:Version 200; `/mw-config/`, `/cache/.htaccess`, `/vendor/autoload.php` 404; uploaded images (webp) 200 with the sandboxing CSP header.
+  - No php-fpm errors since the change.
+- **Still for the user:** check an edit and an image thumbnail in the browser (thumbnails use ImageMagick through proc_open, which stays allowed). Undo stays available: `sudo bash ~/avar-setup/harden-php-wiki.sh --undo`.
+- **Open on the server:** Cockpit (9090) open to the internet; reboot for kernel 6.8.0-147; Minecraft stop (user); firewall state not yet reviewed (needs sudo).
+
+### 2026-10-29 — VPS step 2 ready: the API as a service (not run yet)
+- **User decision:** move the Avar backend onto the server now; the firewall/Cockpit/reboot items wait.
+- **Findings:**
+  - `api/index.js` has no Vercel-only code apart from `export default app` and the Vercel Cron (`/api/cron/edu-reminders`, checked with `Authorization: Bearer CRON_SECRET`). No local imports or file reads.
+  - The Marmarotay panel (`marmarotay/panel/*.html`) and chat (`chat/static/js/config.js`) call `https://api.avartech.net/api` directly, so they follow a DNS switch. **AvaroBot's pages call `/api` on their own domain** (`robot/onboarding*.html`, `apps/robot/src/lib/avarId.ts`): at switch-over they must use `https://api.avartech.net`, and Vercel's `/api` rewrite must go, or they keep using the old API and database.
+  - Refresh tokens are stored as plain SHA-256 hashes, so copied sessions keep working; access tokens need the **same `JWT_SECRET`** as Vercel.
+- **New files (backend repo, `deploy/vps/`):**
+  - `api/server.js`: loads `/etc/avar/mongo-app.env` and `/etc/avar/api.env` (Node's `process.loadEnvFile`, so Vercel's quoted multi-line keys keep their format), then imports `index.js`, trusts `X-Forwarded-For` from loopback only, listens on 127.0.0.1:3100, closes cleanly on SIGTERM. `AVAR_ENV_DIR` overrides the folder (tests).
+  - `api/cron.js`: runs a former Vercel Cron job against the local API with CRON_SECRET.
+  - `api/package.json` + lock: only the API's 10 dependencies, at the versions the monorepo lock had.
+  - `setup-api.sh`: installs the code into `/srv/avar/api` (root-owned, readable by `avar` only; `npm ci --ignore-scripts`, reinstalls only when the lock changes); creates `/etc/avar/api.env` once (imports `~/avar-setup/vercel.env` if present and shreds it, else writes an empty template); installs `avar-api.service` (user avar, 600 MB memory cap, sandboxed: ProtectSystem=strict, ProtectHome, PrivateTmp/Devices, no capabilities, IPv4/6/unix only) and starts it; installs `avar-edu-reminders.timer` (09:00 UTC) **without enabling it** (Vercel still runs that job until switch-over); adds a Caddy site for the staging name `api-vps.avartech.net` only when its DNS points at the server (DNS only, Let's Encrypt; no access logs).
+- **Local test:** the real `api/index.js` through `server.js` with fake settings: `/api/health` → `{"ok":true}`, the cron URL without the secret → 401.
+- **Copied to the VPS:** `~/avar-setup/setup-api.sh` and `~/avar-setup/api/*` (checksums match). The `index.js` copy includes today's uncommitted backend fixes (credits, push token, logout).
+- **Next for the user:** (1) secrets: either `npx vercel env pull` into `~/avar-setup/vercel.env`, or fill the template by hand; (2) Cloudflare: A record `api-vps` → 93.180.133.170, DNS only; (3) `sudo bash ~/avar-setup/setup-api.sh`. Then data copy (step 3) and the switch.
+
+### 2026-10-29 — VPS step 2 run: API up; certificate fix
+- **User ran `setup-api.sh`:** 339 packages installed; secrets imported from `vercel env pull` (file shredded); `avar-api.service` up (`/api/health` → ok on 127.0.0.1:3100). Empty after the import: `CRON_SECRET`, `SITE_URL` (Vercel doesn't export "sensitive" values).
+- **Problem:** `https://api-vps.avartech.net` served the **Cloudflare origin certificate** (it covers `*.avartech.net` and is loaded manually for the other sites), which phones and browsers don't trust. Caddy doesn't fetch its own certificate for names a manually loaded certificate already covers.
+- **Fix in `setup-api.sh`:** the API site now has `tls { issuer acme }`; the block is rewritten on every run between `# >>> avar api` / `# <<< avar api` markers (also removes the first run's unmarked block), validated before it replaces the Caddyfile. `CRON_SECRET` is generated on the server when empty (it only has to match between our timer and our API); `SITE_URL` defaults to `https://avartech.net` (the code's own fallback). Rewrite tested twice on a mock Caddyfile: stable, other sites untouched. Re-uploaded (checksum matches).
+- **Next:** the user runs `sudo bash ~/avar-setup/setup-api.sh` again.
+
+### 2026-10-29 — Certificate still Cloudflare's: real cause and fix; Caddy admin API finding
+- **After the second run:** CRON_SECRET generated, SITE_URL set, API up; `api-vps.avartech.net` still served the Cloudflare origin certificate.
+- **Cause (from Caddy's admin API, read-only):** the `issuer acme` policy for api-vps existed, but `apps.tls.certificates` had only the loaded Cloudflare file and no `automate` list: Caddy's automatic HTTPS drops names covered by a manually loaded certificate *before* any policy applies. `tls { issuer acme }` alone can't override that.
+- **Fix in `setup-api.sh`:** a global options block at the top of the Caddyfile (between `# >>> avar global` markers): `auto_https ignore_loaded_certs`. The wiki/dymtal/lot sites stay pinned to the Cloudflare certificate by tag; Caddy may try (and, behind the Cloudflare proxy, probably fail and retry) to get certificates for them too: log noise only, nothing served changes. The script stops if a global block from someone else already exists. Dry-run on a mock three times: one global block, one API block, stable size. Re-uploaded (checksum matches).
+- **Security finding (fix in the hardening round):** Caddy's admin API listens on 127.0.0.1:2019 and accepts requests from **any local user** (read as egemen without sudo). PHP (www-data) or the API (avar) could rewrite Caddy's config through it. Fix: move it to a root-only unix socket (`admin unix//…`) with a Caddy restart, or `admin off` (then reloads become restarts).
+
+### 2026-10-29 — Staging API live on the VPS; data copy script ready
+- **Third run of `setup-api.sh`:** `https://api-vps.avartech.net` now has its own **Let's Encrypt** certificate (CN api-vps.avartech.net, valid to 2027-01-27); `wiki.avartech.net` still serves the Cloudflare origin certificate. From outside: `/api/health` → ok, `/api/announcements` → `{"announcements":[]}` (reads the new, empty database), a family call without login → 401; HSTS and nosniff headers present, no Server header.
+- **Step 3 script:** `deploy/vps/copy-data.sh` → `~/avar-setup/copy-data.sh` (checksum matches). Asks for the current `MONGODB_URI` without echo; reads only (the old database is not changed); streams `mongodump | mongorestore` (no dump on disk) into db `avar` with `--drop` (re-runnable: once for testing, once right before the switch); addresses go to the tools through root-only config files, shredded on exit (trap); prints document counts per collection for both sides (`/root/avar-copy-*-counts.txt`) and restarts the API.
+- **Caveats:** if the old MongoDB (likely Atlas) has an IP access list, the VPS IP 93.180.133.170 must be allowed first. Writes to the live (Vercel) API after the final copy are lost at the switch: keep the gap short.
+
+### 2026-10-29 — Data copied to the VPS; switch-over prepared
+- **First data copy (user ran `copy-data.sh`):** source db `avarchat` → VPS db `avar`; all 44 collections with identical document counts (e.g. users 37, sessions 117, messages 220, marmarotaylinks 40, familymemberships 2, emergencycontactinvites 5). The script's final health check ran before the API had restarted (false alarm); verified afterwards: API active, 0 restarts, 52 MB, reading the copied data. `copy-data.sh` now waits for the API.
+- **Chat realtime:** `avarchat-backend.fly.dev` no longer resolves; the Fly deploy (`backend/src`) is gone, so no second writer to the old database. The chat's SSE client calls `${API_BASE}/events/stream`, which `api/index.js` doesn't have (chat realtime is already broken; separate issue).
+- **Pages that called `/api` on their own domain** (would keep using Vercel's API and the old database after the switch), now pointed at the API host (backend repo, not deployed): `chat/avar-id-login.html` (login) and `chat/dev-portal.html` (login, OAuth authorize, token) use `API_BASE` from `chat/static/js/config.js`; `robot/onboarding.html`, `robot/onboarding-role.html`, `apps/robot/src/lib/avarId.ts` use `https://api.avartech.net/api`. The API uses no cookies and CORS already allows avartech.net / chat.avartech.net. Safe to deploy before the switch.
+- **Scripts (uploaded, checksums match):**
+  - `setup-api.sh`: serves every hostname in `API_HOSTS` (default `api-vps.avartech.net api.avartech.net`) whose DNS points at the server; others are skipped.
+  - `switch-over.sh` (new): type SWITCH → final `copy-data.sh` → waits (up to 20 min) for `api.avartech.net` to resolve to 93.180.133.170 → `setup-api.sh` (certificate) → enables `avar-edu-reminders.timer`. Rollback: DNS back to Vercel (writes made on the VPS meanwhile wouldn't be on Vercel).
+- **DNS today:** `api.avartech.net` is a CNAME to `50683e1d1647e0fe.vercel-dns-017.com` (Cloudflare DNS, TTL 300). At the switch: replace it with A 93.180.133.170, DNS only.
+- **After the switch (website deploy, to prepare):** remove Vercel's `/api` rewrite, the cron and the `api/` function, so nothing can still write to the old database; keep the old database a week as a fallback, then delete it.
+
+### 2026-10-29 — SWITCHED: api.avartech.net now runs on the VPS
+- **User ran `switch-over.sh`:** final data copy, DNS changed in Cloudflare (`api` is now **A 93.180.133.170, DNS only**; was a CNAME to Vercel), Caddy got the certificate, `avar-edu-reminders.timer` enabled (next run 2026-10-30 09:00 UTC).
+- **Verified from outside:** DNS (1.1.1.1) → 93.180.133.170, TTL 300; certificate Let's Encrypt (CN api.avartech.net); `/api/health` ok; family without login 401; a database read works (invite preview 404 "Davet bulunamadi"); CORS preflight from https://avartech.net → 204 with the right Allow-Origin; panel login page loads.
+- **Still live on Vercel (old API + old database):** `www.avartech.net/api/*` and `chat.avartech.net/api/*` (the `/api` rewrite; `avartech.net/api` redirects to www). Anything still calling `/api` on those domains writes to the old database.
+- **Website change prepared (backend repo, not deployed):** `vercel.json`: the `/api` rewrite and the Vercel cron removed. `.vercelignore`: `api/` (the old function) and `deploy/` (server scripts; would otherwise be published as files) excluded. Plus the five pages already pointed at `https://api.avartech.net` (chat login, dev portal, AvaroBot onboarding). After deploying, `…/api/*` on the website domains returns 404 (chosen over a redirect: a redirect would still send request bodies, e.g. passwords, to Vercel first).
+- **Deploy caution:** the repo deploys with `npm run deploy-now` (`npx vercel --prod`), which uploads the **working folder**, not a commit. The user's own unfinished `marmarotay/` edits (7 files, about 660 lines added / 400 removed, plus `marmarotay/README.txt`) would ship with it. The user decides whether they are ready.
+- **Rollback:** Cloudflare `api` back to the Vercel CNAME (`50683e1d1647e0fe.vercel-dns-017.com`) before the website change is deployed; writes made on the VPS since the switch would be missing there.
+- **Next:** daily encrypted backups of the VPS database (now the only live copy; the old database is a stale fallback); the app: verify sign-in, family, emergency on the phone against the new server; then the hardening round (firewall, Cockpit, Caddy admin API, reboot).
+
+### 2026-10-29 — Inspected the new website design (Downloads\Projects\liblotchk\marmarotay); emergency invites broken
+- **Clarified:** "marmarotay/ edits" earlier meant `C:\Users\Nitro\Desktop\backendisinside\marmarotay\` (the live Marmarotay site + panel served by Vercel; uncommitted September edits: homepage package + panel login/Google-link/account-deletion pages). The user plans a redesign, using the new design in `C:\Users\Nitro\Downloads\Projects\liblotchk\marmarotay\` (untracked inside the liblotchk repo, which only provides the Tailwind setup; liblotchk itself is not a dependency).
+- **What the new design is:** 21 static HTML mockups (Oct 16–28): homepage (`index.html`), dashboard (`dashmain` Ana Sayfa, `otomasyonlar`, `yolculuklar`, `kayitli-rotalar`, `aile-grubu`, `bilgilerim`, `uygulama-bilgisi`, `hesap-ayarlari`), `dashboard_login` ("Erişim kısıtlandı"), `privacy-policy`, `terms-of-service`, `ui-kit`; drafts/duplicates: `aidown` (= aile-grubu), `dashboard`, `dashboard_main`, `fsd`, `_template`. Shared `layout.js` (header/sidebar/icons; `PLAY_URL` is still `'#'`), `marmarotay.css`, `marmarotay.tailwind.js`, PP Mori fonts (local).
+- **Findings:**
+  1. **No API wiring yet:** no page calls `api.avartech.net`; everything is placeholder content. When data is added, use `textContent`, not `innerHTML` (names are user-controlled).
+  2. **Missing pages the live system links to:** login for the app's WebView (`panel/giris.html?mobile=1` + the `AndroidAuth` JS bridge), password reset (`sifremi-unuttum`, `sifre-sifirla`: email links), family invite (`panel/aile-davet.html`: email links), account deletion (`hesap-sil`: required by Google Play), devices (`cihazlar`), Google linking, Edu application, FAQ, announcements, release notes, 404, account-status pages.
+  3. **Pages for data the server doesn't have:** automations, journeys and saved routes live only on the phone; the web dashboard can't show them until a sync/backup feature exists (functionality phase).
+  4. **Tailwind Play CDN** (`cdn.tailwindcss.com`) on 19 pages: Tailwind marks it as not for production (compiles in every visitor's browser; a third-party script with full page access). The repo already has the Tailwind CLI: build a CSS file instead.
+  5. **Google Fonts** (Inter, JetBrains Mono) on 19 pages: every visitor's IP goes to Google, against the goal of this move; self-host them like PP Mori.
+  6. **Privacy policy text is out of date:** it says data is on Firebase ("şu anda Firebase"); in fact the API and database are now on the HZD server in Turkey (since today), and data still goes to Google (FCM push, Play Billing, Google sign-in, Firebase Analytics/Crashlytics in the app), Resend (email), Cloudflare (DNS, website proxy, R2 storage for Edu documents) and Vercel (website hosting). Not legal advice; the list must match reality.
+- **BUG (live, found while comparing):** the API's emergency-contact invite link `https://avartech.net/marmarotay/panel/acil-durum-davet.html?token=…` returns **404**; the page never existed in git, and the app has no deep link for it. The data copy shows **5 emergency invites and 0 emergency contact links**: nobody has ever been able to accept one, so İMDAT alerts reach no contacts. Fix: an invite page (preview via `GET …/emergency-contacts/invite/:token`, accept via `POST …/accept` after login), modelled on `aile-davet.html`, or in the new design.
+
+### 2026-10-29 — Vulnerability fixes prepared: server hardening script, emergency invite page
+- **User decisions:** fix the vulnerabilities before the new website. **PP Mori is unlicensed** until the user buys Pangram Pangram's yearly license: use **Inter** (self-hosted), never ship the Mori files (memory `pp-mori-unlicensed`).
+- **Emergency invite page (website, backend repo `marmarotay/panel/`, not deployed):**
+  - New `acil-durum-davet.html`, built on `aile-davet.html` (same layout, CSS and escaping): previews the invite (`GET …/emergency-contacts/invite/:token`: inviter's display name and handle), explains what accepting means (alerts on falls/SOS; the app must be signed in with the same account), accepts with the saved web login (`POST …/accept`); on 401 it sends the person to log in again. No "decline" (the API has none): "Vazgeç" goes home. Referrer policy `no-referrer` (the token is in the URL).
+  - `giris.html`: after login it returns to `?next=` when that is exactly `aile-davet.html?token=…` or `acil-durum-davet.html?token=…` (regex; tested: other sites, `//host`, `javascript:`, fragments, extra params, `../` all rejected), else `index.html` as before. Fixes the old problem that logging in from an invite lost the invite. The user's own September wording edits in that file are untouched.
+  - `aile-davet.html`: its login button passes `next`.
+  - Tested in the browser pane against the live API (served on localhost:3000, allowed by CORS): an invalid token shows "Davet bulunamadi"; with a stubbed preview containing `<img onerror>` in the name, the invite view renders it as text (no element injected, no script run). A real acceptance wasn't tested (needs a signed-in account).
+- **Server: `deploy/vps/harden-server.sh`** (uploaded, checksum matches; user runs it):
+  1. ufw: allow 22/tcp, 80/tcp, 443/tcp, 443/udp; deletes any 9090 (Cockpit) / 23857 (Minecraft) rules; default deny incoming; enable (SSH allowed first). Cockpit stays usable through `ssh -L 9090:localhost:9090 startech-vps`.
+  2. Rotates `MARMAROTAY_API_KEY` in `/etc/avar/api.env` to a random value (the old one is in old APKs; nothing legitimate uses the key now).
+  3. Re-runs `setup-api.sh`, whose global Caddy block now has `admin unix//var/lib/caddy/admin.sock` (in caddy's 750 home; reloads run as caddy). `setup-api.sh` now falls back to `systemctl restart caddy` when a reload can't reach the running Caddy (the address change); one short restart of all sites.
+  4. Daily DB backup: `/usr/local/sbin/avar-backup` (mongodump of `avar`, gzip archive, `/var/backups/avar` root 700, keeps 14) via `avar-backup.timer` 03:30 Europe/Istanbul; runs once immediately. Local only: an off-site copy is still needed.
+  - No reboot (the user picks the time). Minecraft (still running, 2 GB) loses its public port.
+- **Fixed in `harden-php-wiki.sh --undo`:** it restored the whole pre-API Caddyfile backup, which would have removed the API site; it now swaps back only the `wiki.avartech.net` block (dry-run on a mock: API and global blocks kept) and falls back to a restart.
+
+### 2026-10-29 — Server hardening applied and verified
+- **User ran `harden-server.sh`.** The firewall was already active before (with 9090 Cockpit, 23857 and 25565 Minecraft open); now: 22/tcp, 80/tcp, 443/tcp, 443/udp (+ IPv6), plus a leftover `25565/tcp` rule (Minecraft's default port, not in my list).
+- **Verified from outside (TCP connect):** open 22, 80, 443; closed 9090, 23857, 25565, 2019, 27017, 3100. `api.avartech.net/api/health` ok; wiki 301 as before.
+- **Caddy admin API:** on `/var/lib/caddy/admin.sock` (caddy, mode 0200 as Caddy creates it); 127.0.0.1:2019 closed. Caddy restarted once (the reload fallback worked).
+- **MARMAROTAY_API_KEY** rotated on the server.
+- **Backups:** first run succeeded (`avar-backup.service` Result=success); `avar-backup.timer` next at 00:30 UTC (03:30 Istanbul). Local only.
+- **Minecraft:** stopped by the user (no java process, no Minecraft ports listening).
+- **Left for the user:** `sudo ufw delete allow 25565/tcp` (stale rule); reboot for kernel 6.8.0-147 at a quiet time.
+- `setup-api.sh` now reports the Edu timer's real state (it printed "not enabled" although switch-over had enabled it). Re-uploaded, checksum matches.
+- **Still open:** website deploy (old Vercel API removal + emergency invite page + five page fixes; decision on the user's September `marmarotay/` edits); off-site backup target; phone test of sign-in/family/emergency against the new server; commits in both repos.
+
+### 2026-10-29 — New website: fonts self-hosted (Inter, JetBrains Mono), Google Fonts removed
+- **User decisions:** approved downloading the fonts; the new site will be hosted on the user's own server (not Vercel).
+- **Downloaded** (into the scratchpad first; all four checked as real WOFF2 files): `InterVariable.woff2` (352,240 B, sha256 693b77d4…) and `InterVariable-Italic.woff2` (387,976 B) from rsms.me (Inter's official site, v4.1), `JetBrainsMono-Regular.woff2` / `-Medium.woff2` (v2.304, JetBrains' GitHub), plus both SIL OFL 1.1 licenses → `liblotchk/marmarotay/fonts/` (`Inter-OFL.txt`, `JetBrainsMono-OFL.txt`).
+- **Changes in `C:\Users\Nitro\Downloads\Projects\liblotchk\marmarotay\`** (untracked in that repo; nothing deployed):
+  - `marmarotay.css`: the PP Mori `@font-face` rules replaced by Inter (variable 100–900, normal + italic) and JetBrains Mono (400, 500). The Mori rules moved to a new, unlinked `pp-mori.css` with instructions for when the license is bought. The `.otf` files must not be deployed.
+  - `marmarotay.tailwind.js`: `mori` now maps to Inter (the 65 `font-mori` uses in the HTML stay, so switching back is one line); the pasted PowerShell folder listing removed from the comment.
+  - All pages: 57 Google Fonts lines removed (preconnects + stylesheets).
+  - `index.html` (homepage) had **no `<meta charset>`, no viewport tag and no `<title>`**: Turkish characters showed as "ArkanÄ±za" when the server didn't send a charset, and phones would render the desktop layout scaled down. Added `UTF-8`, the standard viewport and the title "Marmarotay".
+- **Checked in the browser pane** (served locally): homepage headline "Arkanıza yaslanın ve gerisini bize bırakın." renders in Inter from local files; the only outside request left is `cdn.tailwindcss.com`; the dashboard (`dashmain.html`) looks unchanged.
+- **Notes:** Inter is wider than Mori, so the homepage hero headline now fills nearly the whole width at 800 px: needs a design look (user's call). `dashboard.html` (an Oct 16 draft) doesn't link `marmarotay.css`, so it has no web fonts now; it's one of the drafts to leave out of the deploy.
+- **Next:** replace the Tailwind Play CDN with a built CSS file (the CDN is Tailwind v3; the repo has v4.3.3, whose defaults differ, e.g. borders, rings and shadow names: build with v3 to match, or migrate to v4 and compare page by page); decide where the site lives on the server; connect the dashboard pages to the API.
+
+### 2026-10-29 — DECISION: work order from here (user: "we touched nearly everything, so we should go slowly")
+1. **Tidy up:** commit both repos (app: session refresh/sign-out/push token; backend: API fixes, VPS scripts, page fixes, emergency invite page); deploy the prepared website fix (removes the old Vercel API and its database from use, adds the emergency invite page, five page fixes). Open point: whether the user's September `marmarotay/` edits ship with it.
+2. **Mobile app integration of the server:** test on the phone (sign-in, Aile Takibi, an emergency invite end to end, Plus status, token refresh/sign-out); later the blind FCM ping.
+3. **Website redesign + hosting it on the VPS** (together; moving the old site first would be wasted work). Pending answers: which extra pages (legal hub, announcements, Edu, release notes, Google linking) and dropping Chat Sync / account-status pages; Tailwind v3 vs v4.
+4. **The undesigned mobile pages** (REDESIGN TRACKER), as the user's designs arrive.
+- **Why this order:** two live problems are fixed by step 1 alone: İMDAT emergency contacts can't be added (invite page 404), and the old API on Vercel still takes writes into the old database (chat login, dev portal, AvaroBot).

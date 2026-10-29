@@ -57,9 +57,8 @@ class ProfileFragment : Fragment() {
         }
 
         view.findViewById<View>(R.id.btnLogout).setOnClickListener {
-            // Actually clears the real Avar ID session, not a Firebase-only
-            // sign-out that leaves the real access token valid in storage.
-            avarIdRepo.clearAccessToken()
+            // Clears the Avar ID session here and revokes it on the server
+            avarIdRepo.signOut()
             updateUI(view)
         }
 

@@ -83,9 +83,8 @@ class AccountActivity : BaseActivity() {
         }
 
         findViewById<LinearLayout>(R.id.btnSignOut).setOnClickListener {
-            // Actually clears the real Avar ID session — this used to only
-            // sign out of Firebase, leaving the real access token valid.
-            avarIdRepo.clearAccessToken()
+            // Clears the Avar ID session here and revokes it on the server
+            avarIdRepo.signOut()
             Toast.makeText(this, R.string.msg_logout_success, Toast.LENGTH_SHORT).show()
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
