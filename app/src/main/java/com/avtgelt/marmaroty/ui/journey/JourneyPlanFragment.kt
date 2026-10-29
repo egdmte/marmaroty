@@ -3,9 +3,12 @@ package com.avtgelt.marmaroty.ui.journey
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,6 +16,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -81,11 +85,19 @@ class JourneyPlanFragment : Fragment() {
     // RequestPermissionActivity is the app's existing location permission screen
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK && hasLocationPermission()) {
-            continueStart()
+            startWithAlarmChecks()
         } else {
             setBusy(false)
             toast(getString(R.string.msg_location_permission_denied))
         }
+    }
+
+    // Android 13+: the arrival alarm reaches a locked phone only through a notification, and
+    // until now only the emergency setup asked for this permission. The trip starts either way.
+    private val notificationLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (_binding == null) return@registerForActivityResult
+        warnIfAlarmCantWake()
+        continueStart()
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -226,9 +238,39 @@ class JourneyPlanFragment : Fragment() {
         if (busy || viewModel.state.value?.to == null) return
         setBusy(true)
         if (hasLocationPermission()) {
-            continueStart()
+            startWithAlarmChecks()
         } else {
             permissionLauncher.launch(Intent(requireContext(), RequestPermissionActivity::class.java))
+        }
+    }
+
+    /** Asks for notifications when Android allows asking, then starts the trip. */
+    private fun startWithAlarmChecks() {
+        val notificationsOn = NotificationManagerCompat.from(requireContext()).areNotificationsEnabled()
+        if (!notificationsOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        warnIfAlarmCantWake()
+        continueStart()
+    }
+
+    /**
+     * Without notifications, the arrival alarm and stop notices can't show on a locked phone (the
+     * service's direct activity start is blocked from the background); on Android 14+ the alarm
+     * also needs the full-screen permission. Says so, so nobody counts on an alarm that can't ring.
+     */
+    private fun warnIfAlarmCantWake() {
+        val context = requireContext()
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            toast(getString(R.string.plan_alarm_notifications_off), long = true)
+            return
+        }
+        val alarmMode = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getBoolean("pref_alarm_mode", true)
+        if (alarmMode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+            !context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+        ) {
+            toast(getString(R.string.plan_alarm_full_screen_off), long = true)
         }
     }
 
@@ -346,7 +388,8 @@ class JourneyPlanFragment : Fragment() {
         viewModel.state.value?.let { render(it) }
     }
 
-    private fun toast(text: String) = Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show()
+    private fun toast(text: String, long: Boolean = false) =
+        Toast.makeText(requireContext(), text, if (long) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 }

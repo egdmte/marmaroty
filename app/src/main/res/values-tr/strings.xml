@@ -789,6 +789,8 @@ Bindiğin durağı otomatik tanı</string>
     <string name="plan_station_value">%1$s · %2$s →</string>
     <string name="plan_nearest_not_found">Yakınınızda bu hatta bir istasyon bulunamadı. Başlangıç istasyonunu seçin.</string>
     <string name="plan_location_unavailable">Konumunuz alınamadı. Başlangıç istasyonunu seçin.</string>
+    <string name="plan_alarm_notifications_off">Bildirimler kapalı olduğu için varış alarmı ekranınızı açamaz. Ayarlar → Uygulamalar → Marmarotay\'dan açabilirsiniz.</string>
+    <string name="plan_alarm_full_screen_off">Marmarotay için tam ekran bildirimler kapalı, bu yüzden varış alarmı ekranınızı açamaz. Ayarlar\'dan izin verin.</string>
     <string name="line_chip_marmaray">Marmaray</string>
     <string name="line_chip_yht">YHT</string>
     <string name="line_chip_baskentray">Başkentray</string>
