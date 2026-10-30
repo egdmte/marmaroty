@@ -15,8 +15,6 @@ import com.avtgelt.marmaroty.R
 private const val HOME_POSITION = 2f
 
 private fun pagePosition(destinationId: Int?): Float = when (destinationId) {
-    R.id.toolsFragment -> 0f
-    R.id.gamesHubFragment -> 0.5f // opened from Tools → Oyunlar
     R.id.automationListFragment -> 1f
     R.id.automationNameFragment -> 1.5f // the name page opens from the list
     R.id.paywallFragment -> 1.6f // opens from the list's upsell

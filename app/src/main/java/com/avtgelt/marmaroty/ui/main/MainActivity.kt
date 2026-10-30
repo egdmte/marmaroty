@@ -91,7 +91,6 @@ class MainActivity : BaseActivity() {
 
     private fun setupCustomBottomNav(navController: androidx.navigation.NavController) {
         // Tab switches slide toward the tapped tab (PageSlide.kt)
-        binding.tabTools.setOnClickListener { navController.slideTo(R.id.toolsFragment) }
         binding.tabAuto.setOnClickListener {
             // The list once an automation exists, the name page before that
             val hasAutomations = AutomationRepository.getInstance(this).rules.value.isNotEmpty()
@@ -119,9 +118,6 @@ class MainActivity : BaseActivity() {
         val normal = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ds_nav_icon))
         val selected = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ds_nav_icon_selected))
 
-        // Games opens from Tools → Oyunlar, so it counts as the Tools tab
-        val toolsTab = activeDestinationId == R.id.toolsFragment || activeDestinationId == R.id.gamesHubFragment
-        tintTab(binding.ivTabTools, if (toolsTab) selected else normal)
         val autoTab = activeDestinationId == R.id.automationNameFragment || activeDestinationId == R.id.automationListFragment ||
             activeDestinationId == R.id.paywallFragment
         tintTab(binding.ivTabAuto, if (autoTab) selected else normal)

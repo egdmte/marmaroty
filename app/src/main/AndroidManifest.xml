@@ -126,22 +126,7 @@
             android:theme="@style/Theme.Marmaroty.NoActionBar" />
 
         <activity
-            android:name=".ui.game.QuizActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
-            android:name=".ui.game.MemoryGameActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
             android:name=".ui.automation.AutomationEditorActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
-            android:name=".ui.game.DailyChallengeActivity"
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 
@@ -152,11 +137,6 @@
 
         <activity
             android:name=".ui.settings.ConnectedDevicesActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
-            android:name=".ui.tools.FareUsageActivity"
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 

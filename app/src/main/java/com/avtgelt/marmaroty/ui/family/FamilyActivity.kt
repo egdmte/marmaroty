@@ -37,8 +37,7 @@ class FamilyActivity : BaseActivity() {
 
     // Mirrors the backend's FAMILY_ELIGIBLE_PLANS exactly. A one-time
     // purchase plan wouldn't be accepted server-side either, so the looser
-    // "not free" check used elsewhere (e.g. FareUsageActivity) isn't
-    // narrow enough here.
+    // "not free" check used elsewhere isn't narrow enough here.
     private val eligiblePlans = setOf("aylik", "yillik")
 
     override fun onCreate(savedInstanceState: Bundle?) {

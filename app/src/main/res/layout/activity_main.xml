@@ -51,31 +51,8 @@
                 android:orientation="horizontal"
                 android:paddingHorizontal="23dp">
 
-                <FrameLayout
-                    android:id="@+id/tabTools"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:contentDescription="@string/nav_cd_tools"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:id="@+id/ivTabTools"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_tools"
-                        app:tint="@color/ds_nav_icon" />
-                </FrameLayout>
-
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
-
-                <!-- Opens the games tab for now (nav_graph gamesHubFragment); Figma shows the automations icon -->
+                <!-- Three tabs since v4 (Tools and Games dropped, user decision 2026-10-29):
+                     Automations at the left edge, Home centred, Profile at the right edge -->
                 <FrameLayout
                     android:id="@+id/tabAuto"
                     android:layout_width="48dp"

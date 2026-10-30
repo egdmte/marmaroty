@@ -15,13 +15,8 @@
         android:name="com.avtgelt.marmaroty.ui.journey.JourneyPlanFragment"
         android:label="Nereye?" />
 
-    <fragment
-        android:id="@+id/toolsFragment"
-        android:name="com.avtgelt.marmaroty.ui.tools.ToolsFragment"
-        android:label="Araçlar" />
-
-    <!-- Automations tab (second nav tab). Name page while there are no automations;
-         Games moved to Tools → Oyunlar (user decision 2026-10-28). -->
+    <!-- Automations tab (first nav tab). Name page while there are no automations.
+         The Tools tab and Games were dropped for v4 (user decision 2026-10-29). -->
     <fragment
         android:id="@+id/automationNameFragment"
         android:name="com.avtgelt.marmaroty.ui.automation.AutomationNameFragment"
@@ -38,11 +33,6 @@
         android:id="@+id/automationListFragment"
         android:name="com.avtgelt.marmaroty.ui.automation.AutomationListFragment"
         android:label="Otomasyonlarınız" />
-
-    <fragment
-        android:id="@+id/gamesHubFragment"
-        android:name="com.avtgelt.marmaroty.ui.game.GamesHubFragment"
-        android:label="Oyunlar" />
 
     <fragment
         android:id="@+id/profileFragment"
