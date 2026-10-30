@@ -5,10 +5,14 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
@@ -66,6 +70,7 @@ class IntroActivity : BaseActivity() {
         }
         binding = ActivityIntroBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        setUpMusic()
 
         onBackPressedDispatcher.addCallback(this, backToWelcome)
         supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
@@ -119,6 +124,50 @@ class IntroActivity : BaseActivity() {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         })
         finish()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        IntroMusic.resume()
+    }
+
+    override fun onStop() {
+        // Rotation keeps it playing; finishing fades it out in onDestroy instead
+        if (!isChangingConfigurations && !isFinishing) IntroMusic.pause()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) IntroMusic.fadeOutAndRelease()
+        super.onDestroy()
+    }
+
+    private fun setUpMusic() {
+        IntroMusic.start(this)
+        showMusicState()
+        binding.btnMusic.setOnClickListener {
+            IntroMusic.setMuted(this, !IntroMusic.muted)
+            showMusicState()
+        }
+        // The pages are edge-to-edge: keep the toggle below the status bar. Not consumed,
+        // so the pages still get the insets.
+        val baseTop = (binding.btnMusic.layoutParams as ViewGroup.MarginLayoutParams).topMargin
+        val baseEnd = (binding.btnMusic.layoutParams as ViewGroup.MarginLayoutParams).marginEnd
+        ViewCompat.setOnApplyWindowInsetsListener(binding.introRoot) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.btnMusic.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = baseTop + bars.top
+                marginEnd = baseEnd + bars.right
+            }
+            insets
+        }
+    }
+
+    private fun showMusicState() {
+        val muted = IntroMusic.muted
+        binding.btnMusic.setImageResource(if (muted) R.drawable.ic_music_off else R.drawable.ic_music_on)
+        binding.btnMusic.contentDescription =
+            getString(if (muted) R.string.intro_music_turn_on else R.string.intro_music_turn_off)
     }
 
     private fun isLoggedIn() = avarIdRepo.getSavedUser() != null

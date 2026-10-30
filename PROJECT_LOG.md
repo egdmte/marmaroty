@@ -2047,3 +2047,194 @@ The user is near a session limit. **New alarm flavours are postponed until every
 - **Kept on purpose / avoided:** the user's September website edits in the backend repo stay unstaged; `chimes_draft/` (incl. flavour 4), `hp/`, the root `*.mp4` and `marmarotay_app_map.html` stay untracked as before.
 - **Verification:** staged numstat: +2 per strings file (line endings kept), fragment +46/−3; backend 3 files +132/−11; scanned the staged backend diff for keys: only variable names, no values.
 - **Remaining risk / follow-up:** the denied path of the trip permission prompt is still untested on the phone; open items 2–8 of HANDOFF #3 are unchanged.
+
+### 2026-10-29 — Old database cut: MongoDB Atlas terminated (HANDOFF #3 open item 2 done)
+- **User action:** "Terminated MongoDB Atlas", the cluster the old Vercel API used.
+- **Verification (from this PC, read-only):**
+  - `/api/health` can't prove it: it answers `{ok:true}` without touching the database. The old code on `netilyo.avartech.net` also has no `/api/announcements`. I used a sign-in attempt with a made-up address (`nobody-dbcheck@invalid.example`) instead: it reads the database and changes nothing.
+  - `netilyo.avartech.net` → **500 "Login failed."** (database unreachable). `api.avartech.net` (VPS) → 401 "Invalid credentials." (normal); VPS `/api/announcements` → 200.
+  - Old `*.vercel.app` deployments (409qiy91s, ayf8sjkzt, 2ua1o4et9, fg38jkkdq) answer only with Vercel's authentication wall, so the public can't reach them; they used the same Atlas cluster.
+- **Remaining risk / follow-up:** the VPS is now the only copy of the data, apart from its own nightly backups in `/var/backups/avar` on the same disk. An off-site backup (HANDOFF #3 item 4) is now the most important open server item. `netilyo.avartech.net` still serves the old frontend/health route; it can be removed from Vercel whenever the user wants.
+
+### 2026-10-29 — DECISION + scripts: off-site backups pulled to the user's PC, encrypted (in progress)
+- **Decision (user):** backups go to the user's own PC, not a cloud bucket. Chosen via questions: **encrypted** (GPG key made on the PC with the user's passphrase; the server only has the public key), folder **`C:\Users\Nitro\Backups\avar`** (not `G:`, which looks like Google Drive), schedule **at logon + every 6 hours**. C: has only 7 GB free; each backup is a few MB.
+- **Change (backend repo `deploy/vps/`, uncommitted):**
+  - `setup-offsite-pull.sh` (sudo, `--undo`): imports `~/avar-setup/avar-backup-pub.asc` (refuses and shreds a private key; requires one key that can encrypt) into `/etc/avar/backup-pubkey.asc`; creates a locked system user `avarpull` (no password, root-owned home and `authorized_keys`), one key line `restrict,command="/usr/local/sbin/avar-backup-serve"`; `/usr/local/sbin/avar-backup-offsite`, run as `ExecStartPost` of `avar-backup.service` via a drop-in (so `harden-server.sh` re-runs don't undo it), which encrypts each backup into `/var/backups/avar-offsite` (root:avarpull 750/640, atomic rename, keeps 14); `/usr/local/sbin/avar-backup-serve` allows only `list` (sha256 + name) and `get <avar-YYYY-MM-DD_HHMM.archive.gz.gpg>`. Self-tests at the end.
+  - `restore-test.sh` (sudo): restores `~/avar-setup/restore-test.archive.gz` into scratch DB `avar_restoretest`, compares counts per collection with live `avar`, drops the scratch DB, shreds the file; the admin password is read inside mongosh, never on a command line.
+  - `pc/avar-backup-pull.ps1`: lists, fetches new files through `cmd` redirection (byte-exact), checks sha256, keeps 60, logs to `pull.log`; a Windows toast only when the newest backup is older than 2 days. `pc/register-backup-task.ps1` (task "Avar backup pull", user-level, `conhost --headless`, `-Remove`). `pc/RESTORE.md`.
+- **Done so far:** SSH key `C:\Users\Nitro\.ssh\avar_backup_pull` (ed25519, fingerprint `SHA256:EBGV2ZfQ…TQZQ`, no passphrase so the task runs unattended; the forced command limits it to reading encrypted files). Server scripts copied to `~/avar-setup/` (sha256 match). `avar-backup-pull.ps1` and `RESTORE.md` copied to `C:\Users\Nitro\Backups\avar`.
+- **Verification:** `bash -n` on both server scripts; PowerShell parser: 0 errors; serve allow-list tested locally: `list`/`get <name>` work, `get ../secret`, `get x; cat /etc/passwd`, an embedded newline, empty and `bash` are refused.
+- **Next:** the user makes the GPG key (passphrase) and an offline copy of the private key → I copy both public keys → user runs `sudo bash ~/avar-setup/setup-offsite-pull.sh` → first pull → register task → restore test.
+- **Noticed, not changed:** the server's sshd has no explicit settings, so SSH password login is at the Ubuntu default (on). Key-only login would be a separate hardening step.
+
+### 2026-10-29 — CORRECTION + server security review (read-only)
+- **Corrects** the "Noticed, not changed" line of the entry "DECISION + scripts: off-site backups pulled to the user's PC": SSH password login is **off**. `/etc/ssh/sshd_config.d/01-hardening.conf` (included first, so it wins) sets `PasswordAuthentication no`, `PermitRootLogin no`, `KbdInteractiveAuthentication no`; the main file's `PermitRootLogin yes` is overridden. Checked from outside: egemen and root both get `Permission denied (publickey)` with password auth forced.
+- **Checked and fine:** from outside only 22/80/443 answer (21, 25, 3000, 3100, 3306, 5432, 6379, 8080, 9090, 25565, 27017 closed); MongoDB on 127.0.0.1 with auth; MariaDB and startech-cam's gunicorn (127.0.0.1:8765) local only; fail2ban active; unattended security upgrades on (0 security updates pending, 49 other); avar-api, mongod, caddy, php-fpm active.
+- **Gaps found (not changed):**
+  1. **Reboot still pending:** running kernel 6.8.0-142, newer one installed (`/var/run/reboot-required`).
+  2. **startech-cam runs as `egemen`** (the sudo-capable admin account), started by hand, not as a sandboxed service: a hole in that app would reach the admin account's files (`~/.ssh`, `~/avar-setup`).
+  3. **Old Google service-account keys still exist** in `Downloads\Projects\Loose Files\` (`marmaroty-5b3f2-2744a51d55eb.json`, `…firebase-adminsdk-fbsvc-d5afc17167.json`); until they are deleted and revoked in Google Cloud they still work.
+  4. Backups only on the same disk until the PC pull is installed.
+  5. Small: Cockpit listens on all interfaces (port 9090; the firewall blocks it); stale `25565/tcp` ufw rule; an idle `SCREEN -D -RR min2` session; `lot.avartech.net` is also served by this Caddy (not reviewed).
+
+### 2026-10-29 — startech-cam: own system user (script written, not yet run) + CORRECTION
+- **Corrects** gap 2 of "CORRECTION + server security review": startech-cam was not "started by hand". It is `startech-cam.service`, already sandboxed (`ProtectHome=true`, so `~/.ssh` and `~/avar-setup` are invisible to it; `ProtectSystem=strict` with only `/srv/startech-cam/shared` writable; `NoNewPrivileges`, so no sudo; `PrivateDevices`, `MemoryDenyWriteExecute`, …). What is left is that it runs as `User=egemen`, so a break-in could attach to egemen's `screen` sessions in `/run/screen/S-egemen` (two exist; they run outside the sandbox) or signal egemen's processes.
+- **Change (backend repo, uncommitted): `deploy/vps/sandbox-startech-cam.sh`** (sudo, `--undo`), copied to `~/avar-setup/` (sha256 match):
+  - new locked system user `startechcam` (nologin, no home, no password); `shared/` (the SQLite database and its backups) → `startechcam`, 700; `/srv/startech-cam` → `egemen:startechcam` 750; `app/` and `venv/` stay egemen's and read-only to the service, so deploys work as before.
+  - drop-in `/etc/systemd/system/startech-cam.service.d/10-own-user.conf` (the user's unit file is not edited): `User/Group=startechcam`, empty `CapabilityBoundingSet`, `RestrictSUIDSGID`, `ProtectProc=invisible`, `RemoveIPC`, `SystemCallFilter=@system-service`.
+  - puts everything back automatically if a step fails or `127.0.0.1:8765/` doesn't answer 200/302 within 20 s; then self-checks (runs as startechcam, can't list egemen's screen sockets, can't write `app/`).
+- **Checked before writing:** only `app/instance` (empty; the app only checks it exists) is unreadable to other users; site baseline `https://dymtal.avartech.net/` → 302.
+- **Side effect for the user:** `deployment/backup_cam.py` (run by hand) now needs `sudo -u startechcam /srv/startech-cam/venv/bin/python deployment/backup_cam.py`.
+
+### 2026-10-29 — startech-cam now runs as its own user (verified)
+- **User ran** `sudo bash ~/avar-setup/sandbox-startech-cam.sh` (no rollback happened).
+- **Verification (read-only):** `startech-cam` active since 20:58:15 UTC, 0 restarts, main process user `startechcam`; drop-in `10-own-user.conf` present; `/srv/startech-cam` `egemen:startechcam 750`, `shared/` `startechcam 700` (egemen can no longer read the database directly, as intended). `127.0.0.1:8765/` → 302; from outside `https://dymtal.avartech.net/` → 302 → `/login?next=/dashboard` 200 "STARTECH Login Screen".
+- **Not verified:** a signed-in action that writes the database (needs the user's CAM password). If something fails there, `--undo` puts it back.
+
+### 2026-10-30 — startech-cam: database writes confirmed by the user
+- **Verification:** the user signed in to dymtal.avartech.net and saved something after the switch to `startechcam`: "Works". Closes the "Not verified" line of the previous entry; gap 2 of the security review is done.
+- **Still open from the review:** reboot for the new kernel, delete + revoke the old Google keys (user), PC backup pull (waits for the user's GPG key), Cockpit on all interfaces, stale `25565/tcp` rule, idle `screen` sessions, `lot.avartech.net` not reviewed. Backend scripts (`setup-offsite-pull.sh`, `restore-test.sh`, `pc/*`, `sandbox-startech-cam.sh`) are uncommitted.
+
+### 2026-10-30 — DECISION: off-site backups postponed
+- **User:** "Backups can wait (nothing to back up yet)". The PC-pull scripts stay written but not installed (nothing runs on the server for it; the pull SSH key `C:\Users\Nitro\.ssh\avar_backup_pull` exists unused). Resume from the entry "DECISION + scripts: off-site backups pulled to the user's PC" when the user makes the GPG key.
+- The nightly on-server backups (`avar-backup.timer`) keep running.
+
+### 2026-10-30 — DECISION: alarm flavours move ahead of the website redesign
+- **User:** "Let's focus on flavors more … redesign can wait [we already have a functional website atm]." Changes the work order in "DECISION: work order from here" / HANDOFF #3: flavours come next; step 3 (website redesign + moving the sites to the VPS) and step 4 (undesigned mobile pages) wait. The leftover step-2 items (denied-permission test, Edu documents off R2, blind push) also wait.
+- **Feedback:** the user called flavour 4 (my electronic draft) "a genuine banger" and wants a continuation, flavour 5. They offered to send their own MIDI for me to build on.
+- **Next:** wait for the user's MIDI (source file first, per CLAUDE.md), then arrange on top of it in the alarm-cut shape.
+
+### 2026-10-30 — Alarm flavour 5 draft, arranged on the user's baseline `f5.mid`
+- **Source:** `C:\Users\Nitro\Downloads\f5.mid` (user: "very minimal, think about it as a baseline"; copy in scratchpad `user_midi/f5.mid`). MuseScore export, 120 BPM (default), 7 bars, A minor, all velocities 80: sine lead `G4 | C5 B4 G4 | A4 | E5 C5 G4 | G4 + 16th run B4 A4 F4 E4 | C5 B4 G4 | A4`; quarter-note ostinato A2 C3 A2 E3 (rest under the bar-5 run); pad tops G5/D5/E5/G5/D5; colour notes on Eko (A4, C3), Warm (E3, C3), Bas (B2).
+- **Arrangement (sequel to flavour 4):** 128 BPM like flavour 4; loop 8 bars **Am7–G–F–C | Em–Cmaj7–Dm–E** (chosen to fit the user's lead and colour notes: the C5→B4 in bars 2 and 6 becomes a 4-3 suspension over G and Cmaj7; their B2/C3 in bar 6 = Cmaj7; Dm–E ending as in flavour 4).
+  - **Kept as written:** lead bars 1–7, Eko/Warm/Bas notes, the pad notes (as the top voice of the chords).
+  - **Changed:** the ostinato keeps its shape (root, third, root, fifth, the bar-5 rest) but follows the chords instead of staying on A.
+  - **Added:** bar 8 lead `E5 B4` + a run `D5 C5 B4 A4` echoing their bar 5, A4 steps down into the loop's G4; a 3-3-2 "Answer" pluck (16ths 8, 11, 14, flavour 4's rhythm) in the lead's gaps in bars 1, 3, 7; pad chords (ducked on each kick in the preview); offbeat pumping bass interlocking with the on-beat ostinato; drums (four on the floor, claps 2/4, closed hats → open hats + ghost 16ths + crash from bar 5, a fill end of bar 4, a roll end of bar 8); lead octave double from bar 5.
+  - **Intro (2 bars, once):** ostinato on Am7 then E, pad, the Eko ping, snare roll eighths → sixteenths, pickup B4 A4 → G4.
+- **Files (untracked, like the other drafts): `chimes_draft/alarm/flavor5/`:** `electro_flavor5_alarmcut.mid` (type 1, 480 PPQ, markers "Intro (once)"/"Loop start", 10 named tracks, "(yours)" marks the user's parts), `sfx_alarm_flavor5_intro_preview.wav` (3.75 s), `sfx_alarm_flavor5_loopseamless_preview.wav` (15.00 s, -13.8 dBFS RMS, peak -1 dBFS, seam step 0.042 vs largest inner 1.38), `flavor5_listen_intro_plus_2loops.wav`. Generator: scratchpad `gen_flavor5.py`. MIDI read back: 11 tracks, 128 BPM, lead E4–E6, as intended. Sent the listen WAV and the MIDI to the user.
+- **Not wired into the app** (same as flavour 4: waits for the user's FL render and a name).
+
+### 2026-10-30 — Flavour 5 named "Gebze'de Sebzeler"
+- **User:** "it's pretty good, let's name this Gebze'de Sebzeler (G-ebze, S-ebze)". Same style as the other names (`alarm_flavor_*`, `translatable="false"`). Not added to strings yet: it goes in together with the enum entry once the user's FL render exists.
+
+### 2026-10-30 — Alarm flavours 6–10 drafted (all original, composed by me)
+- **User request:** "Come up with 5 more [flavours]".
+- **Shape, same for all:** 2-bar intro (once) + 8-bar loop; the lead's last note steps into the loop's first; lift at bar 5 (crash, extra layer); a fill end of bar 4 and/or bar 8. MIDI type 1, 480 PPQ, markers "Intro (once)"/"Loop start", one named track per part (drum tracks name their note mapping where it's not GM-obvious).
+  - **6: drum & bass**, D minor, 172 BPM, Dm–Bb–Gm–A | Dm–Bb–C–A. Saw lead (octave double from bar 5), reese bass, pad ducked on kicks, 8th arp from bar 5, two-step drums + ride, noise riser in the intro; ends G4 G#4 → A4. Loop 11.16 s.
+  - **7: synthwave**, E minor, 112 BPM, Em–C–G–D | Em–C–Am–B. Brass lead, 8th octave bass, big snare + clap on 2/4, 16th arp from bar 5, tom fills; ends D#5 C#5 → B4. Loop 17.14 s.
+  - **8: chiptune**, C major, 150 BPM, C–G–Am–F | C–G–F–G. Pulse-25% lead, dotted-8th echo in bars 5–8 (wraps across the loop point), pulse-50% 16th arp, triangle bass, noise drums; ends F5 → E5. Loop 12.80 s.
+  - **9: marimba + Latin percussion**, G major, 116 BPM, G–Em–C–D | G–Em–Am–D. Marimba lead (low double from bar 5), montuno stabs, tumbao bass anticipating the next chord, congas, shaker, son clave 3-2, cowbell from bar 5; ends E5 → D5. Loop 16.55 s.
+  - **10: Hicaz (A), saz + darbuka**, 120 BPM, A–Gm–Dm–A | Bb–Gm–A–Bb (Bb → A, the Hicaz cadence, across the loop point). Saz-like lead with 16th tremolo on long notes, strings (octave lead double from bar 5), maqsum darbuka (dum 64, tek 60, ka 61) with taka-taka fills, kick + clap from bar 5; ends Bb4 → A4. Loop 16.00 s.
+- **Files (untracked): `chimes_draft/alarm/flavor6` … `flavor10`**, each: `<style>_flavorN_alarmcut.mid`, `sfx_alarm_flavorN_intro_preview.wav`, `sfx_alarm_flavorN_loopseamless_preview.wav`, `flavorN_listen_intro_plus_2loops.wav`. Sent the five listen WAVs and five MIDIs to the user.
+- **Generators kept:** `chimes_draft/alarm/_generators/` (copied out of the session scratchpad so they survive): `flavlib.py` (shared Song class: MIDI writer, preview voices, drum kits electro/chip/darbuka/Latin, kick ducking, seamless loop render, -13 dBFS level), `gen_flavors6to10.py` (`<alarm dir> [6 7 8 9 10]`), `gen_flavor4.py`, `gen_flavor5.py`, `gen_alarm.py`, `midi_read.py`, `seam_rank.py`, and the user's `f5.mid` as `user_f5_baseline.mid`. Run with the audioenv Python (numpy + soundfile).
+- **Verification:** loops at -13.6 … -14.1 dBFS RMS, peaks -1.0 … -1.7 dBFS; `seam_rank.py`: the wrap step ranks at 66–89 % of each loop's own inner steps (flavour 8: 99.9 %, which is the white-noise hat on the downbeat, so its steps are noise anyway); the level jump after each seam is the downbeat kick or crash, as intended. Previews are rough synths; the user re-voices in FL.
+- **Not wired into the app.**
+
+### 2026-10-30 — HANDOFF #4 (end of day): read after HANDOFF #1–#3
+**Work order now (user, 2026-10-30):** alarm flavours first; the website redesign (step 3), the undesigned mobile pages (step 4) and the leftover step-2 items wait.
+
+**Flavours:**
+| # | Style | Name | State |
+|---|---|---|---|
+| 1–3 | piano/orchestral, piano+violin, piano+oboe | Halkalı'nın Halkası, Yeni Kapılar, Ayrılık Çeşmesi'nde Ayrılık | in the app (flavour 3's loop-only render still pending, HANDOFF #2) |
+| 4 | electro, A minor 128 | not named yet | draft; waits for the user's FL render + name |
+| 5 | electro sequel on the user's f5.mid | **Gebze'de Sebzeler** | draft; waits for the FL render |
+| 6–10 | DnB, synthwave, chiptune, marimba/Latin, Hicaz | not named | drafts sent today |
+To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loop-only render if the tail at the loop point is loud) → cut intro + loopseamless OGGs (`_generators/` + the alarm-cut recipe in [user-audio-workflow memory]) → enum entry in `ui/alarm/ArrivalAlarmSound.kt` → `alarm_flavor_*` string (`translatable="false"`) → Alarm Tarzı picker.
+
+**Uncommitted:**
+- App repo (`redesign`): `PROJECT_LOG.md` only (entries since commit `0098b13`). `chimes_draft/` stays untracked.
+- Backend repo (`vps-migration`, last commit `1a7a998`, never pushed): untracked `deploy/vps/setup-offsite-pull.sh`, `restore-test.sh`, `sandbox-startech-cam.sh` (already applied on the server), `pc/` (pull script, task registration, RESTORE.md). The user's September website edits stay uncommitted (never commit them).
+
+**Server state changes today:** Atlas terminated (old API dead); startech-cam runs as `startechcam` (verified, user confirmed saving works). SSH is key-only (correction entry).
+
+**User's own to-dos:** delete the two old Google key files in `Downloads\Projects\Loose Files\` and revoke those keys in Google Cloud (most important); reboot the VPS (kernel); later: GPG key for the PC backups, `sudo ufw delete allow 25565/tcp`.
+
+**Later (waiting):** PC backup pull install + restore test; Cockpit to localhost; `lot.avartech.net` review; step 2 leftovers (denied-permission test, Edu documents off R2, blind push); step 3 website; step 4 mobile pages.
+
+### 2026-10-30 — IDEA for a later session (not started): a chime per station, unlocked by arriving there
+- **User:** a different chime for each station, unlocked by visiting it with Marmarotay, so people want to visit new stations; "in another time (maybe next day)". The user's own concern: selection fatigue.
+- **My notes:** no picker needed (the chime of the arrival station plays by itself, so no fatigue); the unlock can hang off the arrival detection JourneyService already has; a "stations collected" stat + map fits the Profile-tab stats plan (REDESIGN TRACKER); store only visited station ids, local first (no timestamps or locations); roughly 43 short OGGs (about 4 MB) or download-on-unlock from the VPS; precedent: JR East's per-station departure melodies. Consider curating Alarm Tarzı to the best flavours to keep that picker small.
+- **Open questions for the user:** Marmaray only or every line in `AppData`; fully different tunes or one Marmarotay motif re-voiced per station or district; GPS spoofing (suggest ignoring it: nothing is sold or ranked).
+
+### 2026-10-30 — IDEA refined (not started): unlocked station chimes are collectible and selectable
+- **User:** once you visit a station you unlock its chime and keep it; the user chooses: keep it dynamic (each station plays its own) or always play one chosen chime. "Forcing a specific chime shouldn't stop someone from collecting more." Purpose: a fun way to keep people in.
+- **My notes:** settings option "Station's own" (default; not-yet-unlocked stations use the default chime) vs "Always this one" (picker lists only unlocked chimes, which grow one at a time, so no selection fatigue). Applies to the arrival **station chime** only; the arrival **alarm** stays on the Alarm Tarzı flavours (it must stay impossible to miss). Unlocks local first, optional sync with the Avar account so a reinstall keeps the collection.
+
+### 2026-10-30 — IDEA refined again (not started): "seen" vs "unlocked", against the station-hopping trick
+- **User spotted a loophole:** set the next station as the destination, end the journey on arrival, pick the next one, and so on from Gebze to Halkalı, unlocking every chime in one ride.
+- **My notes:** it still means riding the whole line (wanted behaviour); the real problem is the collection being finished in one ride. Proposal: passing through a station, or arriving while staying on the train, marks it **seen** (short preview, greyed out in the collection); **getting off** unlocks it. Getting off = after arrival the location slows to walking pace or leaves the station area, instead of moving on along the line at train speed (JourneyService already has the location stream). "Seen but not unlocked" is itself a reason to come back.
+
+### 2026-10-30 — Flavour 10 extended: a 1:30 listening piece (Hicaz)
+- **User:** "can you make an expanded version of Hicaz one? That's so good to listen."
+- **Form (A Hicaz, 120 BPM, 44 bars, MIDI markers per section):** Intro 4 (darbuka alone, then a strings drone on A under a saz phrase ending Bb4 → A4) | A 8 (the alarm loop's theme) | A' 8 (+ strings an octave up, kanun-like 16th arpeggio, kick + clap, crash) | **B 8, new:** melody over Dm–Gm–A–Dm | Bb–Gm–A–A, strings counter-line, half-time kick, arpeggio in its second half | Breakdown 4 (busy darbuka over an A drone, then riser + strings swell + darbuka roll, pickup C#5 Bb4) | A'' 8 climax (+ strings harmony a Hicaz third below, busy darbuka) | Outro 4 (Bb–A–Bb–A, the last A rings with a crash and a dum).
+- **Files (untracked):** `chimes_draft/alarm/flavor10/hicaz_flavor10_extended.mid` (11 tracks), `hicaz_flavor10_extended_listen.wav` (90 s incl. ring-out, 16-bit, RMS -15.1 dBFS, peak -1.0 dBFS). Generator `_generators/gen_flavor10_extended.py`; `flavlib.py` gained `write_piece()` (whole-piece render with markers) and custom markers in the MIDI writer. Sent both files to the user.
+- **Not for the alarm** (the alarm keeps the 16 s loop); a listening version only, unless the user wants it somewhere in the app.
+
+### 2026-10-30 — IDEA (user's proposal, not decided in detail): flavour 10's Hicaz theme as Marmarotay's main motif
+- **User:** make the Hicaz piece Marmarotay's main motif: "Instruments change, arrangements change but motif stays the same." What they like most: the sitar (saz) lead and the string harmonies.
+- **My proposal for what "the motif" is** (A Hicaz): **head** A–C#–D–E…F–E (bar 1 of the theme); **tail** C#–Bb–A (the phrase cadence; the C#–Bb augmented second is the Hicaz signature); **signature sound** a sitar/saz-like lead with strings a Hicaz third below.
+- **Possible uses:** a ~2 s sound logo (head + tail) for launch/onboarding; the head for "Seyahat başlat"; the tail re-voiced per station for the collectible station chimes (answers that idea's open question: one motif re-voiced, not 43 unrelated tunes); alarm flavours as arrangements of the motif (flavours 4–9 have their own tunes: rewrite around the motif or keep as "guest" flavours; the user decides).
+- **Next (when the user picks it up):** confirm head/tail, then make the sound logo and two or three re-voicings (e.g. chiptune, marimba) to test that it stays recognisable.
+
+### 2026-10-30 — CORRECTION + DECISION: the motif and the "counter-line" house style
+- **Corrects** the previous entry ("IDEA … main motif"): the string part the user loves is the **Strings counter (B)** in bars 21–28 of `hicaz_flavor10_extended` ("does a really great job, I wish every music was like that"), not the third-below harmony.
+- **Decision (user):** the motif is the **sitar (saz) melody of the main loop** (flavour 10's 8-bar theme). The head A–C#–D–E…F–E and the tail C#–Bb–A stay as short forms for quick sounds (sound logo, trip start, station chimes).
+- **House style from now on:** every arrangement gets a slow counter-line like bars 21–28: half and whole notes, stepwise, landing on the chord's third/colour note at each change (there: F4–E4 | D4 | C#4–E4 | D4 | F4 | G4–Bb4 | A4–G4 | A4 over Dm–Gm–A–Dm | Bb–Gm–A–A), an octave or more below the lead, moving where the lead holds.
+- **Next:** sound logo + two or three re-voicings of the motif (with a counter-line each) to test that it stays recognisable; then decide what happens to flavours 4–9 (rewrite around the motif or keep as guests).
+
+### 2026-10-30 — Motif test: sound logo + chiptune and marimba re-voicings
+- **User:** "let's test the motif" (the sitar theme of flavour 10, with a house-style counter-line).
+- **Counter-line written for the theme** (house style: half/whole notes, stepwise, the chord's third at changes, below the lead): `C#4 | D4 E4 | F4 | E4 C#4 | D4 | G3 Bb3 | C#4 E4 | F4 D4 → C#4` over A–Gm–Dm–A | Bb–Gm–A–Bb (the G3–Bb3 → C#4 step uses the Hicaz augmented second).
+- **Files (untracked): `chimes_draft/motif/`**
+  - `motif_logo.mid` / `motif_logo_listen.wav`: 2 s (4 beats at 120) + ring-out. Saz A4 C#5 D5 E5 (head, quick) → C#5 Bb4 A4 (tail); open A–E string drone; counter E4–F4–E4 (the motif's F–E sigh, slowed); darbuka dum on 1 and on the final A.
+  - `motif_chiptune.mid` / `_listen.wav`: the 8-bar theme, notes unchanged, 140 BPM; pulse-25 % lead, soft pulse-50 % counter, 16th arpeggio, triangle bass, noise drums on the maqsum accents; + a final A bar. 17.4 s.
+  - `motif_marimba.mid` / `_listen.wav`: same theme, 108 BPM; marimba lead, ocarina-like counter, bass in the maqsum rhythm, congas on the maqsum accents, shaker; + a final A bar. 22.0 s.
+- **Generator:** `_generators/gen_motif_test.py`. Counter-lines about 7–9 dB under the lead in the previews. Sent all six files to the user.
+- **Waiting for:** the user's verdict on whether the theme stays recognisable; then decide the logo's use (launch/onboarding) and how flavours 4–9 relate to the motif.
+
+### 2026-10-30 — Motif test result: recognisable in all three
+- **User:** "Yep, it is all recognizable." The sitar theme survives the sound logo, the chiptune and the marimba re-voicings, so it can carry the app's sounds. The user then wrote "You sent two themes, one of them is the intro"; asked what they mean before acting.
+
+### 2026-10-30 — DECISION: the motif sound logo is the app's intro sound
+- **User:** "Logo is the intro" (answering what "one of them is the intro" meant): `chimes_draft/motif/motif_logo` becomes the sound of the onboarding intro.
+- **Where it could go (checked the code):** the intro is `ui/onboarding/IntroActivity` → `IntroWelcomeFragment` (terms, first screen) → `IntroSyncFragment` → `IntroCheckFragment` → `MainActivity`, shown only until `OnboardingStore.completeIntro()`. Not wired yet; waiting for the user on placement (welcome screen's first appearance vs the end of the intro) and on the asset (my rough preview now vs the user's FL render).
+
+### 2026-10-30 — DECISION (supersedes the previous entry's placement question): Hicaz extended as the intro's music
+- **User:** "put Hicaz extended to the intro scene (with an option to turn off the music)". The 2 s logo is no longer the intro sound; `hicaz_flavor10_extended` (1:30) plays during the onboarding intro.
+- **Proposed behaviour (not built):** owned by `IntroActivity`, so it continues across the intro pages; plays once (the piece has its own ending), no loop; pauses when the intro leaves the screen (incl. the Avar login web page) and resumes on return; fades out when the intro finishes; starts muted when the phone is on silent/vibrate; a mute toggle on the intro screens, remembered in `app_prefs`; media stream + audio focus (pauses for other audio); shipped as OGG (~1.5 MB).
+- **Blocked on the user (CLAUDE.md: source assets first):** the app has no speaker/mute icon (checked `res/drawable*`); toggle placement; asset (my rough preview as a placeholder vs the user's FL render).
+
+### 2026-10-30 — Intro music: the Hicaz piece plays during the onboarding intro, with a mute toggle
+- **User:** "put Hicaz extended to the intro scene (with an option to turn off the music)"; icons from Reicon ("if you can fetch them, you don't need to ask for icons every single time").
+- **Change (app repo, uncommitted):**
+  - `ui/onboarding/IntroMusic.kt` (new): process-wide ExoPlayer for `R.raw.music_intro_hicaz`; plays once, no loop; media usage + music content type with ExoPlayer's audio-focus handling and "becoming noisy" pause; volume 0.6; starts **muted when the ringer is silent/vibrate** or when the user turned it off before (`app_prefs` `pref_intro_music`, default on); muted = paused, so it never holds audio focus; `fadeOutAndRelease()` fades 0.9 s.
+  - `ui/onboarding/IntroActivity.kt`: `setUpMusic()` (start, toggle, insets: the toggle's top margin + status bar, end margin + right inset; insets are passed on, not consumed); `onStart` resume, `onStop` pause unless rotating or finishing; `onDestroy` while finishing → fade out (covers both `finishIntro()` into MainActivity and backing out of the intro). The Avar login page on top pauses the music; it resumes on return.
+  - `res/layout/activity_intro.xml`: root is now a FrameLayout (`introRoot`) holding the container + `btnMusic` (44dp ImageButton, top|end, 8dp/12dp margins, 11dp padding, borderless ripple, tint `ds_nav_icon`), above the pages so it stays put while they slide.
+  - `res/drawable/ic_music_on.xml` / `ic_music_off.xml`: Reicon `video/volume-up` / `video/volume-x` (Outline, MIT), converted with `reicon2vd.py` (scratchpad).
+  - `res/raw/music_intro_hicaz.ogg`: `chimes_draft/alarm/flavor10/hicaz_flavor10_extended_listen.wav` −3 dB (Vorbis overshot the peaks to +1.6 dBFS otherwise), 44.1 kHz stereo Vorbis, 90 s, 1.0 MB, decoded peak −1.5 dBFS; encoded in 4096-frame blocks (one big write crashes libsndfile with a stack overflow). **Placeholder:** my rough-synth preview until the user's FL render.
+  - Strings `intro_music_turn_off` / `intro_music_turn_on` (content descriptions) in `values` (TR), `values-tr`, `values-en`, CRLF kept, +2 each.
+- **Verification:** `:app:assembleDebug` passes; the APK contains the OGG (1,035,846 bytes) and both icons. **Not run on the phone** (the user is away; phone etiquette).
+- **Security check:** no new permissions, components or network; plays a bundled resource; one boolean pref; nothing user-specific. Muted state never requests audio focus, and silent/vibrate starts muted.
+- **Design check:** the toggle sits under the status bar at the top-right; the highest page content is the sync page title at 13.6 % of the screen height (about 109 dp on an 800 dp screen) vs the toggle's bottom at 8 + status bar + 44 dp (about 76–100 dp), and the title is centred, so they shouldn't touch; to confirm on the phone. Placement chosen by me (no Figma frame for it); easy to move.
+- **Remaining:** device test (play, mute/unmute, silent mode, login page pause, fade into MainActivity, rotation); swap in the user's FL render when it exists (same file name).
+
+### 2026-10-30 — Intro music tested on the user's phone (Infinix X6871, debug build)
+- **Setup:** installed over wireless debugging; removed only `intro_completed` and `terms_accepted_at` from `app_prefs` (run-as, app stopped; file checked well-formed). Phone on silent (`mode_ringer` 0), media volume 3/15. The user then also reset the app data themselves for a second run (which signs out, so that run showed the Avar account page).
+- **Confirmed:** on silent the intro opened **muted** (Reicon volume-x icon, no audio focus, track only prepared); tapping the toggle started the music, swapped the icon and saved `pref_intro_music = true`; the toggle sits top-right under the status bar, clear of the welcome content (screenshots); the piece played its full 90 s (12:36:47 → 12:38:17) and stopped by itself; closing the intro released the player (12:38:32); in the second run, finishing the device check faded the music out and released audio focus as the main screen opened (12:39:15). A momentary "plays while muted" reading was the user's tap landing between my checks; also ruled out a name clash (`media3 1.4.1` `Player` only has `isDeviceMuted`).
+- **Not confirmed:** pause on Home / resume (no pause in the audio history: the piece had already ended or Home wasn't pressed while it played); the toggle vs the account page title (the user saw that page in the second run; no screenshot); pause during the Avar login page.
+- **Note:** an Android "Duplicate finish request" warning for IntroActivity at 12:38:32 (system log); harmless, the activity was already finishing.
+
+### 2026-10-30 — Intro music: toggle confirmed clear of the account page title
+- **User:** "Yes, it was clear" (the Avar account page in the second run). Closes that open point of the previous entry. Still unconfirmed: pause on Home / resume, pause during the Avar login page. Not committed.
+
+### 2026-10-30 — Intro music: the user's MuseScore render replaces my placeholder
+- **Source:** `Downloads/hicaz_flavor10_extended.wav` (the user's MuseScore export of the extended Hicaz piece; WAV recommended over Opus, which MuseScore doesn't export and which I'd re-encode anyway). Measured: 48 kHz stereo 32-bit float, 91.0 s, RMS −18.6 dBFS, peak +1.06 dBFS (68 overs, kept intact by the float format), no leading silence, 1.39 s trailing silence.
+- **Change:** `res/raw/music_intro_hicaz.ogg` re-made from it with `_generators/prepare_intro_music.py`: look-ahead peak limiter (ceiling −3 dBFS, 3 ms attack, 80 ms release; max 4.1 dB reduction on the hardest hits, about 11 % of samples reduced by more than 0.5 dB because of the release), trailing silence trimmed to 0.3 s after the last sound above −60 dBFS + 50 ms fade, Vorbis 48 kHz stereo in 4096-frame blocks. Result: 89.91 s, RMS −19.1 dBFS, decoded peak −2.63 dBFS, 1,444,195 bytes (the placeholder was 1.0 MB). No code change; same file name.
+- **Verification:** `:app:assembleDebug` passes; the APK contains the new OGG. Not yet heard in the app on the phone.
+- `_generators/measure_export.py` (format, loudness, peaks, silences, RMS per 5 s) kept next to it.
+
+### 2026-10-30 — Committed: intro music (user: "Yes, commit")
+- **App repo (`redesign`):** `IntroMusic.kt` (new), `IntroActivity.kt`, `activity_intro.xml`, `ic_music_on/off.xml` (Reicon), `raw/music_intro_hicaz.ogg` (the user's MuseScore render), the two toggle strings in the three `strings.xml`, and this log (every entry since commit `0098b13`: Atlas cut, security review, startech-cam sandbox, backup scripts, flavours 5–10, the motif decisions, the intro music and its phone test). Staged numstat: +2 per strings file, line endings kept.
+- **Still not committed:** `chimes_draft/` (untracked drafts and generators, as before); backend repo `vps-migration`: `deploy/vps/setup-offsite-pull.sh`, `restore-test.sh`, `sandbox-startech-cam.sh`, `pc/` (never pushed).
+- **Still untested on the phone:** pause on Home / during the Avar login page.

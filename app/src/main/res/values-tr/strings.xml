@@ -750,6 +750,8 @@ Bindiğin durağı otomatik tanı</string>
     <string name="intro_welcome_title">Hoş geldiniz.</string>
     <string name="intro_welcome_body">Sizin tercihlerinizden yararlanarak Marmarotay deneyiminizi iyileştirmek istiyoruz.</string>
     <string name="intro_welcome_legal">Aşağıdaki butonla etkileşime girdiğiniz takdirde <b>Gizlilik Politikamız’</b>ı ve <b>Kullanım Koşulları</b>’mızı kabul ediyorsunuz.</string>
+    <string name="intro_music_turn_off">Müziği kapat</string>
+    <string name="intro_music_turn_on">Müziği aç</string>
     <string name="intro_welcome_continue">Devam et</string>
 
     <!-- Intro: device sync (Figma 475:89) -->

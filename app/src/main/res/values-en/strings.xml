@@ -777,6 +777,8 @@
     <string name="intro_welcome_title">Welcome.</string>
     <string name="intro_welcome_body">We want to improve your Marmarotay experience by learning from your preferences.</string>
     <string name="intro_welcome_legal">By interacting with the button below, you accept our <b>Privacy Policy</b> and <b>Terms of Use</b>.</string>
+    <string name="intro_music_turn_off">Turn music off</string>
+    <string name="intro_music_turn_on">Turn music on</string>
     <string name="intro_welcome_continue">Continue</string>
 
     <!-- Intro: device sync (Figma 475:89) -->
