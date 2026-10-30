@@ -2349,3 +2349,70 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **User verdict:** the icon looks great on the phone.
 - **App repo (`redesign`):** `branding/` (sources + generator + PNG helper), `drawable/ic_launcher_{background,foreground,monochrome}.xml`, `mipmap-anydpi-v26/ic_launcher(_round).xml` (CRLF kept), the 10 legacy PNGs (15 old WebPs removed), `ic_launcher-playstore.png`, and this log (including the station chimes, Play listing, competitor and identity entries since the last commit). 36 icon/branding files, 249+/48−.
 - **Not committed (untracked, as before):** `chimes_draft/` (alarm flavours, motif tests, the 43 station chimes awaiting the user's pass).
+
+### 2026-10-30 — Station chimes v2: reverb on the saz family, more bells
+- **User:** "I liked most of the chimes but saz family needs some reverb … there are so many marimbas but nearly no bells. Give bell some more credit."
+- **Change (generator):** `flavlib.py` gained a small Schroeder/Freeverb-style room (`room()`: 4 combs + 2 allpasses per channel, right channel offset 23 samples) as a per-track `reverb=(wet, RT60)`; the echo path is unchanged when no reverb is set. `gen_station_chimes_all.py`: saz family (1–12, Halkalı included) gets reverb (wet 0.32, RT60 1.7 s) on lead, counter-line and chords (bass and darbuka dry); new `voice_family()`: the Asian side alternates, odd 17–31 bells, even 16–32 marimba (Ayrılık Çeşmesi keeps its approved marimba) → **saz 12, bells 11, marimba 9, synth 11**. Chords and pickups stay from the geographic plan; each new bell station has its own echo (250–500 ms, feedback 0.38–0.50). Cevizli (27) then matched Yenikapı's bell combination, so its pickup changed Bb4–D5 → F5–D5 (still Gm). 43/43 unique.
+- **Verification:** previous set kept as `chimes_draft/stations/all_v1/`; `diff_sets.py`: stations 13–16, even 18–32 and 33–43 are **bit-identical** to v1; only 1–12 and odd 17–31 changed. Levels −19.5 … −19.2 dB active RMS, peaks −5.9 … −3.1 dBFS. Sent `changes_demo.ogg` (the 20 changed stations, 104 s), `line_demo.ogg` (whole line) and the plan.
+- **Generators:** `_generators/` updated (`flavlib.py`, `gen_station_chimes_all.py`, `diff_sets.py`, `changes_demo.py`, `wav_to_ogg.py`).
+
+### 2026-10-30 — Station chimes wired in (unlock v1)
+- **User:** "Pass, wire them in."
+- **Audio:** `res/raw/sfx_station_chime_<order>.ogg` × 43 from `chimes_draft/stations/all/` v2 (Vorbis 44.1 kHz stereo, written in blocks; 1,370 KB total; decoded peaks −5.6 … −3.0 dBFS). Script `_generators/encode_station_chimes.py`. `res/raw/keep.xml`: `tools:keep="@raw/sfx_station_chime_*"`, since the release build shrinks resources and the chimes are only looked up by name.
+- **Code:**
+  - `data/StationChimeStore.kt` (new): prefs file `station_chimes`, string sets `seen` / `unlocked` of stop ids (e.g. `TR_IST_MRM_SIR`); `markSeen()` (ignored once unlocked), `unlock()` (moves it out of seen; true the first time), `isUnlocked()`; `LINE_ID = "marmaray_halkali_gebze"`. No times or locations; local only.
+  - `service/JourneyService.handleArrival()` (CRLF kept, +9/−1): on Marmaray, before the announcement (so it counts with announcements off): final destination → `unlock(station.id)`, any other arrival → `markSeen(station.id)`.
+  - `util/VoiceManager.playArrival()` (CRLF kept, +7/−1): stops on the way play `sfx_station_chime_$order` with the voice 1300 ms in when the station is unlocked (and the resource exists), else the generic `sfx_journey_stop` (700 ms) as before. Final destinations unchanged (announce chime).
+- **Verification:** `:app:assembleDebug` and `:app:assembleRelease` pass; debug APK holds the 43 chimes; release resource table (`aapt2 dump resources`) lists all 43 (paths are shortened, e.g. chime 14 → `res/TA.ogg`, 35 KB), plus the 43 voices and the intro music. **Not tested on a real journey** (needs a trip ending at a station, then passing it on a later trip).
+- **Security check:** stop ids only, separate local prefs, no network, no new permissions or components; the store is only written by the service on arrival.
+- **Later:** unlock v2 (walking-pace "got off" check); collection screen + "station's own / always this one" setting (needs the user's Figma design); maybe a small "chime unlocked" moment (no UI exists for it yet).
+
+### 2026-10-30 — Station chimes build installed for a real-trip test
+- Installed the debug build with the station chimes over USB (15:22:45). `shared_prefs/station_chimes.xml` doesn't exist yet (created at the first Marmaray arrival), as expected. The user tests on a real trip; afterwards I can read that file (stop ids only) to confirm seen/unlocked were recorded. Not committed until the test passes.
+
+### 2026-10-30 — Debug "arrive" command for testing without riding; debug test receiver locked to adb
+- **User:** "Add a debug point to change stations temporarily" (instead of an emulator download or device-wide mock location).
+- **Change (`service/JourneyService.kt`, CRLF kept):** new debug-only `ACTION_TEST_ARRIVE` in the existing debug test receiver: runs the real `handleArrival()` for the running trip's next station (announcement, notification, saved state, station-chime unlock/seen). `adb shell am broadcast -a com.avtgelt.marmaroty.ACTION_TEST_ARRIVE`.
+- **Security fix in the same receiver:** it was exported with no permission, so in debug builds any installed app could send `ACTION_TEST_FALL` and fire a real İMDAT alert (112 call + push to every emergency contact). Now registered with broadcast permission `android.permission.DUMP` (the adb shell has it; normal apps can't get it). Still debug-only (`BuildConfig.DEBUG`).
+- **`util/VoiceManager.kt`:** the arrival-chime choice refactored into one `when`; debug-only log `arrival chime at <stopId>: <resource>` to confirm which chime played.
+- **Verification:** `:app:assembleDebug` passes; installed on the phone (USB) 15:26:32. Next: the two-trip test driven by the user starting trips and me sending ACTION_TEST_ARRIVE.
+
+### 2026-10-30 — Station chimes tested on the phone with the debug "arrive" command
+- **Seen path (trip Halkalı → Gebze, the user's first trip happened to target Gebze):** arrive → `seen = {TR_IST_MRM_MUS}`, generic `sfx_journey_stop` (4,930 ms player in media.metrics, 15:27:52). ✓
+- **Unlock (trip Halkalı → Mustafa Kemal):** arrive at the final stop → `unlocked = {TR_IST_MRM_MUS}`, `seen` emptied; log `arrival chime at TR_IST_MRM_MUS: sfx_journey_announce`; AlarmActivity shown (flavour 1 loop played 39.8 s until dismissed). ✓
+- **Passing an unlocked station (trip Halkalı → Küçükçekmece):** log `arrival chime at TR_IST_MRM_MUS: sfx_station_chime_2` ✓ (chosen), but **not played**: I sent the arrive 8 s after the trip started, while the start announcement (`basl_voc`, `siradaki_voc`, `station_2`) was still playing, and `chimeIfIdle()` skips a chime when the queue is busy (by design: one chime per group of announcements). media.metrics timeline: 15:29:58 announce chime, 15:30:00 basl_voc, 15:30:04 siradaki, 15:30:06.7 station_2 (start announcement), arrival at 15:30:06.2, then station_2 again 15:30:10, siradaki + station_3 15:30:12–18; no 3,076 ms player (chime 2). On a real train stations are minutes apart. Needs a retest with a pause before "arrive".
+- **User report:** "It said Halkalı instead of Mustafa Kemal." Checked: no `station_1` (3,987 ms) player in media.metrics; station files identified by length (`station_2` = 3,183 ms, `station_3` = 3,228 ms). A rough spectral fingerprint comparison found no match between `station_2` and `station_1` (0.49, same as unrelated pairs; a self-match is 1.00) and no `station_1` inside `basl_voc` or `siradaki_voc` (≤ 0.40). Asked the user whether it was the voice or the screen, and when. Unresolved.
+- Tools: `voice_similarity.py` (scratchpad).
+
+### 2026-10-30 — Found: the station_1 / station_2 voice files look swapped (not the chime code)
+- **User:** at trip start it said "Sıradaki istasyon Halkalı" (we were at Halkalı, next is Mustafa Kemal), and at the Mustafa Kemal arrival it said "Halkalı". Both times the app played `station_2.ogg` (3,183 ms, media.metrics), the file mapped to order 2 = Mustafa Kemal.
+- **Checks (`voice_alignment.py`):** spoken length of every `station_N.ogg` vs the names' syllable counts: overall alignment is correct (correlation +0.61 at no shift, ≤ +0.17 for shifts −3…+3), so the numbering is not off by one. Outliers: `station_2` 0.74 s for a 5-syllable name, `station_1` 1.17 s for a 3-syllable name; swapped they fit. The named WAVs (`halkali.wav` etc.) are different recordings, so they can't confirm it (fingerprint scores 0.2–0.5 everywhere). The 2026-10-29 English-announcement entry identified `station_2` as Mustafa Kemal by file name only.
+- **Also corrects** my earlier statement in this session that "no Halkalı recording played": `station_2` itself probably says "Halkalı".
+- Sent `station_1.ogg` and `station_2.ogg` to the user to confirm by ear before changing anything. Present since the initial commit (b6ed8ad); unrelated to the chimes.
+
+### 2026-10-30 — FIX: station_1 / station_2 voice files swapped back (bug since the initial commit)
+- **User confirmed by ear:** `station_1.ogg` said "Mustafa Kemal", `station_2.ogg` said "Halkalı". Order 1 is Halkalı and 2 is Mustafa Kemal (`AppData`, `station_$order`), so every Marmaray trip announced the two the wrong way round.
+- **Change:** `git mv` swap (`station_1.ogg` ⇄ `station_2.ogg`; sha256 prefixes 4bb257d5… and 36efc86e… traded places). No code change. Note: the station chime demos sent earlier in this session used the same mapping, so they had the two names swapped too.
+- **Check for others:** `chimes_draft/stations/voice_check.ogg` (103 s: all 43 voices in line order, speech only, a tick before each) + `voice_check_list.txt` sent to the user to catch any other wrong file by ear (spoken-length analysis found no other outlier, but similar-length names can't be told apart that way).
+- **Built and installed** on the phone (USB); `station_chimes.xml` kept (`unlocked = {TR_IST_MRM_MUS}`), ready for the chime retest.
+
+### 2026-10-30 — All 43 station voices confirmed by ear
+- **User:** "All match" (after the station_1/station_2 swap fix, `voice_check.ogg` against `voice_check_list.txt`). The Marmaray station voice files are now verified one by one.
+
+### 2026-10-30 — Station chimes verified end to end on the phone
+- **Trip Halkalı → Küçükçekmece** (Mustafa Kemal unlocked earlier). Waited for the app's audio to go quiet (no started player for uid 10360 in `dumpsys audio`), then `ACTION_TEST_ARRIVE`.
+- **Result (log + media.metrics):** 15:50:29.042 `arrival chime at TR_IST_MRM_MUS: sfx_station_chime_2`; a 3,076 ms player (= `sfx_station_chime_2`) played 15:50:29.1 → 32.3; then a 3,987 ms player (the Mustafa Kemal recording, now `station_2.ogg`) 15:50:30.4 → 34.6, i.e. 1.35 s into the chime (designed 1.3 s). The trip-start announcement also said "Sıradaki istasyon" + the Mustafa Kemal recording, correct after the swap fix.
+- **Verified:** seen, unlock, chime choice, chime playback, chime-to-voice timing, correct station name. Not covered: the unlock v2 "got off" check (not built), a real GPS arrival (the debug command runs the same `handleArrival()`).
+
+### 2026-10-30 — Competitor research before v4 (no change)
+- **User:** discuss competitors before the big update (v4), to know what to focus on.
+- **Found (web search):** Geldik (iOS, Metrobüs); **Marmaray Guide** (iOS/iPad, the closest rival: next departure with live countdown, multi-tariff fare calculator, departure alarms, 43-station guide, offline); Moovit (all modes, stop counting, accuracy complaints); Google Maps (get-off alerts since 2017; Marmaray unverified); Metro İstanbul official app (times, stations); generic GPS alarms on Android (GPS Alarm, DestMate with headphones-only alerts and a time failsafe, NapStop, Sleep&Arrive for Wear OS). Details in memory `competitor-geldik.md`.
+- **Marmarotay's gaps:** next-train times/countdown, a real multi-tariff fare calculator, headphones-only alerts, a time failsafe when GPS drops underground, Metrobüs, Wear OS. Proposed v4 priorities given to the user; waiting for their choice.
+
+### 2026-10-30 — DECISION: release plan: v4 now, competitor gaps in v4.1
+- **User:** "Let's put these for v4.1." The competitor-gap features go into **v4.1**, not v4: (1) time-based failsafe when GPS drops (tunnels), (2) next-train countdown from the published timetable (offline), (3) real fares with all tariffs (+ monthly spend as a Profile stat), (4) optional headphones-only alarm. Metrobüs, Wear OS and iOS stay out of both.
+- **v4 = what's built + the release blockers:** drop Games and the Tools tab (nav: Automations / Home / Profile); fix Edu document storage (R2 empty → move to the VPS, or leave the student line out of the listing); version bump (from 20 / 3.3) and release signing with the user's upload key (not the debug key, kept out of git); a release-build smoke test on the phone; privacy policy + Play Data safety review; new store listing + icon. Strongly advised: off-site backups; the intro music Home-pause check. The 14 old-design screens may ship as they are (the user's call).
+
+### 2026-10-30 — Committed: station chimes, voice-file fix, debug arrive command (user: "Just commit")
+- **App repo (`redesign`):** 43 `res/raw/sfx_station_chime_*.ogg` + `res/raw/keep.xml`; `data/StationChimeStore.kt`; `service/JourneyService.kt` (unlock/seen hook, debug `ACTION_TEST_ARRIVE`, debug test receiver now requires `DUMP`; CRLF kept, +22/−5); `util/VoiceManager.kt` (chime choice, debug info log; CRLF kept, +15/−3); `station_1.ogg` ⇄ `station_2.ogg` swap; this log (the competitor research, release plan, tests). Staged CRLF files with `core.autocrlf=false`.
+- **Not committed:** `chimes_draft/` (untracked as before).

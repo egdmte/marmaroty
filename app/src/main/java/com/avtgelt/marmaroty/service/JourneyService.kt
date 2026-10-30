@@ -24,6 +24,7 @@ import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AppData
 import com.avtgelt.marmaroty.data.FamilyRepository
 import com.avtgelt.marmaroty.data.Station
+import com.avtgelt.marmaroty.data.StationChimeStore
 import com.avtgelt.marmaroty.data.local.AppDatabase
 import com.avtgelt.marmaroty.data.local.JourneyLog
 import com.avtgelt.marmaroty.util.VoiceManager
@@ -62,6 +63,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         // Debug builds only (see testReceiver)
         private const val ACTION_TEST_ARRIVAL_ALARM = "com.avtgelt.marmaroty.ACTION_TEST_ARRIVAL_ALARM"
         private const val ACTION_TEST_TRIP_UI = "com.avtgelt.marmaroty.ACTION_TEST_TRIP_UI"
+        private const val ACTION_TEST_ARRIVE = "com.avtgelt.marmaroty.ACTION_TEST_ARRIVE"
         // Longest wait for the final announcement before the service stops anyway
         private const val FINAL_ANNOUNCEMENT_TIMEOUT_MS = 20_000L
 
@@ -99,6 +101,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     // Aile Takibi station sharing - explicit opt-in, checked locally (no
     // network call in this hot path) before ever pushing a station update.
     private val familyRepository by lazy { FamilyRepository(this) }
+    private val stationChimes by lazy { StationChimeStore(this) }
 
     private var activeRoute: List<Station> = emptyList()
     private var targetStations: List<String> = emptyList()
@@ -139,6 +142,12 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     putExtra(EXTRA_WRONG_DIRECTION, intent.getBooleanExtra("wrong", false))
                     setPackage(packageName)
                 })
+            }
+            // A real arrival at the running trip's next station, as if the train had pulled in:
+            // announcement, notification, saved state and the station chime unlock/seen mark.
+            // For testing without riding (adb shell am broadcast -a ...ACTION_TEST_ARRIVE).
+            if (intent?.action == ACTION_TEST_ARRIVE) {
+                activeRoute.getOrNull(nextStationIndex)?.let { handleArrival(it) }
             }
             if (intent?.action == ACTION_TEST_ARRIVAL_ALARM) {
                 startActivity(Intent(this@JourneyService, AlarmActivity::class.java).apply {
@@ -186,18 +195,20 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         createNotificationChannel()
 
         // Debug-only: this receiver has to be exported so `adb shell am broadcast`
-        // can reach it, which also means any installed app could send it and
-        // fire a real IMDAT alert (112 call + push to every emergency contact).
+        // can reach it. Requiring DUMP (held by the adb shell, not grantable to normal
+        // apps) stops other installed apps from sending it, e.g. faking a fall that fires
+        // a real IMDAT alert (112 call + push to every emergency contact).
         // Never register it in release builds.
         if (BuildConfig.DEBUG) {
             val filter = IntentFilter("com.avtgelt.marmaroty.ACTION_TEST_FALL").apply {
                 addAction(ACTION_TEST_ARRIVAL_ALARM)
                 addAction(ACTION_TEST_TRIP_UI)
+                addAction(ACTION_TEST_ARRIVE)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                registerReceiver(testReceiver, filter, Context.RECEIVER_EXPORTED)
+                registerReceiver(testReceiver, filter, Manifest.permission.DUMP, null, Context.RECEIVER_EXPORTED)
             } else {
-                registerReceiver(testReceiver, filter)
+                registerReceiver(testReceiver, filter, Manifest.permission.DUMP, null)
             }
             isTestReceiverRegistered = true
         }
@@ -436,7 +447,13 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         pushStationToFamilyIfSharing(station.name)
         val isTarget = targetStations.any { it.equals(station.name, ignoreCase = true) }
         val isFinalDestination = station.name.equals(targetStations.lastOrNull(), ignoreCase = true)
-        
+
+        // Station chimes: getting off at a station unlocks its chime, passing it marks it seen.
+        // Recorded here, before the announcement, so it counts even with announcements off.
+        if (currentLineId == StationChimeStore.LINE_ID) {
+            if (isFinalDestination) stationChimes.unlock(station.id) else stationChimes.markSeen(station.id)
+        }
+
         voiceManager.playArrival(station.id, currentLineId, station.order, isFinalDestination, station.name)
 
         val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)

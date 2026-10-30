@@ -5,7 +5,10 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
+import com.avtgelt.marmaroty.BuildConfig
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.StationChimeStore
 import java.util.LinkedList
 import java.util.Locale
 import java.util.Queue
@@ -14,6 +17,7 @@ import kotlin.math.max
 class VoiceManager(private val context: Context) {
 
     private val activePlayers = mutableListOf<MediaPlayer>()
+    private val stationChimes by lazy { StationChimeStore(context) }
     private val playbackQueue: Queue<VoiceItem> = LinkedList()
     private val handler = Handler(Looper.getMainLooper())
     private var isProcessing = false
@@ -119,9 +123,17 @@ class VoiceManager(private val context: Context) {
         // Diğerleri için: Sadece son durakta prefix çalsın.
         val shouldPlayPrefix = if (isAnkara) true else isFinalDestination
 
-        // Final stop: the announce chime; stops on the way: the small stop chime (0.7s in)
-        if (isFinalDestination) chimeIfIdle("sfx_journey_announce", 1400L)
-        else chimeIfIdle("sfx_journey_stop", 700L)
+        // Final stop: the announce chime; stops on the way: the station's own chime once it is
+        // unlocked (voice 1.3s in), otherwise the small stop chime (0.7s in)
+        val stationChime = "sfx_station_chime_$order"
+        val chime = when {
+            isFinalDestination -> "sfx_journey_announce"
+            lineId == StationChimeStore.LINE_ID && stationChimes.isUnlocked(stationId) && getResId(stationChime) != 0 -> stationChime
+            else -> "sfx_journey_stop"
+        }
+        // Info, not debug: some phones (e.g. the Infinix test phone, log.tag=I) drop debug lines
+        if (BuildConfig.DEBUG) Log.i("VoiceManager", "arrival chime at $stationId: $chime")
+        chimeIfIdle(chime, when (chime) { "sfx_journey_announce" -> 1400L; stationChime -> 1300L; else -> 700L })
 
         if (shouldPlayPrefix) {
             // Play prefix
