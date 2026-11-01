@@ -82,10 +82,6 @@
 
        
 
-        <activity
-            android:name=".ui.main.AnalyticsConsentActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 
         <activity
             android:name=".ui.journey.JourneyTrackingActivity"
@@ -192,6 +188,11 @@
         <receiver
             android:name=".service.GeofenceBroadcastReceiver"
             android:enabled="true"
+            android:exported="false" />
+
+        <!-- An automation's timer running out; only our own AlarmManager intent reaches it -->
+        <receiver
+            android:name=".service.AutomationTimerReceiver"
             android:exported="false" />
 
         <receiver

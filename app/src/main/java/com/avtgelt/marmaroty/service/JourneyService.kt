@@ -102,6 +102,9 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     // network call in this hot path) before ever pushing a station update.
     private val familyRepository by lazy { FamilyRepository(this) }
     private val stationChimes by lazy { StationChimeStore(this) }
+    // The user's automations; created on first use, after onCreate has made the VoiceManager
+    private val automations by lazy { AutomationRunner(this, voiceManager) { endTrip -> automationAlarm(endTrip) } }
+    private var automationsStarted = false
 
     private var activeRoute: List<Station> = emptyList()
     private var targetStations: List<String> = emptyList()
@@ -243,6 +246,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 stopServiceInternal()
                 return START_NOT_STICKY
             }
+            resumeAutomations()
             startLocationUpdates()
             return START_STICKY
         }
@@ -293,6 +297,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                             setGeofenceForStation(nextStation)
                         }
 
+                        automations.start(activeRoute, alreadyBoarded = false)
+                        automationsStarted = true
                         startLocationUpdates()
                         updateNotificationContent(getString(R.string.notif_journey_started), getString(R.string.notif_route, startName, targetNames.last()))
                     } else stopServiceInternal()
@@ -301,6 +307,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         } else if (activeRoute.isNotEmpty()) {
             val targetStation = activeRoute.getOrNull(nextStationIndex)
             sendUpdateBroadcast(targetStation?.name ?: "", 0f, false)
+            resumeAutomations()
             startLocationUpdates()
             updateNotificationContent(getString(R.string.notif_journey_ongoing), getString(R.string.notif_route, activeRoute.first().name, activeRoute.last().name))
         } else {
@@ -341,7 +348,10 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     }
 
     private fun processLocation(location: Location) {
-        if (activeRoute.isEmpty() || nextStationIndex >= activeRoute.size) return
+        if (tripEnded || activeRoute.isEmpty() || nextStationIndex >= activeRoute.size) return
+        automations.onLocation(location)
+        // An automation ("Alarmı erkenden çal") may have ended the trip just now
+        if (tripEnded) return
 
         val currentTime = System.currentTimeMillis()
         val timeDelta = if (lastLocationTime == 0L) 0L else currentTime - lastLocationTime
@@ -438,9 +448,11 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             getString(R.string.notif_wrong_direction_title),
             getString(R.string.notif_wrong_direction_body)
         ))
+        automations.onWrongDirection()
     }
 
     private fun handleArrival(station: Station) {
+        if (tripEnded) return
         if (currentStationName == station.name && nextStationIndex > 0 && activeRoute[nextStationIndex-1].name == station.name) return
         
         currentStationName = station.name
@@ -486,31 +498,56 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
         saveState()
 
+        // Automations see the arrival before the trip moves on ("İnerken" needs the final stop),
+        // and one of them may end the trip here ("Alarmı erkenden çal")
+        automations.onArrival(station, isFinalDestination)
+        if (tripEnded) return
+
         if (nextStationIndex < activeRoute.size && !isFinalDestination) {
              val nextStation = activeRoute[nextStationIndex]
              voiceManager.playNextStation(nextStation.id, currentLineId, nextStation.order, nextStation.name)
              setGeofenceForStation(nextStation)
         } else if (isFinalDestination || nextStationIndex >= activeRoute.size) {
-             saveJourneyToHistory(System.currentTimeMillis())
-             geofencingClient.removeGeofences(geofencePendingIntent)
-             tripEnded = true
-             clearState()
-             stopLocationUpdates()
              // The end chime, unless the full-screen alarm (with its own looping chime) takes over
-             if (!prefs.getBoolean("pref_alarm_mode", true)) voiceManager.playTripEnd()
-             // Stopping right away released the queue, cutting the final announcement after a
-             // few ms. Wait for it to finish; the timeout covers a player that never reports
-             // back. tripEnded is false again if a new trip has started in the meantime.
-             var stopped = false
-             val stopOnce = {
-                 if (!stopped && tripEnded) {
-                     stopped = true
-                     stopServiceInternal()
-                 }
-             }
-             voiceManager.whenIdle(stopOnce)
-             Handler(Looper.getMainLooper()).postDelayed(stopOnce, FINAL_ANNOUNCEMENT_TIMEOUT_MS)
+             finishTrip(playEndChime = !prefs.getBoolean("pref_alarm_mode", true))
         }
+    }
+
+    private fun finishTrip(playEndChime: Boolean) {
+        if (tripEnded) return
+        automations.stop()
+        saveJourneyToHistory(System.currentTimeMillis())
+        geofencingClient.removeGeofences(geofencePendingIntent)
+        tripEnded = true
+        clearState()
+        stopLocationUpdates()
+        if (playEndChime) voiceManager.playTripEnd()
+        // Stopping right away released the queue, cutting the final announcement after a
+        // few ms. Wait for it to finish; the timeout covers a player that never reports
+        // back. tripEnded is false again if a new trip has started in the meantime.
+        var stopped = false
+        val stopOnce = {
+            if (!stopped && tripEnded) {
+                stopped = true
+                stopServiceInternal()
+            }
+        }
+        voiceManager.whenIdle(stopOnce)
+        Handler(Looper.getMainLooper()).postDelayed(stopOnce, FINAL_ANNOUNCEMENT_TIMEOUT_MS)
+    }
+
+    /** "Alarmı erkenden çal" / "Fazladan alarm çal": the full arrival alarm at the last stop passed. */
+    private fun automationAlarm(endTrip: Boolean) {
+        val station = activeRoute.getOrNull(nextStationIndex - 1) ?: activeRoute.firstOrNull() ?: return
+        triggerArrivalAlert(station, alarmMode = true)
+        if (endTrip) finishTrip(playEndChime = false)
+    }
+
+    /** A trip the system restarted: the automations pick up where it is (no second "Bindiğimde"). */
+    private fun resumeAutomations() {
+        if (automationsStarted || activeRoute.isEmpty()) return
+        automations.start(activeRoute, alreadyBoarded = nextStationIndex > 1)
+        automationsStarted = true
     }
 
     /**
@@ -722,6 +759,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }
         fallDetector?.stop()
         stopLocationUpdates()
+        if (automationsStarted) automations.release()
         if (::voiceManager.isInitialized) voiceManager.release()
         getSharedPreferences("app_prefs", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(this)
         val stoppedByUser = getSharedPreferences(STATE_PREFS, MODE_PRIVATE).getBoolean(KEY_STOPPED_BY_USER, false)

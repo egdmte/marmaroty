@@ -6,7 +6,8 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.perf.FirebasePerformance
 
 /**
- * The user's data-sharing choices (Settings "Verileriniz", and the first-run consent screen).
+ * The user's data-sharing choices (Settings "Verileriniz"; the first-run consent screen was
+ * removed in v4.0, so both stay off until the user turns them on there).
  * - Diagnostics = Crashlytics + Performance: the existing "analytics_consent" key.
  * - Analytics = Firebase Analytics: "analytics_usage_consent". The old single switch never covered
  *   Analytics, which collected from the first launch; the manifest now keeps it off until [apply]

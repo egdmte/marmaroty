@@ -29,3 +29,7 @@ app/egdmte
 
 # Build artifacts - regenerate via ./gradlew, don't version binaries
 app/release/
+# Release signing: the upload key's location and passwords (see app/build.gradle.kts) and any keystore
+/keystore.properties
+*.jks
+*.keystore

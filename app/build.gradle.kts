@@ -15,6 +15,16 @@ val localProps = Properties().apply {
     if (f.exists()) load(f.inputStream())
 }
 
+// Release signing with the user's upload key. keystore.properties (project root, git-ignored)
+// holds storeFile, storePassword, keyAlias and keyPassword. Without it the release build is left
+// unsigned on purpose: a debug-signed bundle must never reach Play.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val hasReleaseKey = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .all { !keystoreProps.getProperty(it).isNullOrBlank() }
+
 android {
     namespace = "com.avtgelt.marmaroty"
     // 35+ required: lifecycle-*-compose 2.9.0 (pulled in by navigation 2.9.x)
@@ -25,8 +35,8 @@ android {
         applicationId = "com.avtgelt.marmaroty"
         minSdk = 24
         targetSdk = 35
-        versionCode = 20
-        versionName = "3.3"
+        versionCode = 22
+        versionName = "4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
 
@@ -37,6 +47,17 @@ android {
         buildConfigField("String", "DISTRIBUTION", "\"play\"")
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -45,7 +66,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            if (hasReleaseKey) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                logger.warn("keystore.properties missing or incomplete: the release build is unsigned")
+            }
         }
     }
 

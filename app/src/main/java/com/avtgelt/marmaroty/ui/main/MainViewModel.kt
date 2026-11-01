@@ -31,31 +31,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _journeyActive = MutableLiveData<Boolean>()
     val journeyActive: LiveData<Boolean> = _journeyActive
 
-    private val _analyticsConsentNeeded = MutableLiveData<Boolean>()
-    val analyticsConsentNeeded: LiveData<Boolean> = _analyticsConsentNeeded
-
     private val _navigateToCreateJourney = MutableLiveData<Boolean>()
     val navigateToCreateJourney: LiveData<Boolean> = _navigateToCreateJourney
 
     init {
-        checkAnalyticsConsent()
+        // No first-run consent prompt since v4.0 (user, 2026-11-01): diagnostics and analytics
+        // stay off until the user turns them on in Settings
+        DataSharing.apply(getApplication())
         updateGreeting()
         loadJourneys()
-    }
-
-    fun checkAnalyticsConsent() {
-        if (!prefs.contains("analytics_consent")) {
-            _analyticsConsentNeeded.value = true
-        } else {
-            _analyticsConsentNeeded.value = false
-            DataSharing.apply(getApplication())
-        }
-    }
-
-    fun setAnalyticsConsent(allowed: Boolean) {
-        _analyticsConsentNeeded.value = false
-        // Diagnostics and analytics are separate switches in Settings; the first answer sets both
-        DataSharing.setBoth(getApplication(), allowed)
     }
 
     private fun updateGreeting() {

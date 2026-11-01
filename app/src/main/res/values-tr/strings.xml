@@ -615,6 +615,7 @@ Bindiğin durağı otomatik tanı</string>
     <string name="msg_profile_update_error">Hata: %1$s</string>
     <string name="subscription_period_monthly">aylık</string>
     <string name="subscription_period_yearly">yıllık</string>
+    <string name="subscription_period_onetime">tek seferlik</string>
     <string name="subscription_trial_free_month">1 ay ücretsiz</string>
     <string name="subscription_then_price_format">ardından %2$s %1$s</string>
     <string name="subscription_current_plan_format">Mevcut planınız: %1$s</string>
@@ -959,6 +960,14 @@ Bindiğin durağı otomatik tanı</string>
     <string name="automa_tts_text_d">Siz belirtin</string>
     <string name="automa_val_weather">Hava durumu · %s →</string>
     <string name="automa_val_last_station">Son istasyon →</string>
+    <string name="automa_run_channel">Otomasyonlar</string>
+    <string name="automa_run_stopwatch">%1$s: kronometre</string>
+    <string name="automa_run_timer">%1$s: zamanlayıcı</string>
+    <string name="automa_run_timer_done">Zamanlayıcı bitti</string>
+    <string name="automa_run_timer_done_body">%1$s otomasyonunun zamanlayıcısı bitti.</string>
+    <string name="automa_run_call">%1$s: %2$s aranıyor</string>
+    <string name="automa_run_call_body">Aramak için dokunun.</string>
+    <string name="automa_run_last_station">İneceğiniz istasyon: %1$s</string>
     <string name="automa_val_text">“%s” →</string>
     <string name="automa_val_event">%1$s · %2$s →</string>
 

@@ -1,9 +1,11 @@
 package com.avtgelt.marmaroty.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Looper
 import android.util.Base64
 import android.util.Log
+import com.avtgelt.marmaroty.util.SessionCipher
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,12 +61,41 @@ class AvarIdRepository(private val context: Context? = null) {
      * from the marmarotay://auth-success redirect.
      */
     fun saveSession(accessToken: String, refreshToken: String?, userJson: JSONObject) {
-        context?.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-            ?.edit()
-            ?.putString(KEY_ACCESS_TOKEN, accessToken)
-            ?.putString(KEY_REFRESH_TOKEN, refreshToken)
-            ?.putString(KEY_USER_JSON, userJson.toString())
-            ?.apply()
+        try {
+            prefs()?.edit()
+                ?.putSealed(KEY_ACCESS_TOKEN, accessToken)
+                ?.putSealed(KEY_REFRESH_TOKEN, refreshToken)
+                ?.putSealed(KEY_USER_JSON, userJson.toString())
+                ?.apply()
+        } catch (e: Exception) {
+            // No working keystore: keep no session rather than a readable one
+            Log.w("AvarIdRepository", "Session not saved: ${e.javaClass.simpleName}")
+        }
+    }
+
+    private fun prefs(): SharedPreferences? = context?.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+
+    private fun SharedPreferences.Editor.putSealed(key: String, value: String?): SharedPreferences.Editor =
+        putString(key, value?.let { SessionCipher.seal(it) })
+
+    /**
+     * A session value, decrypted (SessionCipher). A plain value saved by an older version is
+     * encrypted in place the first time it's read, so updating doesn't sign anyone out. One that
+     * can't be decrypted ends the session instead of being trusted.
+     */
+    private fun read(key: String): String? {
+        val prefs = prefs() ?: return null
+        val stored = prefs.getString(key, null) ?: return null
+        if (!SessionCipher.isSealed(stored)) {
+            return try {
+                prefs.edit().putString(key, SessionCipher.seal(stored)).apply()
+                stored
+            } catch (e: Exception) {
+                clearAccessToken()
+                null
+            }
+        }
+        return SessionCipher.open(stored) ?: run { clearAccessToken(); null }
     }
 
     /**
@@ -82,10 +113,7 @@ class AvarIdRepository(private val context: Context? = null) {
         }
     }
 
-    private fun storedAccessToken(): String? {
-        return context?.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-            ?.getString(KEY_ACCESS_TOKEN, null)
-    }
+    private fun storedAccessToken(): String? = read(KEY_ACCESS_TOKEN)
 
     /** Milliseconds since epoch when the JWT expires, from its "exp" claim (null if unreadable). */
     private fun expiryMillis(token: String): Long? = try {
@@ -124,9 +152,9 @@ class AvarIdRepository(private val context: Context? = null) {
             if (code == 200) {
                 val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
                 val newToken = json.optString("token").takeIf { it.isNotBlank() } ?: return current
-                context?.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)?.edit()
-                    ?.putString(KEY_ACCESS_TOKEN, newToken)
-                    ?.putString(KEY_REFRESH_TOKEN, json.optString("refresh_token").takeIf { it.isNotBlank() } ?: refreshToken)
+                prefs()?.edit()
+                    ?.putSealed(KEY_ACCESS_TOKEN, newToken)
+                    ?.putSealed(KEY_REFRESH_TOKEN, json.optString("refresh_token").takeIf { it.isNotBlank() } ?: refreshToken)
                     ?.apply()
                 newToken
             } else {
@@ -144,19 +172,15 @@ class AvarIdRepository(private val context: Context? = null) {
         }
     }
 
-    fun getRefreshToken(): String? {
-        return context?.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-            ?.getString(KEY_REFRESH_TOKEN, null)
-    }
+    fun getRefreshToken(): String? = read(KEY_REFRESH_TOKEN)
 
     /**
      * Reconstructs the last-saved user from SharedPreferences, if any.
      * Returns null if nobody's ever logged in on this device yet.
      */
     fun getSavedUser(): AvarIdUser? {
-        val prefs = context?.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE) ?: return null
-        val accessToken = prefs.getString(KEY_ACCESS_TOKEN, null) ?: return null
-        val userJsonStr = prefs.getString(KEY_USER_JSON, null) ?: return null
+        val accessToken = read(KEY_ACCESS_TOKEN) ?: return null
+        val userJsonStr = read(KEY_USER_JSON) ?: return null
 
         return try {
             val json = JSONObject(userJsonStr)
@@ -202,7 +226,7 @@ class AvarIdRepository(private val context: Context? = null) {
     }
 
     fun clearAccessToken() {
-        context?.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        prefs()
             ?.edit()
             ?.remove(KEY_ACCESS_TOKEN)
             ?.remove(KEY_REFRESH_TOKEN)

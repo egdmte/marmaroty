@@ -108,10 +108,6 @@ class MainFragment : Fragment() {
             }
         }
 
-        viewModel.analyticsConsentNeeded.observe(viewLifecycleOwner) { needed ->
-            if (needed) showAnalyticsConsentDialog()
-        }
-
         viewModel.navigateToCreateJourney.observe(viewLifecycleOwner) { navigate ->
             if (navigate) {
                 // The redesigned "Nereye?" screen lives in the home tab (the chat bot's
@@ -127,11 +123,6 @@ class MainFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         viewModel.loadJourneys()
-        viewModel.checkAnalyticsConsent()
-    }
-
-    private fun showAnalyticsConsentDialog() {
-        startActivity(Intent(requireContext(), AnalyticsConsentActivity::class.java))
     }
 
     private fun startSavedJourney(journey: SavedJourney) {

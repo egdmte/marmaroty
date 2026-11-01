@@ -642,6 +642,7 @@
     <!-- Localization fixes: previously hardcoded Turkish text -->
     <string name="subscription_period_monthly">monthly</string>
     <string name="subscription_period_yearly">yearly</string>
+    <string name="subscription_period_onetime">one-time</string>
     <string name="subscription_trial_free_month">1 month free</string>
     <string name="subscription_then_price_format">then %1$s %2$s</string>
     <string name="subscription_current_plan_format">Your current plan: %1$s</string>
@@ -986,6 +987,14 @@
     <string name="automa_tts_text_d">You write it</string>
     <string name="automa_val_weather">Weather · %s →</string>
     <string name="automa_val_last_station">Last station →</string>
+    <string name="automa_run_channel">Automations</string>
+    <string name="automa_run_stopwatch">%1$s: stopwatch</string>
+    <string name="automa_run_timer">%1$s: timer</string>
+    <string name="automa_run_timer_done">Timer finished</string>
+    <string name="automa_run_timer_done_body">The timer from %1$s is up.</string>
+    <string name="automa_run_call">%1$s: calling %2$s</string>
+    <string name="automa_run_call_body">Tap to call.</string>
+    <string name="automa_run_last_station">Your stop: %1$s</string>
     <string name="automa_val_text">“%s” →</string>
     <string name="automa_val_event">%1$s · %2$s →</string>
 

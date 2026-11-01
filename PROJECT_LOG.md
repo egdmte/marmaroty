@@ -2427,3 +2427,248 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 
 ### 2026-10-30 — Committed: Games / Tools / Harcama Analizleri removal (user: "Commit, then Edu")
 - App repo (`redesign`): the 16 deletions and 6 edits of the previous entry + this log. CRLF files (`nav_graph.xml`, `MainActivity.kt`) staged with `core.autocrlf=false`. Next: Edu document storage on the VPS.
+
+### 2026-10-30 — v4 blocker 2: Edu documents stored on the VPS instead of Cloudflare R2 (backend; deploy pending)
+- **Problem:** Marmarotay+ Edu applications upload a student's document (guardian flow); it went to Cloudflare R2, whose keys are empty on the VPS, so every upload failed with "Belge yuklenemedi" (and the listing promises "free for students").
+- **Design kept:** JPEG/PNG/WebP/PDF ≤ 10 MB, viewed by an admin through a 5-minute link, deleted on approve/reject; the admin endpoint `GET /api/admin/edu/applications/:id/document-url` keeps its response shape `{url, expires_in_seconds}`.
+- **Change (`backend/api/index.js`, uncommitted):** R2/S3 client and imports removed (`fs/promises`, `path` instead). Files go to `STATE_DIRECTORY` (systemd) or `EDU_DOCUMENT_DIR`, named `<applicationId>.<ext>` (ObjectId-only names, mode 0600, never overwritten), key `local:<file>` in the existing `document_r2_key` field. **New check:** the file's first bytes must match the declared type (magic numbers), so e.g. HTML disguised as PDF is refused. The review link is `/api/edu-documents/<file>?expires=&sig=`: HMAC-SHA256 with a key derived from JWT_SECRET (label `edu-document-url:`), ≤ 300 s, timing-safe compare, and only served while an application still holds that key; response `no-store`, `nosniff`, `no-referrer`, a restrictive CSP, `Content-Disposition: inline`. Upload route deletes the file again if saving the application fails. R2-era keys (`edu-applications/<id>`) get 410 with "ask the guardian to apply again" and are skipped on delete.
+- **Privacy fix found on the way:** neither account-deletion route (`DELETE /api/auth/account`, `/account/profile-only`) touched Edu applications, so a pending application's document outlived a deleted guardian or student account. New `purgeEduDataForUser()`: deletes their documents and pending applications, clears document keys on the rest; called in both routes.
+- **Server scripts:** `setup-api.sh` unit gains `StateDirectory=avar/edu-documents` + `StateDirectoryMode=0700` (the only writable path under `ProtectSystem=strict`; not in the nightly backup on purpose); R2 keys removed from the env template and the empty-settings check; `fix-secrets.sh` no longer asks for R2 keys.
+- **Verification:** `node --check`; `bash -n` on both scripts; a harness ran the real helper block extracted from `index.js` (16/16 PASS: upload, no overwrite, HTML-as-PDF refused, SVG refused, 11 MB refused, path-traversal id refused, link path/expiry, signature valid, changed expiry/file invalidate it, R2 key gives no link, delete, double delete, bad key). `index.js`, `setup-api.sh`, `fix-secrets.sh` copied to `~/avar-setup` (sha256 match); the other API files there match the repo.
+- **Known:** the one application from the R2 era (HANDOFF #3) can't show its document; reject it with "please apply again" or fetch it from the Cloudflare dashboard. Pending documents that are never reviewed stay until review or account deletion (as before).
+
+### 2026-10-30 — Edu document storage deployed and checked
+- **User ran** `sudo bash ~/avar-setup/setup-api.sh`: code copied (dependencies unchanged), API up, Edu timer enabled, Caddy OK for api-vps and api.
+- **Checked (read-only + outside probes):** `avar-api` active since 14:47:25 UTC, 0 restarts, `ProtectSystem=strict`, `StateDirectory=avar/edu-documents`, mode 0700; `/var/lib/avar/edu-documents` is `avar:avar 700` (egemen can't list it). `GET /api/edu-documents/…` → 404 for a traversal name, a forged signature and an expired link; the admin document-url endpoint → 401 without a token; `/api/health` 200.
+- **Not tested end to end:** a real guardian upload + admin review (needs a guardian account, a student account and an admin token). Backend changes not committed yet.
+
+### 2026-10-30 — Committed (backend): Edu documents on the VPS
+- **Backend repo (`vps-migration`):** `869740d` (`api/index.js` +131/−51, `deploy/vps/setup-api.sh` +6/−6, `deploy/vps/fix-secrets.sh` +1/−2); staged-diff secret scan clean; the user's September `marmarotay/` edits stay uncommitted. **Not pushed** (origin/vps-migration is at `0c5a140`).
+- **Pushed** (user: "Yes, push it"): repo still private (anonymous API 404); `origin/vps-migration` 0c5a140 → 869740d = local. Only that one commit went up.
+
+### 2026-10-30 — v4 blocker 3 (part 1): version 4.0 and release signing with the user's upload key
+- **User:** the upload keystore is `C:\Users\Nitro\marmarotay.jks` (exists, 2,500 bytes, 2026-04-05; contents not read).
+- **Change:**
+  - `app/build.gradle.kts` (LF): `versionCode` 20 → **21**, `versionName` "3.3" → **"4.0"**. New `keystoreProps` read from `keystore.properties` at the project root; `hasReleaseKey` = storeFile, storePassword, keyAlias, keyPassword all set; `signingConfigs.release` built from them; the release build type uses it, and **without it stays unsigned** (Gradle warning) instead of the old `signingConfigs.getByName("debug")`, so a debug-signed bundle can't reach Play.
+  - `.gitignore`: `/keystore.properties`, `*.jks`, `*.keystore` (added before the file existed; `git check-ignore` confirms rule line 33).
+  - `keystore.properties` (ignored, not committed): `storeFile=C:/Users/Nitro/marmarotay.jks` + empty `storePassword`, `keyAlias`, `keyPassword` for the user to fill (I never handle the passwords).
+- **Verification:** `:app:assembleDebug` passes with the new script. Next: the user fills the file, then a signed release build and a signature check (the certificate's SHA-256 should match the upload key in Play Console → App integrity).
+
+### 2026-10-30 — v4 blocker 3 (part 2): signed release built
+- **User** filled `keystore.properties` (passwords never repeated or logged by me).
+- `:app:assembleRelease :app:bundleRelease` pass (18:16): `app-release.apk` 24.2 MB, `app-release.aab` 27.5 MB.
+- **Signatures:** APK (apksigner, V2) and AAB (keytool -printcert) both signed by `CN=Avar`, valid 2026-04-05 → 2051-03-30, SHA-256 `4C:B8:38:7A:17:B7:E3:9B:FE:AA:12:5E:E9:5F:F6:E3:CD:EE:DD:B9:85:12:54:8C:8C:C8:5B:6D:74:A8:7F:B1` (the debug key is `4F:EC:6E:99:…`, so not debug-signed).
+- **To confirm by the user:** that fingerprint = the upload key certificate in Play Console → App integrity. Installing the release APK over the debug build on the phone needs an uninstall first (different signature), which wipes the app's local data there; asked first.
+
+### 2026-10-30 — Release 4.0 installed on the phone for the user's smoke test
+- **User:** "I don't store personal information on Marmarotay, so wipe it as much as you want … Install the release and I'll check it."
+- Uninstalled the debug build (wipes the app's local data on the phone: sign-in, settings, station chime unlocks), installed `app-release.apk`: `versionCode=21`, `versionName=4.0`, `targetSdk=35`, flags without DEBUGGABLE (so `run-as` and the debug test receiver are unavailable, as intended).
+- **Left for the user (Play Console):** confirm the upload-key fingerprint (previous entry), the smoke test, upload `app-release.aab`, store listing (drafted earlier) + screenshots + the new 512 icon, Data safety form and privacy policy (the data now lives on the user's Istanbul server; Google still used for FCM and Firestore). Uncommitted: `app/build.gradle.kts`, `.gitignore`, this log.
+
+### 2026-10-30 — Privacy policy rewritten to match the app and server (Revizyon 2)
+- **File:** `C:\Users\Nitro\Downloads\Projects\liblotchk\marmarotay\privacy-policy.html` (user: fix directly). Revision 1 kept in the scratchpad as `privacy-policy.rev1.html`.
+- **Fixed (facts checked in code):** account data now on the user's own server in Turkey (HZD), not "temporarily in Firebase"; diagnostics go to Google (Crashlytics + Performance) and analytics (Google Analytics, previously unmentioned) are opt-in and off by default (`DataSharing.kt`); Firestore still holds sync backups, station reports and feedback; push via FCM (name + "may be in an emergency"); İMDAT calls 112 (`FallAlertActivity`) and notifies emergency contacts; blood group/medical notes only on the phone and excluded from backups; no coordinates sent anywhere (grep: none in app payloads or the API), only the station name for family sharing; push token deleted on sign-out; local station-chime record; Android Auto Backup; Edu documents (new section 9 + retention); processors HZD, Google, Resend, Vercel; KVKK md. 5 legal bases per purpose (the contents promised them); retention: immediate deletion + backups ≤ 15 days, Crashlytics 90 days, Analytics ≤ 14 months (was an impossible "15 days"); F-Droid wording made a future statement.
+- **Markup:** unclosed `<span>`s in section 5 closed, contents titles matched to headings, placeholder highlights replaced by mailto links.
+- **Not verified:** rendering in a browser; a lawyer's review of the KVKK wording (cross-border transfer bases after the 2024 amendment).
+
+### 2026-11-01 — Terms of service rewritten to match the app, server and privacy policy (Revizyon 5)
+- **File:** `C:\Users\Nitro\Downloads\Projects\liblotchk\marmarotay\terms-of-service.html` (user: "update the terms of service, on the same directory"; fix directly). Revision 4 kept in the scratchpad as `terms-of-service.rev1.html`.
+- **Structure:** now matches the privacy policy page (short summary, contents box, `<section id="s1…s16">` with `h2`). 16 sections; new ones: 3 İMDAT'ın Sınırları (the privacy policy already pointed to it), 5 Aile Grubu ve Acil Durum Kişileri, 7 Marmarotay+ Edu, 9 İstasyon Sesleri, Bildirimler ve Geri Bildirimler.
+- **Fixed (facts checked in code):**
+  - Automation examples were wrong ("müziği duraklatma, mesaj gönderme, odak modu"); the real actions are numara arama, takvim, sesli okuma, erken/fazladan alarm, kronometre/zamanlayıcı, Webhook (`AutomationBlocks.kt`); added a clause on the call charges of the call action.
+  - İMDAT: 8 s warning + 30 s countdown, then a push to contacts and `ACTION_CALL tel:112`; without call permission it only opens the dialer (`FallAlertActivity`). Limits listed: misses or false alarms, network, SIM and permissions, lock-screen delays, medical notes never sent; the user cancels false alarms.
+  - Family group (Aile Paketi): monthly/yearly plans only, at most 5 people including the owner; tracking stops when the owner's plan lapses; dissolves when the owner deletes the account (`FAMILY_*` in `api/index.js`). Emergency contacts: free, at most 5, Avar accounts, invite accepted.
+  - Payments: cancelling (Play or Marmarotay Web, `billing/cancel` = stop renewal) keeps access to the period end with no partial refund; refunds through Google Play; the invented "10 gün" retry became Google Play's grace period; trials follow Play eligibility; one purchase links to one account (409 in `link-purchase`). Closing the account doesn't cancel the Play subscription.
+  - Edu: free Marmarotay+ to the end of high school, the guardian applies, annual re-verification with a reminder to the guardian, back to free if not renewed.
+  - Removed "anayasaya bağlı reşitlik yaşı" (child = under 18), the bundled consent to cross-border storage (KVKK explicit consent can't be part of a contract; now refers to the privacy policy), and the vague "Google hesabı otomatik kullanılabilir".
+  - Placeholders gone: the `[ŞEHİR]` court clause became consumer arbitration boards/courts (6502) + general jurisdiction; `[E-POSTA]` is `iletisim@avartech.net`; `[Unvan, adres, MERSİS]` became "Avar Teknolojileri · Yetkili: Egemen Yusuf Kayra", as in the privacy policy.
+- **Privacy policy (Revizyon 2) correction:** section 6 said "Mesaj gönderme eyleminde…", but there is no send-message action. It now describes the call and calendar actions and says automations stay on the phone (`SyncManager` doesn't sync them). Wording fix only; the revision date wasn't changed.
+- **Verification:** tag balance and contents anchors checked on both pages (no errors); rendered via a local server in the built-in browser: no horizontal overflow at 1280 px or 375 px, contents in 2 columns / 1 column.
+- **Found, not fixed:** the one-time product `ontimpurch` isn't in the backend's `MARMAROTAY_PRODUCT_PLAN_MAP` (the `tek_seferlik` plan exists in the schema), so linking a one-time purchase to an Avar account returns 400 "Unrecognized product_id". It also uses the subscriptions API, which doesn't fit one-time products.
+- **Open:** a lawyer's review (consumer law, the KVKK wording); if Avar Teknolojileri is a registered business, e-commerce law (6563) may require the trade name, address and MERSİS on the page.
+
+### 2026-11-01 — FIX (backend): one-time Marmarotay+ purchases can be linked and restored again
+- **User:** "Yes, fix it" (finding from the ToS entry).
+- **Found while checking:** the one-time product `ontimpurch` hasn't been sold since 2026-10-28 (PaywallFragment; app queries it only so restore can find it). The 2026-10-28 entry said "buyers keep access, and restore still links it", but **linking never worked**: the backend rejected the product ID (400). It had no other handling for it either (`tek_seferlik` existed only in the schema enum), so no one-time purchase was ever linked and there's nothing to migrate.
+- **Change (`backendisinside/api/index.js`, uncommitted, +99/−16):**
+  - New `marmarotay_onetime_token` (select: false) beside the subscription token, so a one-time link never replaces a subscription.
+  - `MARMAROTAY_ONETIME_PRODUCT_PLAN_MAP` (`ontimpurch` → `tek_seferlik`).
+  - `fetchGooglePlayProductPurchase()` uses Google's products API (`purchases/products/{id}/tokens/{token}`); access only when purchaseState 0 and the purchase isn't consumed.
+  - `onetimeFallbackPlan()`: Google errors propagate, so an outage gives the stale answer, not a downgrade.
+  - `link-purchase`: a one-time purchase is verified and stored. A refunded, pending or unknown one gets 400. An active monthly/yearly plan is kept (restore links subscriptions first, then one-time purchases, so the old overwrite logic would have dropped a yearly user to one-time and out of Aile Paketi). The duplicate check now covers both token fields. A subscription link that comes back inactive falls back to the one-time plan instead of free.
+  - `status`: the subscription wins while active, otherwise the one-time purchase, otherwise free. A one-time plan has no expiry.
+  - `cancel`: a one-time-only account gets "Tek seferlik satin alma yenilenmez; iptal edilecek bir abonelik yok."
+  - `tek_seferlik` still isn't eligible for Aile Paketi (`FAMILY_ELIGIBLE_PLANS` unchanged).
+- **App (`redesign`, uncommitted):** `PaywallFragment.planLabel()` shows "tek seferlik" / "one-time" (new `subscription_period_onetime` in values, -en, -tr) instead of the raw `tek_seferlik` in the restore toast. `:app:assembleDebug` passes. **The release AAB built 2026-10-30 doesn't have this**; rebuild before uploading.
+- **ToS correction (Revizyon 5, same day):** section 6 said Marmarotay+ "tek seferlik bir satın alma olarak sunulur". It now says it's no longer sold; past buyers keep it and can restore it; it doesn't renew, so there's nothing to cancel.
+- **Verification:** `node --check`. Harness `billing_harness.js` (scratchpad) ran the real helpers and the three routes from `index.js` in a vm with a fake Google and a fake User model: **22/22 PASS**. Covered: link, products API used, no expiry, not family-eligible, 409 on a second account (and a sub token sent as one-time), refunded / pending / consumed / unknown refused, refund after linking → free, restore order keeps yearly, expired sub → one-time fallback, expired sub link keeps one-time, new sub upgrades, Google down → stale, cancel message, old subscription paths unchanged, no tokens → no Google call. Copied to `~/avar-setup/api/index.js` on the VPS (sha256 d1245fc7… match). **Not deployed** until the user runs `setup-api.sh`; not tested against real Google (needs a real one-time purchase token, e.g. a license tester).
+- **Security check:** product IDs are allow-listed before reaching the Google URL (and URL-encoded); tokens are never returned in responses and are hidden from default queries; it fails closed on refunds and on errors while linking; one purchase per account across both fields. Remaining: the app doesn't set `obfuscatedAccountId`, so purchases aren't bound to an account at purchase time (pre-existing; the duplicate check covers sharing).
+
+### 2026-11-01 — Automations run for real: the engine (triggers, chain logic, actions)
+- **User:** "We need more automation features. We need to make automations real." Start with whatever is easiest. Figma: the fallback "Yaptığınız bir otomasyon bu seyahati desteklemiyor…" is the trip panel **523:1313**, with its settings page **523:1364** ("Uygun olmayan durakları bildir · Kapat →"). These two were marked "not needed" on 2026-10-29; the user brings them back now (not built yet). **The Figma MCP (Starter plan) hit its call limit**; 1 of 3 screenshots was refused.
+- **Before:** nothing ran automations; `JourneyService` never read them.
+- **New `data/automation/AutomationEvaluator.kt` (pure logic):**
+  - Triggers are read left to right: Ve = and, Veya = or, Değilse = and not; no precedence ("A Veya B Ve C" = (A or B) and C).
+  - Trigger meanings:
+    - Şu istasyonda = arriving at that stop id;
+    - Şu kadar istasyonda bir = the stop's place on the route % N;
+    - İnerken = arriving at the final stop;
+    - Bindiğimde = more than 300 m from the start station (or the first arrival, if no fix left the start area);
+    - Son durağa mesafe = straight-line distance from the latest fix (≤ 30 s old) ≤ value;
+    - Şehir değiştirdiğimde = the province changes between two stops (from the stop id: TR_IST/TR_KOC/…; the five Kocaeli Marmaray stations Çayırova–Gebze are listed separately because their ids say IST);
+    - Ters yöne = the existing wrong-direction alert;
+    - Hareketsiz = no movement beyond 30 m for ≥ N s (needs a fix, so not in a tunnel);
+    - Belirli zamanda = the clock matches "HH:mm";
+    - Hız = the fix's speed (or speed between fixes) > value.
+  - `canFireOn(route)` tells whether a rule can ever fire on a route (its station isn't a later stop, a city change inside one province, N larger than the stops). It's used to skip those rules now, and later for the 523:1313 panel.
+- **New `service/AutomationRunner.kt`:**
+  - **Loading:** at trip start it loads enabled, complete rules with no missing setting that can fire on the route.
+  - **When a rule fires:** a rule fires once when its triggers turn true. An event (arrival, boarding, wrong direction) fires it when the event made the difference. A lasting condition fires once when it turns true, with a 30 s guard against GPS jitter.
+  - **Evaluation:** rules are checked on every fix (2–3 s), every arrival, and a 15 s tick (for time and stillness checks).
+  - **Actions:**
+    - Alarmı erkenden çal = the full arrival alarm, then the trip ends;
+    - Fazladan alarm = the full alarm, and the trip goes on;
+    - İnternet isteği = the user's method/URL/body (JSON content type if the body starts with { or [, else text/plain), 10 s timeouts; cleartext http is refused by the platform;
+    - Kronometre = a notification with a running chronometer;
+    - Zamanlayıcı = a countdown notification, plus an `AlarmManager` "time's up" alert through the new non-exported `AutomationTimerReceiver` (exact when allowed, otherwise inexact);
+    - Numara ara = a full-screen notification whose intent is `ACTION_CALL` (screen off: it calls at once; screen on: a heads-up the user taps; `ACTION_DIAL` without the call permission), because Android blocks starting calls from the background;
+    - Sesli oku = text-to-speech after the station announcements finish (`VoiceManager.whenIdle`), in "own text" or "last station" ("İneceğiniz istasyon: X") mode.
+  - **Not run yet (logged and skipped):** Takvim (needs the calendar permission and a calendar to write to), Sesli oku → hava durumu (no forecast source).
+  - New "Otomasyonlar" notification channel; 8 TR/EN/default strings `automa_run_*`.
+- **`JourneyService` (CRLF kept, +57/−19):**
+  - The runner starts with a new trip, and resumes on a system-restarted trip (without a second "Bindiğimde").
+  - It gets every fix, every wrong-direction alert, and every arrival. Arrivals reach it **before** the trip moves on, so "İnerken" sees the final stop.
+  - The end of trip moved into `finishTrip()` (safe to call twice); `automationAlarm()`.
+  - `processLocation`/`handleArrival` return once `tripEnded`, so an automation that ended the trip early can't announce the next stop.
+  - The engine is released in `onDestroy`; speech still in progress is allowed to finish.
+- **Verification:**
+  - `AutomationEvaluatorTest`: 8/8 pass (every trigger, the connectors, actions after triggers, provinces, `canFireOn`).
+  - `:app:assembleDebug` passes.
+  - Debug build installed on the phone (USB; the phone had a **debug** 4.0 build, so no uninstall and no data loss); no trip running, app not started. **Not tested on the phone yet.**
+- **Found on the phone (the user's own data, read only):** two saved automations are now **live**:
+  - "Benim ilk otomasyonum": at Mustafa Kemal → **call "Ablam"** (a real number). Any trip through Mustafa Kemal with this build would call it.
+  - "Otomasyon 2": 650 m before the last stop → extra alarm.
+  - The test plan must keep them from firing (back up the file, test with test rules, restore it byte for byte), with the user's go-ahead.
+- **Security check:**
+  - No new permissions (CALL_PHONE was already declared). The receiver isn't exported; PendingIntents are explicit and immutable.
+  - Nothing about the trip leaves the phone except a web request the user wrote; its body is sent literally, with no variables yet.
+  - Risk: "Numara ara" calls automatically with the screen off. The editor should say so, and ask for CALL_PHONE when such a step is saved (today it silently falls back to the dialer).
+  - The automations file is still in Android Auto Backup to the user's own Google account (phone numbers, URLs, bodies); left as is, since the backup restores the user's automations; the user's call.
+- **Next:** phone test; the 523:1313 / 523:1364 panel; the Takvim and weather actions; new automation features (the user's list).
+
+### 2026-11-01 — Automations tested on the phone; "Bindiğimde" fix
+- **User:** "Delete my two first", then "You can do it yourself?" (start the test trip on the phone).
+- **User's automations deleted** from the phone ("Benim ilk otomasyonum" = call Ablam at Mustafa Kemal, "Otomasyon 2" = extra alarm 650 m before the end). Before that, the app was force-stopped (it had been opened; no trip running). A backup is in the scratchpad (`automations_backup_2026-11-01.xml`, holds a phone number).
+- **Test automations** written to the prefs by run-as (no calls, no extra alarms): 1 Bindiğimde → read aloud; 2 at Mustafa Kemal → stopwatch + GET `https://api.avartech.net/api/health`; 3 every 2 stations → 60 s timer; 4 İnerken → read the last station.
+- **Trip run 1** (Halkalı → Küçükçekmece, started by me via focus-gated taps, stops via `ACTION_TEST_ARRIVE` after the audio went quiet):
+  - Engine loaded 4/4.
+  - Mustafa Kemal: Test 2 fired; web request **200**; stopwatch notification shown.
+  - Küçükçekmece: Tests 3 and 4 fired; countdown notification; AlarmManager "time's up" set for 16:37:24 (inexact: window +45 s; arrived between 16:37:39 and 16:38:23, "Timer finished").
+  - The speech engine played twice (16:35:41, 16:36:34; usage navigation guidance).
+  - Trip ended normally; arrival alarm stopped with DURDUR.
+  - **Bug:** "Bindiğimde" fired at trip start, because the phone was more than 300 m from Halkalı.
+- **Fix (`AutomationRunner`):** boarding is measured from the start station only when the first fix is within 500 m of it; otherwise from where the trip was started.
+- **Trip run 2** (fixed build): no false boarding in 25 s. At the first stop, "Bindiğimde" fired (no fix moved, so the first arrival counts) together with Test 2 (GET 200). I stopped the trip with "Seyahati durdur" (no second alarm).
+- **Cleanup:** test automations removed (the user now has none), the app force-stopped (its notifications cleared), journey state empty, the phone back at the launcher.
+- **Seen, not fixed:**
+  - At the final stop the "İnerken" speech plays over the ringing arrival alarm (`whenIdle` covers the announcements, not AlarmActivity's sound).
+  - Without `SCHEDULE_EXACT_ALARM` the timer alert can be up to ~45 s late.
+  - Automation notifications and speech follow the phone's language (English here) like the app's other notifications, not the in-app Turkish UI (existing behaviour).
+- **Unit tests:** still 8/8; debug build installed. Not committed.
+
+### 2026-11-01 — Competitor: Geldik is on Android now (inspected on the user's phone, read only)
+- **User:** "I give you permission to use Geldik to inspect it … we have a competitor now."
+- **How:** package info (`dumpsys`), focus-gated taps through its home, Marmaray, B1, settings and Metrobüs screens (no alarm started, nothing typed, the user's recent target left alone, app left on its home screen), and its Play listing (read in the built-in browser). The APK wasn't pulled or decompiled. The user's location on its screen wasn't recorded.
+- **Facts:**
+  - **Install:** `com.geldik.app` v1.0.0 (code 4), targetSdk 36, installed from Play 2026-10-31 23:59; developer "Asged", 100+ installs, free and ad-free.
+  - **Tech:** Expo/React Native (expo-notifications, expo-task-manager), Firebase messaging; TR/EN/AR resources.
+  - **Permissions:** fine location (no background location), foreground-service location, overlay, boot, audio settings.
+  - **Coverage:** 21 Istanbul lines: Metrobüs, M1A–M11, T1–T6, Marmaray B1 + **B2 Halkalı–Bahçeşehir (5 stops)**.
+  - **Features:**
+    - auto line detection ("Hattımı Bul");
+    - a vertical line diagram with "Buradasınız";
+    - the target with remaining stops and **ETA in minutes**;
+    - "Alarm Kur" (works with the screen off);
+    - transfer info;
+    - per-direction platform coordinates;
+    - offline;
+    - no background tracking without an alarm;
+    - light/dark, TR/EN;
+    - an active-target bar across screens;
+    - "Bu hatta yakın değilsiniz".
+  - **Weak spots:** v1.0; raw abbreviated station names; official operator logos; "Alarm Kur" drawn under the nav bar; no announcements, emergency, family, automations or sound identity; no Ankara/YHT.
+- **Gaps it shows in Marmarotay:**
+  - Istanbul metro/tram/Metrobüs (large data job);
+  - Marmaray B2;
+  - ETA minutes;
+  - auto line detection;
+  - transfer chips (the data exists: `Stop.transferLines`, unused in the UI);
+  - a light theme (the app is dark only; the brand is black/white).
+- **To check:** station 40's official name (Geldik "GTÜ - Fatih", Marmarotay "Fatih").
+- Memory `competitor-geldik.md` updated (it said iOS only).
+
+### 2026-11-01 — CORRECTION: "auto line detection" is not a Marmarotay gap
+- **Corrects** the Geldik entry above. The user: "Isn't 'Hattımı Bul' basically 'Otomatik Bul'?" Yes. "Otomatik bul" on the plan screen (`JourneyPlanViewModel.nearestStopOn`) picks the nearest station by GPS on the destination's line (≤ 50 km), the same job. The differences are only the order (Geldik: line and current station first, then the target; Marmarotay: destination first) and that Geldik must choose among 21 lines. Optional idea: show "you're at X" before the destination is picked. Geldik's "Hattımı Bul" itself wasn't pressed during the inspection.
+
+### 2026-11-01 — Competitor note: multiple stops per trip is Marmarotay's edge over Geldik
+- **User:** Geldik's tap-a-station-on-the-diagram picking "isn't really a bad idea", but Marmarotay's plan screen can add multiple stations ("Durak ekle"), while Geldik allows only one target. Recorded as an advantage (memory `competitor-geldik.md`). Tap-to-pick on a line diagram stays an idea to consider, not planned.
+
+### 2026-11-01 — v4.0 release prep: versionCode 22, Avar session encrypted on the device, signed bundle
+- **User:** final preparations for pushing v4.0 (the store listing is live). Play still has v3.1, which "has a security flaw affecting rooted devices … the way the app connects to Avar". Bump the version code.
+- **The flaw:** no v3.1 in git history to compare with. In v3.x and in v4.0 up to now, the Avar session (access token, refresh token, user JSON) sat in **plain** SharedPreferences `avar_id_prefs`, readable and reusable by anything with root on the phone (it's already excluded from backups since 2026-10-28). That matches the description (rooted, the app ↔ Avar connection), so I fixed that; the user didn't name the exact flaw.
+- **Fix:**
+  - **`util/SessionCipher.kt` (new):** AES-256-GCM with a non-exportable Android Keystore key (`avar_id_session`); values stored as `k1:<iv>:<ciphertext>`.
+  - **Writes:** `AvarIdRepository` saves/refreshes the session sealed. If the keystore fails, no session is saved rather than a readable one.
+  - **Reads:** all reads go through `read()`. A plain value from an older version is sealed in place on the first read, so the update signs no one out. A value that can't be opened ends the session (fail closed).
+  - All `avar_id_prefs` access is in this one class (grep).
+- **Version:** `versionCode` 21 → **22** (`versionName` stays "4.0").
+- **R8:** `proguard-rules.pro` keeps all of `com.avtgelt.marmaroty.**`, so the Gson-read automation models and the new classes are safe.
+- **Verification:**
+  - Unit tests pass (`AutomationEvaluatorTest` 8/8).
+  - **On the phone:** `SessionStorageTest` (androidTest, new) **5/5**: round trip with a fresh IV, tampered value rejected, session stored sealed (no plain token in the file), old plain session sealed on first read, unreadable value ends the session.
+  - `:app:assembleRelease :app:bundleRelease` pass: `app-release.apk` 25.4 MB, `app-release.aab` 28.8 MB (17:15). `aapt2`: versionCode 22, versionName 4.0, not debuggable. Signer `CN=Avar`, SHA-256 `4C:B8:38:7A…:7F:B1` (the upload key, same as 2026-10-30).
+  - Release installed on the phone; it launches to the intro with no crash entries.
+  - **Side effect:** `connectedDebugAndroidTest` uninstalled the app from the phone after the run (Gradle does that), wiping its data. It had no session or automations; the user had said wiping is fine.
+- **Left for the user:**
+  - accept the intro on the phone (that accepts the PP/ToS) and smoke-test the release;
+  - upload `app/build/outputs/bundle/release/app-release.aab` (versionCode 22);
+  - make sure the Play listing's privacy-policy URL serves Revizyon 2 (the updated `privacy-policy.html` / `terms-of-service.html` are in `Downloads\Projects\liblotchk\marmarotay\`, not confirmed deployed).
+- **Still open, not blocking:**
+  - the backend one-time-purchase fix waits for `setup-api.sh`;
+  - the WebView bridge iframe follow-up (needs the web page to switch to `postMessage`);
+  - the app doesn't link the PP/ToS from the intro text.
+- Uncommitted: everything since `c0e0a08` in the app repo (release signing, the automation engine, session encryption, the label fix, tests, log).
+
+### 2026-11-01 — v4.0: analytics prompt removed; new privacy policy and terms ported to the live site (not deployed); release rebuild blocked by a full disk
+- **User:** "remove the 'Analytics' prompt … serve them turned off for now (everything else is v4.1's job)", and "help me serve the new privacy policy".
+- **App (uncommitted):**
+  - `AnalyticsConsentActivity` + `activity_analytics_consent.xml` deleted (`git rm`), and its manifest entry removed.
+  - `MainViewModel`: no consent check; it just calls `DataSharing.apply()` (both default to off, so Crashlytics, Performance and Analytics send nothing until the user turns them on in Settings).
+  - `MainFragment`: observer, `onResume` check and launcher removed.
+  - `DataSharing` doc updated.
+  - The screen also claimed "Verileriniz artık uçtan uca şifreli" and that IMEI and carrier data are encrypted, both untrue; gone with it. Its strings stay for the later UnusedResources pass. The intro has no analytics question (checked).
+- **Privacy policy text:** section 2 said diagnostics run "ilk açılışta veya ayarlardan izin verirseniz"; it now says "yalnızca uygulamanın ayarlarından açarsanız" (liblotchk source).
+- **Where the policy is served:**
+  - Play's privacy link is `https://www.avartech.net/marmarotay/gizlilik-politikasi.html` (read from the Play listing). It's served by the Vercel project `avartech`, which deploys the backend repo `egdmte/avartech` from GitHub; production is `vps-migration` `75952d1` (2026-10-29).
+  - The pages I rewrote on 2026-10-30/11-01 (`privacy-policy.html`, `terms-of-service.html`) belong to the redesign site in `Downloads\Projects\liblotchk`, which isn't live. The live July pages still said everything is stored on Firebase, "end-to-end encryption", IMEI/carrier collected, etc.
+- **Port (backend repo, uncommitted):** `marmarotay/gizlilik-politikasi.html` and `kullanim-kosullari.html` keep the live header, footer and `legal.css`. Their `<main>` is now the new text, moved by a script (`port_legal.py`, scratchpad) instead of retyped: Tailwind classes stripped, subheads as `legal-subhead`, links mapped to the live names (`gizlilik-politikasi.html`, `kullanim-kosullari.html`, `panel/index.html`), "Son güncelleme: 1 Kasım 2026 (Revizyon 2 / 5)". The July versions are in the scratchpad (`*.live-july.html`).
+  - Added to the terms, section 1 (from the live July terms): Avar Teknolojileri is a trade name without legal personality, run by Egemen Yusuf Kayra.
+  - Checks: tags balanced; local preview: 12 and 16 sections, 6 subheads, links fine, no horizontal overflow at 375 px. The preview used the working tree's `style.css`, which holds the user's uncommitted September edits.
+- **Deploy plan (needs the user's OK):** commit **only** these two files to `vps-migration` and push; Vercel builds from GitHub, so the user's uncommitted September site edits stay out. Not done yet.
+- **Release rebuild blocked:** drive C: is full (0.1 GB free). Gradle fails with "Could not dispatch a message to the daemon". I deleted Gradle's own daemon logs (0.28 GB, regenerable) only; still not enough. Temp holds 4.9 GB of other programs' files (the largest a 1.84 GB folder from 2026-09-03); the user's call. The release APK/AAB in `app/build/outputs` are still the 17:15 build, **without** the prompt removal: don't upload those.
+- Version stays versionCode 22 / 4.0.
+
+### 2026-11-01 — v4.0 release rebuilt after the user freed disk space
+- **User:** "I freed up some space" (C: 3.9 GB free before the build).
+- `:app:testDebugUnitTest :app:assembleRelease :app:bundleRelease` pass (after `gradlew --stop`). **Upload this one:** `app/build/outputs/bundle/release/app-release.aab`, 28,815,995 bytes, 17:42:31. APK 25,415,639 bytes. `aapt2`: versionCode 22, versionName 4.0, not debuggable; no `AnalyticsConsentActivity` in the manifest. Signer SHA-256 `4cb8387a…a87fb1` (the upload key).
+- **Phone:** before the update the old build was showing the consent screen (the user had finished the intro). The release update installed in place (same key, 17:42:45). The relaunch resumed `MainActivity`, with no consent screen and an empty crash buffer.
+- **Waiting on "Yes, commit":** the app repo (everything since `c0e0a08`), and the backend repo (only `marmarotay/gizlilik-politikasi.html` + `kullanim-kosullari.html`, then a push to `vps-migration`, which Vercel deploys to production).
+
+### 2026-11-01 — March: the user's `March.mid` remastered and extended (26 → 77 bars, 2:34)
+- **User:** "Can you remaster and extend this? Keep the style, this sounds like a march this way too." Source `Downloads/March.mid`: MuseScore export, 28 staves (orchestra + snare/bass drum/cymbals), 120 BPM, C major, 26 bars, every velocity 80. Read as: intro (snare + timpani D–E–F + viola fourths, 1–2) | A trumpet fanfare (3–8) | B oboe strain in A minor, lighter snare (9–16) | C oboe arpeggios + piano runs in F (17–22) | bars 24–26 repeat the drum pattern of bars 1–3 with nothing over them (read as the intro coming back).
+- **Kept:** all 28 staves with the user's names, ports, channels and programs (time-0 events copied from the source); every note of bars 1–26 at the same start, length and pitch (verified: 0 missing or changed). Only their velocities are shaped (crescendo intro, f fanfare, mp oboe strain, a crescendo from bar 20, accents on 1 and 3, quieter side sticks, 16th snare runs growing into the downbeat).
+- **Added under the user's part (bars 1–26):** pizz march bass on 1 and 3 (contrabasses, cellos in A); horn afterbeats in A (bar 8: horns a third above trumpet 2); a viola counter-line in bars 13–21 (house style, routed around the oboe's B–C grace figure); the intro's timpani + violas repeated in bars 24–25 over a low D.
+- **Extension, classic march form:** A' fanfare tutti (26–31; bar 31 turns to C Bb G E = C7) | stab on F + soft vamp (32–33, key signature F) | **Trio in F** (34–49): new clarinet tune, cello + bassoon counter-line (A3 … Bb3 A3 … D4 Db4 C4 … Bb3 A3: half/whole notes, stepwise, on the chord's third at changes), horn afterbeats, the user's bar-17 oboe arpeggio as an obbligato in the second half, side-stick snare | **Breakstrain in D minor** (50–57): low unison calls on the user's timpani motif D–E–F, high answers on the fanfare's descending shape, a tutti scale, a C7 with repeated brass eighths and a snare roll | **Trio grandioso** (58–73): the tune in trumpets/oboes/violins, the counter-line in horns + trombone 1 + cellos, the user's bar-21 oboe run as a flute obbligato | **Coda** (74–77): the fanfare head in F, a held F with rolls, a silent beat, the stinger.
+- **Checks:** no added note sits a semitone from anything sounding with it (scripted check; the user's own rubs left alone, and not doubled); every added note is within its instrument's range; markers per section in the MIDI.
+- **Files (untracked):** `chimes_draft/march/march_remastered.mid` (type 1, 28 tracks, 480 PPQ), `march_remastered_listen.wav` (157 s incl. ring-out, 16-bit, RMS −17.5 dBFS, peak −1.6 dBFS; rough synth voices, a structure preview only), `user_march_original.mid` (baseline). Generator `chimes_draft/alarm/_generators/gen_march.py` (needs numpy + soundfile; the old `audioenv` was gone, recreated in the session scratchpad).
+- **Notes for the user's re-voicing:** string notes meant as pizz are on the arco channel (MuseScore can split a staff by channel on import), so mark pizz on cellos/basses in bars 3–8 and 9–23 and on basses in the trio. The preview fills the stinger's silent beat with timpani ring; the MIDI has a real rest there.

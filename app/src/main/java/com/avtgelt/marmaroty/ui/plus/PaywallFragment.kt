@@ -298,6 +298,7 @@ class PaywallFragment : Fragment() {
     private fun planLabel(plan: String) = when (plan) {
         "aylik" -> getString(R.string.subscription_period_monthly)
         "yillik" -> getString(R.string.subscription_period_yearly)
+        "tek_seferlik" -> getString(R.string.subscription_period_onetime)
         else -> plan
     }
 
