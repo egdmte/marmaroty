@@ -1,7 +1,6 @@
 package com.avtgelt.marmaroty.ui.settings
 
 import android.os.Bundle
-import android.widget.Toast
 import com.avtgelt.marmaroty.ui.main.DsDialog
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -44,7 +43,7 @@ class ConnectedDevicesActivity : BaseActivity() {
             val devices = repository.getConnectedDevices()
             withContext(Dispatchers.Main) {
                 if (devices.isEmpty()) {
-                    Toast.makeText(this@ConnectedDevicesActivity, R.string.msg_device_not_found, Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this@ConnectedDevicesActivity, R.string.msg_device_not_found, warning = true)
                 }
                 adapter.updateList(devices)
             }
@@ -70,7 +69,7 @@ class ConnectedDevicesActivity : BaseActivity() {
                 if (success) {
                     adapter.removeItem(device.id)
                 } else {
-                    Toast.makeText(this@ConnectedDevicesActivity, R.string.msg_sync_error, Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this@ConnectedDevicesActivity, R.string.msg_sync_error)
                 }
             }
         }

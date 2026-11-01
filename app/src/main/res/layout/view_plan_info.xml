@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    One page of the automation warning on the "Nereye?" screen: Figma 523:1313 ("Otomasyonlarınız",
+    the automations that can't run on the route) or 523:1364 (one automation's "Ayarları").
+    Same place, title, text and row sizes as the plan page; the spacing under the text is tighter.
+    fragment_journey_plan includes it twice so one page can slide in while the other slides out.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="16dp">
+
+        <TextView
+            android:id="@+id/tvInfoTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="27dp"
+            android:layout_marginTop="49dp"
+            android:layout_marginEnd="24dp"
+            android:fontFamily="@font/haskoy_semibold"
+            app:fontFamily="@font/haskoy_semibold"
+            android:textColor="@color/ds_text_primary"
+            android:textSize="20sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvInfoDescription"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="27dp"
+            android:layout_marginTop="35dp"
+            android:layout_marginEnd="9dp"
+            android:fontFamily="@font/haskoy_regular"
+            app:fontFamily="@font/haskoy_regular"
+            android:textColor="@color/ds_text_body"
+            android:textSize="13sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tvInfoTitle"
+            app:layout_constraintWidth_max="324dp" />
+
+        <!--
+            Automation rows (item_station_row) or the one setting row. Measured on the phone against
+            the exports: text 35dp under the title (ink 35 in 523:1313), rows 17dp under the text
+            (circle centre 49.5dp under the last line's ink in 523:1313; 27 put it 10dp too low).
+        -->
+        <LinearLayout
+            android:id="@+id/infoRows"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="27dp"
+            android:layout_marginTop="17dp"
+            android:layout_marginEnd="24dp"
+            android:orientation="vertical"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvInfoDescription" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

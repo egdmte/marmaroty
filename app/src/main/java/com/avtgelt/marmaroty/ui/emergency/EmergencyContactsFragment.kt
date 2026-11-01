@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import com.avtgelt.marmaroty.ui.main.DsDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -126,11 +125,7 @@ class EmergencyContactsFragment : Fragment() {
                     shareInviteLink(result.data)
                 }
                 is EmergencyContactRepository.EmergencyResult.Error -> {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.family_error_format, result.message),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    DsDialog.notice(requireContext(), getString(R.string.family_error_format, result.message))
                 }
             }
             binding.btnShareInvite.isEnabled = true
@@ -160,11 +155,7 @@ class EmergencyContactsFragment : Fragment() {
             when (val result = repository.removeContact(userId)) {
                 is EmergencyContactRepository.EmergencyResult.Success -> loadContacts()
                 is EmergencyContactRepository.EmergencyResult.Error -> {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.family_error_format, result.message),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    DsDialog.notice(requireContext(), getString(R.string.family_error_format, result.message))
                 }
             }
         }

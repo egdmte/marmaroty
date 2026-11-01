@@ -104,11 +104,7 @@ class FamilyActivity : BaseActivity() {
                     }
                 }
                 is FamilyRepository.FamilyResult.Error -> {
-                    Toast.makeText(
-                        this@FamilyActivity,
-                        getString(R.string.family_error_format, result.message),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    DsDialog.notice(this@FamilyActivity, getString(R.string.family_error_format, result.message))
                     renderEligibilityGate()
                 }
             }
@@ -241,7 +237,7 @@ class FamilyActivity : BaseActivity() {
             .button(R.string.family_invite_button, DsDialog.Style.PRIMARY) {
                 val email = input.text.toString().trim()
                 if (email.isEmpty()) {
-                    Toast.makeText(this, R.string.family_invite_email_empty, Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this, R.string.family_invite_email_empty, warning = true)
                 } else {
                     sendInvite(email)
                 }
@@ -253,12 +249,11 @@ class FamilyActivity : BaseActivity() {
         lifecycleScope.launch {
             when (val result = familyRepository.invite(email)) {
                 is FamilyRepository.FamilyResult.Success -> {
-                    val messageRes = if (result.data) {
-                        R.string.family_invite_sent
+                    if (result.data) {
+                        Toast.makeText(this@FamilyActivity, R.string.family_invite_sent, Toast.LENGTH_SHORT).show()
                     } else {
-                        R.string.family_invite_created_no_email
+                        DsDialog.notice(this@FamilyActivity, R.string.family_invite_created_no_email, warning = true)
                     }
-                    Toast.makeText(this@FamilyActivity, messageRes, Toast.LENGTH_SHORT).show()
                     loadStatus()
                 }
                 is FamilyRepository.FamilyResult.Error -> showError(result.message)
@@ -313,6 +308,6 @@ class FamilyActivity : BaseActivity() {
     }
 
     private fun showError(message: String) {
-        Toast.makeText(this, getString(R.string.family_error_format, message), Toast.LENGTH_SHORT).show()
+        DsDialog.notice(this, getString(R.string.family_error_format, message))
     }
 }

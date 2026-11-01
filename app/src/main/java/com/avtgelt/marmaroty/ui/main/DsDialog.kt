@@ -3,6 +3,7 @@ package com.avtgelt.marmaroty.ui.main
 import android.app.Activity
 import android.app.Dialog
 import android.content.Context
+import android.content.ContextWrapper
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.text.InputType
@@ -171,6 +172,38 @@ class DsDialog(private val context: Context) {
     }
 
     companion object {
+        /**
+         * An error or a warning, as a dialog instead of a toast (user, 2026-11-01): "Bir sorun
+         * oluştu" (or "Uyarı" when [warning]), the message, and "Tamam". With [onClose] it can't be
+         * dismissed by tapping outside, so [onClose] always runs. Nothing shows once the screen is
+         * going away (a toast would have; such callers keep their toast).
+         */
+        fun notice(context: Context, message: CharSequence, warning: Boolean = false, onClose: (() -> Unit)? = null) {
+            val activity = context.findActivity()
+            if (activity == null || activity.isFinishing || activity.isDestroyed) {
+                onClose?.invoke()
+                return
+            }
+            DsDialog(activity)
+                .title(if (warning) R.string.dialog_warning_title else R.string.dialog_error_title)
+                .body(message)
+                .cancelable(onClose == null)
+                .button(R.string.ok, Style.PRIMARY, onClose)
+                .show()
+        }
+
+        fun notice(context: Context, @StringRes message: Int, warning: Boolean = false, onClose: (() -> Unit)? = null) =
+            notice(context, context.getString(message), warning, onClose)
+
+        private fun Context.findActivity(): Activity? {
+            var current: Context? = this
+            while (current is ContextWrapper) {
+                if (current is Activity) return current
+                current = current.baseContext
+            }
+            return null
+        }
+
         /** A pill text field (the automation pickers' 44dp field) for [content]. */
         fun field(context: Context, @StringRes hint: Int, inputType: Int = InputType.TYPE_CLASS_TEXT, text: CharSequence? = null): EditText =
             EditText(context).apply {

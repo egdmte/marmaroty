@@ -11,6 +11,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ImageView
 import android.widget.ProgressBar
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
@@ -193,14 +194,16 @@ class WebLoginActivity : AppCompatActivity() {
         }
 
         webView.loadUrl(LOGIN_URL)
-    }
 
-    override fun onBackPressed() {
-        val webView = findViewById<WebView>(R.id.webLoginView)
-        if (webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            super.onBackPressed()
+        // Back goes back inside the login page first. A callback, not onBackPressed(): with
+        // targetSdk 36 (predictive back) onBackPressed() is no longer called.
+        onBackPressedDispatcher.addCallback(this) {
+            if (webView.canGoBack()) {
+                webView.goBack()
+            } else {
+                isEnabled = false
+                onBackPressedDispatcher.onBackPressed()
+            }
         }
     }
 }

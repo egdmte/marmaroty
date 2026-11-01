@@ -1039,4 +1039,14 @@
     <string name="stg_alarm_flavor">Alarm flavor</string>
     <string name="alarm_flavor_chime">Marmarotay chime</string>
     <string name="plan_detecting_station">Automatic station detection</string>
+    <string name="plan_save_route">Add to saved routes</string>
+    <string name="plan_start_trip">Start the trip</string>
+    <string name="automa_unsupported_desc">One of your automations doesn\'t work on this trip. If that\'s expected, turn off “Report unsuitable stops” in the automation\'s settings.</string>
+    <string name="automa_rule_settings_title">%1$s Settings</string>
+    <string name="automa_rule_settings_desc">For more settings, visit the automation\'s page.</string>
+    <string name="automa_report_unsupported">Report unsuitable stops</string>
+    <string name="automa_setting_turn_off">Turn off →</string>
+    <string name="automa_setting_turn_on">Turn on →</string>
+    <string name="dialog_error_title">Something went wrong</string>
+    <string name="emergency_permissions_partial">Some permissions were denied. The emergency system may not work fully.</string>
 </resources>

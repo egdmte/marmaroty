@@ -17,6 +17,7 @@ import com.avtgelt.marmaroty.data.EmergencyContactRepository
 import com.avtgelt.marmaroty.databinding.FragmentEmergencyNotificationSettingsBinding
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.launch
+import com.avtgelt.marmaroty.ui.main.DsDialog
 
 /**
  * Stage 6 of the emergency setup flow - notification detail-level picker.
@@ -162,11 +163,7 @@ class EmergencyNotificationSettingsFragment : Fragment() {
                     Toast.makeText(requireContext(), R.string.emergency_test_notification_sent, Toast.LENGTH_SHORT).show()
                 }
                 is EmergencyContactRepository.EmergencyResult.Error -> {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.family_error_format, result.message),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    DsDialog.notice(requireContext(), getString(R.string.family_error_format, result.message))
                 }
             }
             binding.btnSendTest.isEnabled = true
@@ -181,11 +178,7 @@ class EmergencyNotificationSettingsFragment : Fragment() {
                     findNavController().navigate(R.id.action_emergencyNotificationSettings_to_complete)
                 }
                 is EmergencyContactRepository.EmergencyResult.Error -> {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.family_error_format, result.message),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    DsDialog.notice(requireContext(), getString(R.string.family_error_format, result.message))
                     binding.btnContinueNotif.isEnabled = true
                 }
             }

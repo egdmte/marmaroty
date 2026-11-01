@@ -2672,3 +2672,184 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Checks:** no added note sits a semitone from anything sounding with it (scripted check; the user's own rubs left alone, and not doubled); every added note is within its instrument's range; markers per section in the MIDI.
 - **Files (untracked):** `chimes_draft/march/march_remastered.mid` (type 1, 28 tracks, 480 PPQ), `march_remastered_listen.wav` (157 s incl. ring-out, 16-bit, RMS −17.5 dBFS, peak −1.6 dBFS; rough synth voices, a structure preview only), `user_march_original.mid` (baseline). Generator `chimes_draft/alarm/_generators/gen_march.py` (needs numpy + soundfile; the old `audioenv` was gone, recreated in the session scratchpad).
 - **Notes for the user's re-voicing:** string notes meant as pizz are on the arco channel (MuseScore can split a staff by channel on import), so mark pizz on cellos/basses in bars 3–8 and 9–23 and on basses in the trio. The preview fills the stinger's silent beat with timpani ring; the MIDI has a real rest there.
+
+### 2026-11-01 — Committed v4.0 (app) and the new policy pages (backend); production promotion left to the user
+- **User:** "Yes, commit" (both repos; the policy pages go live).
+- **App repo (`redesign`): `50e59ca`** "v4.0 release: automations run, Avar session encrypted, no analytics prompt". 21 files, +1226/−358: release signing + versionCode 22, the automation engine (evaluator, runner, timer receiver, JourneyService hooks), SessionCipher + AvarIdRepository, the consent screen removed, the "tek seferlik" label, strings, both test files, this log.
+  - Staging: the CRLF-in-index files with `core.autocrlf=false`. `values/strings.xml` is LF in the index, so it was re-staged with the normal conversion (it had shown 1857 changed lines; now 9).
+  - Secret scan: the only hits are the `build.gradle.kts` lines that read the passwords from the git-ignored `keystore.properties`; no key files or secrets staged.
+  - Not committed (as before): `chimes_draft/`, `hp/`, `*.mp4`, `marmarotay_app_map.html`. Not pushed.
+- **Backend repo (`vps-migration`): `c270cbb`**, only `marmarotay/gizlilik-politikasi.html` + `kullanim-kosullari.html` (+184/−180). **Pushed** (`869740d..c270cbb`). The user's September site edits and `api/index.js` (the one-time purchase fix) stay uncommitted.
+- **Vercel:** the push built deployment `dpl_GMKJ1ZJ7H7sSGoFTDrMwCWZejiGh` (READY) as a **preview**. This branch isn't auto-promoted; production is still `75952d1` (2026-10-29). Between `75952d1` and `c270cbb` the only files Vercel serves that change are the two pages (`api/`, `deploy/` are in `.vercelignore`).
+  - My promote call was **denied by the permission classifier**; not worked around. The user promotes it in the Vercel dashboard (deployment → "Promote to Production"); then I check the live URL.
+
+### 2026-11-01 — Policy pages: promoted, but www.avartech.net is pinned to the old deployment
+- **User:** promoted the preview. Vercel now has a new production deployment `dpl_9FraTMDuZevRDHeUz6dpvmoU6W9J` (commit `c270cbb`).
+- **Live check:** `www.avartech.net/marmarotay/gizlilik-politikasi.html` and `kullanim-kosullari.html` still serve the July texts. The terms page was re-cached about 80 s before the check, with the old text, so this isn't just the CDN cache.
+- **Cause (Vercel API, read only):** the alias `www.avartech.net` points at deployment `dpl_FLpSLPdY7AQLuHXDRPViRrKsCQZF` (`75952d1`, alias updated 2026-10-29), not at production. The new deployment only got the automatic aliases (`avartech-git-vps-migration-…`, `avartech-suratkafatthesap-gmailcoms-projects.vercel.app`). The domain is pinned to a deployment rather than following production; the repo's `set-aliases.js` (which the user said not to run) is likely how. `avartech-omega.vercel.app` returns 404 for the page (also not on the new deployment).
+- **Fix (user's step; my promote call was denied, so I'm not doing the alias change either):** point `www.avartech.net` at `avartech-ljhvfijhh-suratkafatthesap-gmailcoms-projects.vercel.app` (Vercel dashboard → the deployment → Assign domain, or `vercel alias set <that url> www.avartech.net`). `avartech.net` redirects to www, so it follows. Other domains (chat, robot, netilyo, api) not touched.
+
+### 2026-11-01 — Policy pages live; v4.0 upload to Play started by the user
+- **User:** "Revision shows correctly now, I'm uploading to Play" (they re-pointed `www.avartech.net` to the new deployment).
+- **Live check:** `www.avartech.net/marmarotay/gizlilik-politikasi.html`: "Son güncelleme: 1 Kasım 2026 (Revizyon 2)", 12 sections; `kullanim-kosullari.html`: Revizyon 5, 16 sections; none of the old July claims (end-to-end encryption, "Google sunucularında", IMEI) left.
+- **Release:** the user uploads `app-release.aab` (17:42, versionCode 22, 4.0) to Play, replacing v3.1 (plain-text Avar session on rooted devices).
+- **Open after the release:**
+  - the Data safety form matches 4.0 (the user's check);
+  - `setup-api.sh` for the one-time purchase fix;
+  - push the app repo (`50e59ca` + this log);
+  - the backend's `api/index.js` fix is still uncommitted;
+  - v4.1 list: tunnel failsafe, next-train countdown, real fares, headphones-only alarm, plus the Geldik gaps (ETA minutes, transfer chips, Marmaray B2, more Istanbul lines), the 523:1313 automation panel, calendar/weather actions, "Numara ara" wording + call permission.
+
+### 2026-11-01 — Added reCAPTCHA Client SDK 18.4.0 dependency
+- **Problem / goal:** Add reCAPTCHA Client SDK 18.4.0 dependency.
+- **Change:**
+  - `gradle/libs.versions.toml`: Added `recaptcha = "18.4.0"` to `[versions]` and `recaptcha = { group = "com.google.android.recaptcha", name = "recaptcha", version.ref = "recaptcha" }` to `[libraries]`.
+  - `app/build.gradle.kts`: Added `implementation(libs.recaptcha)` under dependencies.
+- **Kept on purpose / avoided:** Managed through Gradle version catalog (`libs.recaptcha`) for consistency with catalog dependencies.
+- **Verification:** Ran `gradle_sync` and `gradle_build("app:assembleDebug")`. Build finished successfully.
+- **Remaining risk / follow-up:** None.
+
+### 2026-11-01 — v4.0 live on Play; login 404s because avartech.net (apex) points at a March deployment
+- **User:** 4.0 is out on Play (the phone has versionCode 24, targetSdk 36, installed by Play). Login is dead: the login screen shows Vercel's "This page doesn't exist / 404 NOT_FOUND".
+- **Note:** the entry above ("Added reCAPTCHA Client SDK 18.4.0") was not mine; versionCode is now 24, not 23.
+- **Cause:** the app opens `https://avartech.net/marmarotay/panel/giris.html?mobile=1` (bare domain, `WebLoginActivity.LOGIN_URL`). Vercel API (read only): the alias `avartech.net` was changed today at ~18:08 (TRT) to `dpl_578yQNuhnv4cpHMgQRNzBxLUFYBB` (CLI deploy of `main` `8693745`, 2026-03-25), which has no `/marmarotay` folder. One minute later `www.avartech.net` was pointed at the new `dpl_9FraTMDuZevRDHeUz6dpvmoU6W9J`. Before today the bare domain redirected to www (entry above), so it most likely got caught in the same re-pointing.
+  - `curl`: `avartech.net/marmarotay/...` → 404 (every Marmarotay page, policies too); `www.avartech.net/...` → 200. The API (`api.avartech.net`) is fine: health 200, login answers, CORS allows www.
+  - Not the app code, the reCAPTCHA change, or the session encryption: the WebView never reaches the login page.
+- **Fix (user's step; alias changes stay with the user):** Vercel → project avartech → Domains → `avartech.net` → redirect to `www.avartech.net` (as before), or assign it to `avartech-ljhvfijhh-suratkafatthesap-gmailcoms-projects.vercel.app`. No app update needed.
+- **v4.1 hardening:** point `LOGIN_URL` at `www.avartech.net` directly, so login doesn't depend on the apex redirect (`TRUSTED_HOSTS` already allows www).
+
+### 2026-11-01 — Login fixed (avartech.net back on the current deployment)
+- **User:** "even though I promoted a newer deployment, it somehow decided to go backwards. I fixed by promoting the candidate and it worked."
+- **Live check:** `avartech.net/marmarotay/panel/giris.html?mobile=1` → 200 (served directly now, no redirect to www); `www.` → 200; `avartech.net/marmarotay/gizlilik-politikasi.html` → 200, Revizyon 2. v4.0 login works without an app update.
+- **Still worth doing in v4.1:** `LOGIN_URL` → www (entry above), so a stray apex alias can't break login again.
+
+### 2026-11-01 — "Automation doesn't cover this route": the logic (screen waits for the user's exports)
+- **User:** build the 523:1313 panel ("Yaptığınız bir otomasyon bu seyahati desteklemiyor…") and its settings page 523:1364, then an "Automation Variables" Settings page (the user will share its design). The Figma MCP is still at its Starter-plan limit; the user exports the two frames instead.
+- **Change:**
+  - `AutomationRule.reportUnsupported: Boolean?`: "Uygun olmayan durakları bildir". Nullable so Gson leaves older saved rules at null, and null means on (`reportsUnsupported`).
+  - `AutomationEvaluator.unsupportedOn(rules, routeStopIds)`: enabled, complete rules (no missing setting) that `canFireOn` says can never fire on the route, unless the warning is turned off.
+  - `AutomationEvaluatorTest.unsupportedRulesForThePanel`: a fitting, an unfitting, a muted, a disabled and an unfinished rule; only the unfitting one is listed.
+- **Verification:** `AutomationEvaluatorTest` 9/9 pass. Not wired to any screen yet.
+- **Security:** no new data or permissions; the flag is saved with the rules (same local file).
+- **Waiting on the user:** PNG exports of 523:1313 and 523:1364; where the panel opens (assumed: the trip panel after picking a route, before starting) and what "Düzenle →" opens; whether a variable is name + text or typed (time, phone, …). Variable values that may be secrets (webhook tokens) are to be stored encrypted (Keystore, like the Avar session).
+
+### 2026-11-01 — "Nereye?": automation warning pages (523:1313 / 523:1364) and "Kayıtlı rotalara ekle"
+- **Source:** the user's exports of Figma 523:1313 ("Otomasyonlarınız", one automation row, "Kayıtlı rotalara ekle ve başlat" / "Normal şekilde başlat") and 523:1364 ("Otomasyon 1 Ayarları", "Uygun olmayan durakları bildir · Kapat →").
+- **User (2026-11-01):** saving trips was the first feature; the buttons become **"Kayıtlı rotalara ekle"** and **"Seyahati başlat"**. Saving fades the first one out and leaves the start button.
+- **Change:**
+  - `fragment_journey_plan.xml`: two pills 9dp apart (as in 523:1313). `btnSaveRoute` is white, `btnStartTrip` is now #292929 with "Seyahati başlat" (text dimmed until a destination is picked; the Otomatik bul spinner is #C9C9C9 now). Two `<include>`s of the new `view_plan_info.xml` for the warning pages.
+  - `view_plan_info.xml`: title / description / rows at the plan page's exact positions (header +82, text 37dp under the title top, rows 27dp under the text); the screenshots line up with the plan page.
+  - `JourneyPlanFragment`:
+    - "Seyahati başlat" resolves the route as before; if `AutomationEvaluator.unsupportedOn` lists automations, the warning page slides in (the tabs' page slide) instead of starting. Its rows are the Automations list row (circle + name + "Düzenle →").
+    - "Düzenle →" slides in that automation's settings page: the row without the circle, "Uygun olmayan durakları bildir", "Kapat →" / "Aç →" (saved at once in `AutomationRule.reportUnsupported`).
+    - "Seyahati başlat" on either page starts the resolved route anyway. Back: settings → warning → plan (an `OnBackPressedCallback`, only while a warning page shows).
+    - The stop list checked is the same slice of the line `JourneyService` builds.
+    - "Kayıtlı rotalara ekle": saves the resolved route (start, last target, extra stops, line) with the existing `JourneyRepository.saveJourney` (free limit 3, Pro unlimited, duplicate check), then fades out (selection curve, 400 ms). It shows only when the route can be saved and isn't saved yet: on the plan page that needs a picked start ("Otomatik bul" has none until the trip starts); on the warning pages the resolved start is used. New `JourneyRepository.isSaved`.
+  - Strings (TR/EN/default): `plan_save_route`, `plan_start_trip`, `automa_unsupported_desc` (the design's text), `automa_rule_settings_title` ("%1$s Ayarları"), `automa_rule_settings_desc`, `automa_report_unsupported`, `automa_setting_turn_off` / `_on`. The main screen's "Seyahat başlat" is unchanged.
+- **Kept on purpose:** the old nav bar in the screenshots (4 tabs) is not copied; the current 3-tab bar stays. No sync call after saving (same as the old save code; SyncManager uploads saved routes as before).
+- **Design choices to confirm:** the start button stays #292929 even when it's the only button (as in 523:1313); "Aç →" as the label once the warning is off (not in the design).
+- **Verification:** `:app:assembleDebug` and all unit tests pass (`AutomationEvaluatorTest` 9/9). No emulator image exists, so no screen check yet.
+- **Phone (user: "Emulator doesnt work, just wipe it"):** the Play build (versionCode 24) was uninstalled (data wiped), the debug build installed. Android Auto Backup restored a few prefs (`app_prefs`, Firebase files). One test automation, "Otomasyon 1" (Şu istasyonda: Kurtuluş, Ankaray → extra alarm), was written into `marmaroty_automations_pref.xml` via `run-as` (chmod 600 after). If the restore had brought back an automations file, this overwrote it (it wasn't checked first; the user had deleted their two automations earlier). The app is on the intro; accepting the terms and the location permission are the user's steps.
+- **Security:** no new permissions; rule names are shown as plain text; saving stays local (+ the existing signed-in sync); the free limit uses the existing local plan check.
+
+### 2026-11-01 — DECISION (user): free hand inside Marmarotay on the test phone
+- **User:** "Do whatever you want. It's my application, therefore, there are no data/info to protect or keep secret. Anything you do on MY APPLICATION is permitted. Something asks for location, go on, give it."
+- **Applied as:** inside Marmarotay on the user's phone I may grant its permission prompts, go through its own intro/terms screens, seed or wipe its data, and test freely. Not covered: other apps, system settings, purchases, the user's accounts. Every adb input is still gated on Marmarotay being in front, and alarm-volume sound still gets a warning first. Memory `phone-testing-etiquette` updated.
+- **Note:** this is about driving the app on the phone. Secrets outside it (keystore passwords, server env files, service-account keys) are still never read or printed.
+
+### 2026-11-01 — Warning pages and "Kayıtlı rotalara ekle" tested on the phone; spacing fixed against the exports
+- **Setup:** debug build on the user's phone (data wiped earlier). Intro done by the user; I granted Marmarotay's location ("While using the app", precise) and notification prompts (user's free-hand decision above). Test automation "Otomasyon 1" (Kurtuluş, Ankaray) seeded earlier.
+- **Tested (all pass):**
+  - Halkalı → Florya with a picked start: both buttons show (9.8dp apart, matching 523:1313).
+  - "Seyahati başlat" → location prompt → the warning slides in with "Otomasyon 1 · Düzenle →"; the description wraps on the same words as the export.
+  - "Düzenle →" → "Otomasyon 1 Ayarları"; "Kapat →" saves `reportUnsupported: false` and shows "Aç →"; "Aç →" turns it back on.
+  - Back: settings → warning → plan.
+  - "Kayıtlı rotalara ekle": the route is saved (`saved_journeys`: Halkalı → Florya, `marmaray_halkali_gebze`), the button fades out, and it stays hidden for that route afterwards (also on the warning page).
+  - "Seyahati başlat" on the warning page starts the trip (trip panel: Halkalı → Florya, 4 stops); the test trip was stopped, and the home screen lists the saved route.
+- **Measured against the exports** (ink positions from the screenshots, phone px / 2.748):
+  - Before: the text sat 37.8dp under the title (design 35), and the rows' circle centre 59.2dp under the text's last line (design 49.5), so about 10dp too low.
+  - Fix in `view_plan_info.xml`: text marginTop 37 → 35, rows marginTop 27 → 17. After: 35.3 and 48.3 (523:1313). The 523:1364 setting row sits 3dp lower in its export than the 523:1313 rows, so it gets a 3dp top margin: 35.2 (design 35).
+- **Noted, not changed (outside this task):**
+  - The 13sp description's line pitch is 18.2dp on the phone vs 17 in the exports (the font's line height; same on the plan page).
+  - `item_station_row`'s title→subtitle gap is 25.8 vs 23 in the exports (shared with the Automations list and the plan rows).
+  - The page title sits about 9dp lower under the header than in the exports (same on every home-tab page).
+- **Phone state:** the app is on the home screen with one saved route (Halkalı → Florya) and the test automation. No trip running.
+
+### 2026-11-01 — "Kayıtlı rotalara ekle": shown on the selection page with "Otomatik bul", plus the save animation
+- **User:** the button should also appear on the selection panel (Figma "selectiona", the "Nereye?" page), not only on the automation warning. Plus six frames of the save animation (no Figma MCP: the user's own drawing), "uses the existing assets and beziers"; the spinner turns 1–2 s "to give the illusion that something happens".
+- **Frames, measured (1.125 px/dp):**
+  1. the white pill with its label;
+  2. the label 19dp right of centre and fading, a partial spinner arc 102dp left of centre;
+  3. the spinner centred (a 28dp ring, 1.3dp line);
+  4. the spinner 11.5dp up and faded, the check 9dp below centre;
+  5. the check centred (21 × 19.5dp: short left leg, steep long right leg);
+  6. the pill #3D3D3D with the check sunk to #3B3B3B.
+- **Change:**
+  - `fragment_journey_plan.xml`: `saveRouteBox` (FrameLayout) = the MaterialButton pill (no text, `contentDescription` = the label, no ripple: it greyed the first frames) + `tvSaveLabel` + `ivSaveSpinner` (28dp) + `ivSaveCheck` (24dp). The pages above now end at `saveRouteBox`.
+  - New `drawable/ic_save_check.xml`: the check's points measured from frame 5 (1.3dp round stroke). Reicon's `ui/check` is a flatter 45° tick, so it wasn't used. New colours `ds_route_saved_bg` #3D3D3D, `ds_on_route_saved` #3B3B3B.
+  - `JourneyPlanFragment`:
+    - The button shows once a destination is picked. With "Otomatik bul" the save finds the start first (the same 15 s location fix as starting; asks for the location permission through the app's own screen if needed) and then hides for that plan. With a picked start, or on the warning pages, it hides when the route is already saved.
+    - Motion:
+      - **frames 1–3:** the page slide curve, 450 ms; the label travels 40dp right and fades, the spinner comes in from 195dp left (outside the pill, clipped) and fades in. Both distances come from frame 2.
+      - **spin:** a random 1–2 s from the tap (or until the location fix, if longer).
+      - **frames 3–5:** the digit change curve, 500 ms; the spinner rises 20dp out as the check rises in from 20dp below (frame 4's 11.5 / 9dp sit at the same point of that move).
+      - **frame 6:** a 400 ms hold, then the selection curve recolours the pill white → #3D3D3D and the check black → #3B3B3B (HSV blend, `Motion.lerpColor`), another 400 ms hold, then a 400 ms fade on the selection curve, and the button is gone.
+      - **failure** (free limit, no location, route problem): the frames 1–3 move runs backwards and a toast explains why.
+    - "Seyahati başlat" waits while a save is running (both may need the location).
+- **Verification on the phone** (screen recordings, 10 fps button strips):
+  - "Otomatik bul" → Florya: the nearest Marmaray station was found and the route saved.
+  - "Otomatik bul" → Küçükçekmece: the strip shows the label out with the spinner in, the spin, the spinner up with the check in, grey, then the fade.
+  - The check measures 22.9 × 19.7dp (design 21.3 × 19.6), centred within 1dp.
+  - Halkalı → Küçükçekmece with 3 routes saved (the free limit): the label came back and nothing was saved.
+  - Build + unit tests pass.
+- **Phone state:** 3 saved test routes (Halkalı → Florya and two "Otomatik bul" routes); the free limit is reached until one is deleted.
+
+### 2026-11-01 — Save spinner = the "Otomatik istasyon tespiti" spinner
+- **User:** "Use the material spinner (the same as the automatic station detection)".
+- **Change:** `JourneyPlanFragment.detectionSpinner(color)`, one Material indeterminate spinner (16dp, 2dp line, no inset) used by both the detection state of "Seyahati başlat" (#C9C9C9 on the dark button) and the save animation (black on the white pill). `ivSaveSpinner` is 16dp. **Corrects** the entry above: the spinner is no longer the 28dp / 1.3dp ring measured from the frames.
+- **Verified on the phone:** a recorded save attempt at the free limit shows the 16dp spinner coming in, spinning, and backing out with the "Ücretsiz sürümdeki 3 kayıtlı rota sınırına…" toast. Build passes.
+
+### 2026-11-01 — Error and warning toasts are DsDialogs now
+- **User:** "Before committing, can we switch error/warning toasts with dialogs, since we have them now".
+- **New `DsDialog.notice(context, message, warning, onClose)`:**
+  - The app's dialog with a title, the message, and a white "Tamam". The title is "Bir sorun oluştu" (new `dialog_error_title`) for errors, "Uyarı" (the existing `dialog_warning_title`) for warnings.
+  - With `onClose` it can't be dismissed by tapping outside, so the follow-up always runs.
+  - It finds the Activity behind a wrapped context, and shows nothing once the screen is finishing.
+- **Switched (≈35):**
+  - `BaseActivity`: feedback send errors.
+  - Emergency contacts / notification settings: errors.
+  - `EmergencyPermissionsFragment`: the hard-coded English "Some permissions were denied…" is now a string (`emergency_permissions_partial`, TR/EN); it moves on to contacts after "Tamam".
+  - `FamilyActivity`: errors, empty e-mail, invite created without an e-mail (the "invite sent" success stays a toast).
+  - `PaywallFragment`: store unavailable; restore found nothing (warning) or failed (error); "restored" stays a toast.
+  - `AccountActivity`: please log in, profile / export / import / delete errors, empty password.
+  - `ConnectedDevicesActivity`: device not found, sync error.
+  - `StationStatusBottomSheet`: "Lütfen yavaşlayın".
+  - "Nereye?": location permission denied, location unavailable, no nearby station, route problems, save failures (free limit included).
+  - The two alarm warnings when starting a trip (notifications off / full-screen alarm not allowed): they flashed as the trip panel opened; now the dialog comes first and the trip starts on "Tamam".
+- **Kept as toasts:**
+  - confirmations (saved, welcome, trip started/stopped, step removed, sending, thanks, profile updated, signed out, account deleted, test notification sent, "coming soon" notes);
+  - `JourneyTrackingActivity`'s "line not found / trip ended" (the screen closes right away, so a dialog couldn't show);
+  - `VoiceManager`'s missing-voice warning (it can come from the background service, which has no screen).
+- **Fixed on the way:** `StationStatusBottomSheet` dismissed itself and then showed its result through its own (by then null) context, which throws. It now keeps the activity for the result.
+- **Line endings:** `values-en/strings.xml` had become all-LF in the working copy (shown as 2092 changed lines); converted back to CRLF; now only its new lines differ. Every changed file's working copy matches its index ending. (Git Bash's `grep -c $'\r$'` doesn't see CRs, so `git ls-files --eol` is the check to use.)
+- **Verification:** build + unit tests pass. A phone check of one dialog was stopped: the user's notification shade was open (mCurrentFocus still named Marmarotay), no tap went through, and the screenshot/dump were deleted. The phone helper now taps only nodes from Marmarotay's own package; memory updated.
+
+### 2026-11-01 — Dialogs checked on the phone
+- **User:** "Go ahead" (the phone was free; the dump showed only Marmarotay before any tap).
+- **Free limit:** "Nereye?" → Otomatik bul → Halkalı, Küçükçekmece → "Kayıtlı rotalara ekle" at 3 routes. The spinner backs out and the "Uyarı" dialog opens with the limit text and a white "Tamam" (the app's DsDialog look). "Tamam" closes it; the label is back; still 3 routes.
+- **Route problem:** Lale (Başkentray) → Küçükçekmece (Marmaray) → "Seyahati başlat" opens "Uyarı" / "Durak hat üzerinde değil!". The save button stays hidden for that unbuildable route. After "Tamam", "Seyahati başlat" is enabled again.
+- **Side check:** Pendik picked under the Başkentray chip comes up as "Pendik · YHT". Pendik is on Marmaray too, so Pendik → Küçükçekmece resolved on Marmaray and showed the automation warning (correct for the test automation).
+- **Not checked on the phone:** the other screens' dialogs (account, family, emergency, Plus, devices, station status); same helper, build passes.
+
+### 2026-11-01 — Committed: API 36, reCAPTCHA, automation warning, saving routes, dialogs
+- **User:** "Yes, commit".
+- **Change:** committed on branch `redesign`, in the commit that contains this entry ("API 36, route saving with its animation, automation route warning, error dialogs"). It holds:
+  - targetSdk/compileSdk 36 + versionCode 24, and the predictive-back callbacks;
+  - the reCAPTCHA dependency;
+  - the "doesn't cover this route" logic and pages;
+  - "Kayıtlı rotalara ekle" with the save animation;
+  - toasts → DsDialogs;
+  - this log.
+- **Staging:** 27 files, staged with `core.autocrlf=false` (every working copy already matches its index ending); +985 / −131, no line-ending noise.
+- **Secret scan:** only log prose and a string id matched; no key files. The station found from the user's location isn't named in the log.
+- **Not committed (as before):** `chimes_draft/`, `hp/`, root `*.mp4`, `marmarotay_app_map.html`. Not pushed.

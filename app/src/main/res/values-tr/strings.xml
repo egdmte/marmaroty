@@ -1012,4 +1012,14 @@ Bindiğin durağı otomatik tanı</string>
     <string name="stg_alarm_flavor">Alarm Tarzı</string>
     <string name="alarm_flavor_chime">Marmarotay zili</string>
     <string name="plan_detecting_station">Otomatik istasyon tespiti</string>
+    <string name="plan_save_route">Kayıtlı rotalara ekle</string>
+    <string name="plan_start_trip">Seyahati başlat</string>
+    <string name="automa_unsupported_desc">Yaptığınız bir otomasyon bu seyahati desteklemiyor. Eğer bu beklenen bir davranışsa lütfen otomasyon ayarlarından “Uygun olmayan durakları bildir” seçeneğini kapatın.</string>
+    <string name="automa_rule_settings_title">%1$s Ayarları</string>
+    <string name="automa_rule_settings_desc">Daha fazla ayar için otomasyon sayfasını ziyaret etmeniz gerekiyor.</string>
+    <string name="automa_report_unsupported">Uygun olmayan durakları bildir</string>
+    <string name="automa_setting_turn_off">Kapat →</string>
+    <string name="automa_setting_turn_on">Aç →</string>
+    <string name="dialog_error_title">Bir sorun oluştu</string>
+    <string name="emergency_permissions_partial">Bazı izinler verilmedi. Acil durum sistemi tam olarak çalışmayabilir.</string>
 </resources>

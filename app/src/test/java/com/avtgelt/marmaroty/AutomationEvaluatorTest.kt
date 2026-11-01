@@ -1,6 +1,7 @@
 package com.avtgelt.marmaroty
 
 import com.avtgelt.marmaroty.data.automation.AutomationEvaluator
+import com.avtgelt.marmaroty.data.automation.AutomationRule
 import com.avtgelt.marmaroty.data.automation.AutomationStep
 import com.avtgelt.marmaroty.data.automation.StepKind
 import com.avtgelt.marmaroty.data.automation.TripEvent
@@ -99,5 +100,16 @@ class AutomationEvaluatorTest {
         assertTrue(AutomationEvaluator.canFireOn(listOf(elsewhere, logic("OR"), trigger("ON_EXIT"), alarm), route))
         assertFalse(AutomationEvaluator.canFireOn(listOf(elsewhere, logic("AND"), trigger("ON_EXIT"), alarm), route))
         assertFalse(AutomationEvaluator.canFireOn(listOf(trigger("EVERY_N_STATIONS", "value" to "5"), alarm), route))
+    }
+
+    @Test fun unsupportedRulesForThePanel() {
+        val route = listOf("TR_IST_MRM_HAL", "TR_IST_MRM_MUS", "TR_IST_MRM_SIR")
+        val fits = AutomationRule(name = "fits", steps = listOf(atSirkeci, alarm))
+        val elsewhere = AutomationRule(name = "elsewhere", steps = listOf(trigger("AT_STATION", "stopId" to "TR_ANK_A1_KIZ"), alarm))
+        val muted = elsewhere.copy(id = "muted", reportUnsupported = false)
+        val off = elsewhere.copy(id = "off", isEnabled = false)
+        val unfinished = AutomationRule(name = "unfinished", steps = listOf(trigger("AT_STATION")))
+        val result = AutomationEvaluator.unsupportedOn(listOf(fits, elsewhere, muted, off, unfinished), route)
+        assertEquals(listOf("elsewhere"), result.map { it.name })
     }
 }

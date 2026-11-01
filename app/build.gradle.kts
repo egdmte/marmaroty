@@ -29,13 +29,13 @@ android {
     namespace = "com.avtgelt.marmaroty"
     // 35+ required: lifecycle-*-compose 2.9.0 (pulled in by navigation 2.9.x)
     // fails checkDebugAarMetadata on anything lower.
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.avtgelt.marmaroty"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 22
+        targetSdk = 36
+        versionCode = 24
         versionName = "4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
@@ -145,6 +145,7 @@ dependencies {
     implementation("com.google.firebase:firebase-perf-ktx")
     implementation("com.google.firebase:firebase-messaging-ktx")
     implementation("com.google.android.gms:play-services-auth:20.7.0")
+    implementation(libs.recaptcha)
 
     implementation(libs.kotlinx.coroutines.android)
 

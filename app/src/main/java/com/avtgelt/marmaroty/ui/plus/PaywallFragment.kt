@@ -235,7 +235,7 @@ class PaywallFragment : Fragment() {
         }
         val offer = offers[selected]
         if (offer == null) {
-            Toast.makeText(requireContext(), R.string.plus_store_unavailable, Toast.LENGTH_SHORT).show()
+            DsDialog.notice(requireContext(), R.string.plus_store_unavailable)
             return
         }
         billing.launchPurchaseFlow(requireActivity(), offer.details, offer.offerToken)
@@ -245,7 +245,8 @@ class PaywallFragment : Fragment() {
         if (restoring) return
         restoring = true
         viewLifecycleOwner.lifecycleScope.launch {
-            val message = when (val result = billing.restorePurchases()) {
+            val result = billing.restorePurchases()
+            val message = when (result) {
                 is BillingClientWrapper.RestoreResult.Restored -> {
                     applyPlan(result.plan)
                     getString(R.string.plus_restored, planLabel(result.plan))
@@ -254,7 +255,13 @@ class PaywallFragment : Fragment() {
                 is BillingClientWrapper.RestoreResult.Failed -> getString(R.string.plus_restore_error, result.message)
             }
             restoring = false
-            if (_binding != null) Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+            // Restored: a toast; nothing found or failed: a dialog
+            if (_binding == null) return@launch
+            if (result is BillingClientWrapper.RestoreResult.Restored) {
+                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+            } else {
+                DsDialog.notice(requireContext(), message, warning = result is BillingClientWrapper.RestoreResult.NothingFound)
+            }
         }
     }
 

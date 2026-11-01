@@ -67,6 +67,19 @@ object AutomationEvaluator {
         }
     }
 
+    /**
+     * The rules the trip panel warns about (Figma 523:1313): enabled and complete, so they would
+     * run, but they can never fire on this route, and the user hasn't turned the warning off.
+     */
+    fun unsupportedOn(rules: List<AutomationRule>, routeStopIds: List<String>): List<AutomationRule> =
+        rules.filter { rule ->
+            val steps = rule.steps ?: return@filter false
+            rule.isEnabled && rule.reportsUnsupported &&
+                AutomationChain.isComplete(steps) &&
+                steps.none { AutomationBlocks.isMissingSetting(it) } &&
+                !canFireOn(steps, routeStopIds)
+        }
+
     private fun combine(steps: List<AutomationStep>, value: (AutomationStep) -> Boolean): Boolean {
         var result: Boolean? = null
         var operator: LogicOperatorType? = null

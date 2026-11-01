@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.avtgelt.marmaroty.ui.main.DsDialog
 
 class StationStatusBottomSheet : BottomSheetDialogFragment() {
 
@@ -91,16 +92,17 @@ class StationStatusBottomSheet : BottomSheetDialogFragment() {
             val user = FirebaseAuth.getInstance().currentUser
             val userId = user?.uid ?: "anonymous"
 
-            Toast.makeText(context, R.string.msg_sending_notif, Toast.LENGTH_SHORT).show()
-            dismiss() // Close sheet immediately
+            val host = activity ?: return@setOnClickListener
+            Toast.makeText(host, R.string.msg_sending_notif, Toast.LENGTH_SHORT).show()
+            dismiss() // Close sheet immediately (its own context is gone by the time the answer comes)
 
             CoroutineScope(Dispatchers.IO).launch {
                 val success = repository.addReport(stationId, type, userId)
                 withContext(Dispatchers.Main) {
                     if (success) {
-                        Toast.makeText(context, R.string.msg_thanks_feedback, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(host, R.string.msg_thanks_feedback, Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, R.string.msg_slow_down, Toast.LENGTH_SHORT).show()
+                        DsDialog.notice(host, R.string.msg_slow_down, warning = true)
                     }
                 }
             }

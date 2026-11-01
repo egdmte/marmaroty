@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.Manifest
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.media3.common.MediaItem
@@ -14,6 +13,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.fragment.findNavController
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.databinding.FragmentEmergencyPermissionsBinding
+import com.avtgelt.marmaroty.ui.main.DsDialog
 
 class EmergencyPermissionsFragment : Fragment() {
 
@@ -28,8 +28,9 @@ class EmergencyPermissionsFragment : Fragment() {
         if (allGranted) {
             findNavController().navigate(R.id.action_emergencyPermissions_to_contacts)
         } else {
-            Toast.makeText(requireContext(), "Some permissions were denied. Emergency system may not work fully.", Toast.LENGTH_LONG).show()
-            findNavController().navigate(R.id.action_emergencyPermissions_to_contacts)
+            DsDialog.notice(requireContext(), R.string.emergency_permissions_partial, warning = true) {
+                if (isAdded) findNavController().navigate(R.id.action_emergencyPermissions_to_contacts)
+            }
         }
     }
 

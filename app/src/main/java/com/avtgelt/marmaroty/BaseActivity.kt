@@ -17,6 +17,7 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import java.util.Locale
+import com.avtgelt.marmaroty.ui.main.DsDialog
 
 open class BaseActivity : AppCompatActivity() {
 
@@ -151,7 +152,7 @@ open class BaseActivity : AppCompatActivity() {
 
         try {
             if (FirebaseApp.getApps(this).isEmpty()) {
-                Toast.makeText(this, R.string.msg_data_send_error, Toast.LENGTH_SHORT).show()
+                DsDialog.notice(this, R.string.msg_data_send_error)
                 return
             }
             Firebase.firestore.collection("feedback")
@@ -160,7 +161,7 @@ open class BaseActivity : AppCompatActivity() {
                     Toast.makeText(this, getString(R.string.feedback_thanks), Toast.LENGTH_SHORT).show()
                 }
                 .addOnFailureListener {
-                    Toast.makeText(this, R.string.msg_feedback_fail, Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this, R.string.msg_feedback_fail)
                 }
         } catch (e: Exception) {
             e.printStackTrace()

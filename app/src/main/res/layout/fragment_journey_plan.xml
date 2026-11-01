@@ -30,7 +30,7 @@
         android:layout_height="0dp"
         android:layout_marginBottom="12dp"
         android:fillViewport="true"
-        app:layout_constraintBottom_toTopOf="@id/btnStartTrip"
+        app:layout_constraintBottom_toTopOf="@id/saveRouteBox"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/homeHeader">
@@ -136,12 +136,102 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Figma 523:1260: 351x48 pill, #656565 until a destination is chosen -->
+    <!-- The automation warning pages (view_plan_info); they slide in over the plan from "Seyahati başlat" -->
+    <include
+        android:id="@+id/infoPageA"
+        layout="@layout/view_plan_info"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/saveRouteBox"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/homeHeader" />
+
+    <include
+        android:id="@+id/infoPageB"
+        layout="@layout/view_plan_info"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/saveRouteBox"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/homeHeader" />
+
+    <!--
+        Figma 523:1313: two 351x48 pills 9dp apart, white "Kayıtlı rotalara ekle" over the #292929
+        start button. Shown once a destination is picked and the route isn't saved yet.
+        Saving (user's frames, 2026-11-01): the label slides right and fades while the spinner comes
+        in from the left; it spins 1-2 s; it leaves upward as the check rises in; the pill turns
+        #3D3D3D and fades away, leaving the start button. The pill is a MaterialButton with no text
+        of its own, so the label, spinner and check above it can move separately.
+    -->
+    <FrameLayout
+        android:id="@+id/saveRouteBox"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginBottom="9dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/btnStartTrip"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_percent="0.8931">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveRoute"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:backgroundTint="@color/ds_button_primary"
+            android:contentDescription="@string/plan_save_route"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:padding="0dp"
+            android:stateListAnimator="@null"
+            app:cornerRadius="24dp"
+            app:elevation="0dp"
+            app:rippleColor="@android:color/transparent" />
+
+        <!-- No ripple on this pill: it greyed the first frames of the save, which the design keeps white -->
+        <TextView
+            android:id="@+id/tvSaveLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:fontFamily="@font/haskoy_semibold"
+            app:fontFamily="@font/haskoy_semibold"
+            android:importantForAccessibility="no"
+            android:text="@string/plan_save_route"
+            android:textColor="@color/ds_on_button_primary"
+            android:textSize="14sp" />
+
+        <!-- The "Otomatik istasyon tespiti" spinner (Material, 16dp, 2dp line; user, 2026-11-01) -->
+        <ImageView
+            android:id="@+id/ivSaveSpinner"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:visibility="invisible" />
+
+        <ImageView
+            android:id="@+id/ivSaveCheck"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_save_check"
+            android:visibility="invisible" />
+    </FrameLayout>
+
+    <!-- Figma 523:1313 "Normal şekilde başlat", now "Seyahati başlat"; text dimmed until a destination is chosen -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnStartTrip"
         android:layout_width="0dp"
         android:layout_height="48dp"
-        android:backgroundTint="@color/ds_button_primary_bg"
+        android:backgroundTint="@color/ds_button_secondary"
         android:enabled="false"
         android:fontFamily="@font/haskoy_semibold"
         app:fontFamily="@font/haskoy_semibold"
@@ -150,9 +240,9 @@
         android:letterSpacing="0"
         android:padding="0dp"
         android:stateListAnimator="@null"
-        android:text="@string/main_start_trip"
+        android:text="@string/plan_start_trip"
         android:textAllCaps="false"
-        android:textColor="@color/ds_on_button_primary"
+        android:textColor="@color/ds_on_button_secondary_state"
         android:textSize="14sp"
         app:cornerRadius="24dp"
         app:elevation="0dp"

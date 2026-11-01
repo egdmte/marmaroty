@@ -72,6 +72,16 @@ class JourneyRepository(context: Context) {
         return SaveJourneyResult.SAVED
     }
 
+    /** The same start/end/extra-stops check saveJourney() uses for DUPLICATE. */
+    fun isSaved(start: String, end: String, extraStops: List<String> = emptyList()): Boolean {
+        val normalizedExtraStops = extraStops.map { it.trim().lowercase() }
+        return getJourneys().any { existing ->
+            existing.startStation.trim().equals(start.trim(), ignoreCase = true) &&
+                existing.endStation.trim().equals(end.trim(), ignoreCase = true) &&
+                existing.extraStops.map { it.trim().lowercase() } == normalizedExtraStops
+        }
+    }
+
     fun deleteJourney(journeyId: String) {
         val currentList = getJourneys().toMutableList()
         currentList.removeAll { it.id == journeyId }

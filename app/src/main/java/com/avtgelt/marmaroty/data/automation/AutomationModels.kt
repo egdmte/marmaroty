@@ -84,8 +84,12 @@ data class AutomationRule(
     val action: ActionConfig? = null,
     val createdAt: Long = System.currentTimeMillis(),
     // The redesigned editor's chain. Nullable: Gson leaves it null for rules saved before it existed.
-    val steps: List<AutomationStep>? = null
-)
+    val steps: List<AutomationStep>? = null,
+    // "Uygun olmayan durakları bildir" (Figma 523:1364). Nullable: null (older rules) means on.
+    val reportUnsupported: Boolean? = null
+) {
+    val reportsUnsupported: Boolean get() = reportUnsupported != false
+}
 
 enum class StepKind { TRIGGER, LOGIC, ACTION }
 

@@ -143,7 +143,7 @@ class AccountActivity : BaseActivity() {
             val accessToken = avarIdRepo.getAccessToken()
             if (accessToken == null) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@AccountActivity, R.string.msg_please_login_avar, Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this@AccountActivity, R.string.msg_please_login_avar, warning = true)
                 }
                 return@launch
             }
@@ -168,12 +168,12 @@ class AccountActivity : BaseActivity() {
                         Toast.makeText(this@AccountActivity, R.string.msg_profile_updated, Toast.LENGTH_SHORT).show()
                         setupUI()
                     } else {
-                        Toast.makeText(this@AccountActivity, getString(R.string.msg_profile_update_error, "HTTP $responseCode"), Toast.LENGTH_SHORT).show()
+                        DsDialog.notice(this@AccountActivity, getString(R.string.msg_profile_update_error, "HTTP $responseCode"))
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@AccountActivity, getString(R.string.msg_profile_update_error, e.message), Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this@AccountActivity, getString(R.string.msg_profile_update_error, e.message))
                 }
             }
         }
@@ -191,7 +191,7 @@ class AccountActivity : BaseActivity() {
             val accessToken = avarIdRepo.getAccessToken()
             if (accessToken == null) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@AccountActivity, R.string.msg_please_login_avar, Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this@AccountActivity, R.string.msg_please_login_avar, warning = true)
                 }
                 return@launch
             }
@@ -208,7 +208,7 @@ class AccountActivity : BaseActivity() {
                 val responseCode = conn.responseCode
                 if (responseCode != 200) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(this@AccountActivity, getString(R.string.msg_export_error_detail, "HTTP $responseCode"), Toast.LENGTH_SHORT).show()
+                        DsDialog.notice(this@AccountActivity, getString(R.string.msg_export_error_detail, "HTTP $responseCode"))
                     }
                     return@launch
                 }
@@ -224,7 +224,7 @@ class AccountActivity : BaseActivity() {
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@AccountActivity, getString(R.string.msg_export_error_detail, e.message), Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this@AccountActivity, getString(R.string.msg_export_error_detail, e.message))
                 }
             }
         }
@@ -254,7 +254,7 @@ class AccountActivity : BaseActivity() {
             val accessToken = avarIdRepo.getAccessToken()
             if (accessToken == null) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@AccountActivity, R.string.msg_please_login_avar, Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this@AccountActivity, R.string.msg_please_login_avar, warning = true)
                 }
                 return@launch
             }
@@ -263,7 +263,7 @@ class AccountActivity : BaseActivity() {
                 val jsonData = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 if (jsonData.isNullOrBlank()) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(this@AccountActivity, R.string.msg_import_invalid_file, Toast.LENGTH_SHORT).show()
+                        DsDialog.notice(this@AccountActivity, R.string.msg_import_invalid_file)
                     }
                     return@launch
                 }
@@ -277,7 +277,7 @@ class AccountActivity : BaseActivity() {
                 }
                 if (!looksValid) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(this@AccountActivity, R.string.msg_import_invalid_file, Toast.LENGTH_SHORT).show()
+                        DsDialog.notice(this@AccountActivity, R.string.msg_import_invalid_file)
                     }
                     return@launch
                 }
@@ -301,16 +301,15 @@ class AccountActivity : BaseActivity() {
                     } else {
                         val errText = conn.errorStream?.bufferedReader()?.readText() ?: ""
                         val errMsg = runCatching { JSONObject(errText).optString("error") }.getOrNull()
-                        Toast.makeText(
+                        DsDialog.notice(
                             this@AccountActivity,
-                            errMsg?.takeIf { it.isNotBlank() } ?: getString(R.string.msg_import_error_detail, "HTTP $responseCode"),
-                            Toast.LENGTH_LONG
-                        ).show()
+                            errMsg?.takeIf { it.isNotBlank() } ?: getString(R.string.msg_import_error_detail, "HTTP $responseCode")
+                        )
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@AccountActivity, getString(R.string.msg_import_error_detail, e.message), Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this@AccountActivity, getString(R.string.msg_import_error_detail, e.message))
                 }
             }
         }
@@ -328,7 +327,7 @@ class AccountActivity : BaseActivity() {
             .button(R.string.delete_account, DsDialog.Style.DANGER) {
                 val password = input.text.toString()
                 if (password.isEmpty()) {
-                    Toast.makeText(this, R.string.email_password_empty, Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this, R.string.email_password_empty, warning = true)
                 } else {
                     deleteRealAccount(password)
                 }
@@ -341,7 +340,7 @@ class AccountActivity : BaseActivity() {
             val accessToken = avarIdRepo.getAccessToken()
             if (accessToken == null) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@AccountActivity, R.string.msg_please_login_avar, Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this@AccountActivity, R.string.msg_please_login_avar, warning = true)
                 }
                 return@launch
             }
@@ -370,16 +369,12 @@ class AccountActivity : BaseActivity() {
                     } else {
                         val errText = conn.errorStream?.bufferedReader()?.readText() ?: ""
                         val errMsg = runCatching { JSONObject(errText).optString("error") }.getOrNull()
-                        Toast.makeText(
-                            this@AccountActivity,
-                            errMsg ?: getString(R.string.msg_account_delete_error),
-                            Toast.LENGTH_LONG
-                        ).show()
+                        DsDialog.notice(this@AccountActivity, errMsg ?: getString(R.string.msg_account_delete_error))
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@AccountActivity, R.string.msg_account_delete_error, Toast.LENGTH_LONG).show()
+                    DsDialog.notice(this@AccountActivity, R.string.msg_account_delete_error)
                 }
             }
         }
