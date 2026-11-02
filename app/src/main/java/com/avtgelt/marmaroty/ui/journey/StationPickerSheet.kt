@@ -24,6 +24,8 @@ import com.avtgelt.marmaroty.ui.main.smoothScrollToTop
  * the chips only mark a line (user decision) - tapping one jumps the list to that
  * line and scrolling the list moves the mark. The pick is returned with
  * setFragmentResult([REQUEST_KEY]) to the fragment that showed the sheet.
+ * For a planned transfer ([newTransfer]) it lists only where the transfer can go, and only
+ * those lines' chips.
  */
 class StationPickerSheet : DsBottomSheet() {
 
@@ -36,10 +38,22 @@ class StationPickerSheet : DsBottomSheet() {
 
         private const val ARG_TARGET = "target"
         private const val ARG_LINE_HINT = "lineHint"
+        private const val ARG_TRANSFER_FROM = "transferFrom"
+        private const val ARG_EXCLUDE_LINE = "excludeLine"
 
         fun newInstance(target: String, lineHintId: String?) = StationPickerSheet().apply {
             arguments = bundleOf(ARG_TARGET to target, ARG_LINE_HINT to lineHintId)
         }
+
+        /** Stations reachable by changing trains at [fromName], off the line [fromLineId]. */
+        fun newTransfer(target: String, fromName: String, fromLineId: String, lineHintId: String?) = StationPickerSheet().apply {
+            arguments = bundleOf(ARG_TARGET to target, ARG_LINE_HINT to lineHintId, ARG_TRANSFER_FROM to fromName, ARG_EXCLUDE_LINE to fromLineId)
+        }
+    }
+
+    private val items: List<StationOption> by lazy {
+        val from = arguments?.getString(ARG_TRANSFER_FROM)
+        if (from == null) StationCatalog.options else StationCatalog.transferOptions(from, arguments?.getString(ARG_EXCLUDE_LINE))
     }
 
     /** Figma: the sheet's top edge is at 456 of the 852dp frame. */
@@ -68,7 +82,7 @@ class StationPickerSheet : DsBottomSheet() {
         super.onViewCreated(view, savedInstanceState)
         val layoutManager = LinearLayoutManager(requireContext())
         binding.stationList.layoutManager = layoutManager
-        binding.stationList.adapter = StationAdapter(StationCatalog.options) { onPicked(it) }
+        binding.stationList.adapter = StationAdapter(items) { onPicked(it) }
         binding.stationList.addItemDecoration(RowGap((11 * resources.displayMetrics.density).toInt()))
 
         // The list must end above the system navigation bar
@@ -76,11 +90,14 @@ class StationPickerSheet : DsBottomSheet() {
             ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
         binding.stationList.updatePadding(bottom = navInset + (16 * resources.displayMetrics.density).toInt())
 
+        val lines = items.map { it.pickerLine }.toSet()
         chips.forEach { (line, chip) ->
+            // A transfer list shows only the lines it has
+            chip.visibility = if (line in lines) View.VISIBLE else View.GONE
             chip.setOnClickListener {
                 userScrolling = false
                 markChip(line)
-                binding.stationList.smoothScrollToTop(StationCatalog.firstIndexOf(line))
+                binding.stationList.smoothScrollToTop(firstIndexOf(line))
             }
         }
         binding.stationList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -91,14 +108,16 @@ class StationPickerSheet : DsBottomSheet() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 if (!userScrolling) return
                 val first = layoutManager.findFirstVisibleItemPosition()
-                StationCatalog.options.getOrNull(first)?.let { markChip(it.pickerLine) }
+                items.getOrNull(first)?.let { markChip(it.pickerLine) }
             }
         })
 
-        val hint = StationCatalog.pickerLineOf(arguments?.getString(ARG_LINE_HINT))
-        markChip(hint ?: PickerLine.MARMARAY)
-        if (hint != null) layoutManager.scrollToPositionWithOffset(StationCatalog.firstIndexOf(hint), 0)
+        val hint = StationCatalog.pickerLineOf(arguments?.getString(ARG_LINE_HINT))?.takeIf { it in lines }
+        markChip(hint ?: items.firstOrNull()?.pickerLine ?: PickerLine.MARMARAY)
+        if (hint != null) layoutManager.scrollToPositionWithOffset(firstIndexOf(hint), 0)
     }
+
+    private fun firstIndexOf(line: PickerLine) = items.indexOfFirst { it.pickerLine == line }.coerceAtLeast(0)
 
     override fun onDestroyView() {
         super.onDestroyView()

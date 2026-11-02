@@ -22,7 +22,7 @@ enum class BlockSection(@StringRes val label: Int, val kind: StepKind?) {
  * What a step needs before the automation can be saved, and which picker sets it
  * (AutomationSettingSheet; stations use the station sheet). UNDESIGNED = no picker design yet.
  */
-enum class BlockSetting { NONE, STATION, EVERY_N, DISTANCE, SECONDS, SPEED, DURATION, TIME, CONTACT, WEB, CALENDAR, READ_ALOUD, UNDESIGNED }
+enum class BlockSetting { NONE, STATION, EVERY_N, DISTANCE, SECONDS, SPEED, DURATION, TIME, CONTACT, WEB, CALENDAR, READ_ALOUD, STOPS_LEFT, SIGNAL_SECONDS, NOTIFY_TEXT, UNDESIGNED }
 
 class BlockInfo(
     val section: BlockSection,
@@ -53,6 +53,11 @@ object AutomationBlocks {
         BlockInfo(BlockSection.TRIGGERS, TriggerType.IMMOBILE_SECONDS.name, R.drawable.ic_stationary, R.string.automa_t_immobile, R.string.automa_t_immobile_d, BlockSetting.SECONDS),
         BlockInfo(BlockSection.TRIGGERS, TriggerType.SPECIFIC_TIME_IN_JOURNEY.name, R.drawable.ic_clock_duringtimeinjourney, R.string.automa_t_time, R.string.automa_t_time_d, BlockSetting.TIME),
         BlockInfo(BlockSection.TRIGGERS, TriggerType.SPEED_ABOVE.name, R.drawable.ic_speedtrig, R.string.automa_t_speed, R.string.automa_t_speed_d, BlockSetting.SPEED),
+        // 2026-11-01: icons from Reicon except the train rows' shared one
+        BlockInfo(BlockSection.TRIGGERS, TriggerType.STOPS_LEFT.name, R.drawable.ic_automa_train, R.string.automa_t_stops_left, R.string.automa_t_stops_left_d, BlockSetting.STOPS_LEFT),
+        BlockInfo(BlockSection.TRIGGERS, TriggerType.SIGNAL_LOST.name, R.drawable.ic_automa_signal_lost, R.string.automa_t_signal_lost, R.string.automa_t_signal_lost_d, BlockSetting.SIGNAL_SECONDS),
+        BlockInfo(BlockSection.TRIGGERS, TriggerType.AT_TRANSFER.name, R.drawable.ic_automa_transfer, R.string.automa_t_transfer, R.string.automa_t_transfer_d),
+        BlockInfo(BlockSection.TRIGGERS, TriggerType.PLANNED_TRANSFER.name, R.drawable.ic_transfer_leg, R.string.automa_t_planned_transfer, R.string.automa_t_planned_transfer_d),
 
         BlockInfo(BlockSection.LOGIC, LogicOperatorType.OR.name, R.drawable.ic_logic_or, R.string.automa_l_or, R.string.automa_l_or_d),
         BlockInfo(BlockSection.LOGIC, LogicOperatorType.AND.name, R.drawable.ic_logic_and, R.string.automa_l_and, R.string.automa_l_and_d),
@@ -67,6 +72,9 @@ object AutomationBlocks {
         BlockInfo(BlockSection.ACTIONS, ActionType.HTTP_WEBHOOK.name, R.drawable.ic_post, R.string.automa_a_webhook, R.string.automa_a_webhook_d, BlockSetting.WEB),
         BlockInfo(BlockSection.ACTIONS, ActionType.START_STOPWATCH.name, R.drawable.ic_clock, R.string.automa_a_stopwatch, R.string.automa_a_stopwatch_d),
         BlockInfo(BlockSection.ACTIONS, ActionType.START_TIMER.name, R.drawable.ic_clock, R.string.automa_a_timer, R.string.automa_a_timer_d, BlockSetting.DURATION),
+        BlockInfo(BlockSection.ACTIONS, ActionType.SHOW_NOTIFICATION.name, R.drawable.ic_automa_notify, R.string.automa_a_notify, R.string.automa_a_notify_d, BlockSetting.NOTIFY_TEXT),
+        BlockInfo(BlockSection.ACTIONS, ActionType.PAUSE_MEDIA.name, R.drawable.ic_automa_pause, R.string.automa_a_pause, R.string.automa_a_pause_d),
+        BlockInfo(BlockSection.ACTIONS, ActionType.FLASHLIGHT.name, R.drawable.ic_automa_torch, R.string.automa_a_torch, R.string.automa_a_torch_d),
 
         BlockInfo(BlockSection.VARIABLES, VariableType.TRANSFER_DEPARTURE_TIME.name, R.drawable.ic_automa_train, R.string.automa_v_transfer, R.string.automa_v_transfer_d),
         BlockInfo(BlockSection.VARIABLES, VariableType.NEXT_TRAIN_TIME.name, R.drawable.ic_automa_train, R.string.automa_v_next_train, R.string.automa_v_next_train_d),
@@ -81,7 +89,8 @@ object AutomationBlocks {
         null, BlockSetting.NONE -> false
         BlockSetting.STATION -> step.params[PARAM_STOP_ID].isNullOrEmpty()
         BlockSetting.EVERY_N, BlockSetting.DISTANCE, BlockSetting.SECONDS, BlockSetting.SPEED,
-        BlockSetting.DURATION -> step.params[PARAM_VALUE]?.toIntOrNull() == null
+        BlockSetting.DURATION, BlockSetting.STOPS_LEFT, BlockSetting.SIGNAL_SECONDS -> step.params[PARAM_VALUE]?.toIntOrNull() == null
+        BlockSetting.NOTIFY_TEXT -> step.params[PARAM_TEXT].isNullOrBlank()
         BlockSetting.TIME -> step.params[PARAM_TIME].isNullOrEmpty()
         BlockSetting.CONTACT -> step.params[PARAM_PHONE].isNullOrEmpty()
         BlockSetting.WEB -> step.params[PARAM_URL].isNullOrEmpty() || step.params[PARAM_METHOD].isNullOrEmpty()

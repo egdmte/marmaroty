@@ -49,4 +49,15 @@ object StationCatalog {
         options.firstOrNull { it.line.id == lineId }?.pickerLine
 
     fun firstIndexOf(pickerLine: PickerLine): Int = options.indexOfFirst { it.pickerLine == pickerLine }
+
+    /**
+     * Where a planned transfer at [fromName] can go: the stations of the other lines that stop
+     * there (by name, as the trip service matches stations), [fromName] itself left out.
+     */
+    fun transferOptions(fromName: String, excludeLineId: String?): List<StationOption> =
+        options.filter { option ->
+            option.line.id != excludeLineId &&
+                !option.stop.name.equals(fromName, ignoreCase = true) &&
+                option.line.stops.any { it.name.equals(fromName, ignoreCase = true) }
+        }
 }

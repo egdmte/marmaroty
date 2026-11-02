@@ -787,7 +787,7 @@ Bindiğin durağı otomatik tanı</string>
     <string name="plan_to_title">Şu istasyona:</string>
     <string name="plan_to_pick">Seçim yapın →</string>
     <string name="plan_extra_title">Şu istasyonda da:</string>
-    <string name="plan_add_stop">Durak ekle →</string>
+    <string name="plan_add_stop">Durak/aktarma ekle →</string>
     <string name="plan_remove_stop">Kaldır</string>
     <string name="plan_station_value">%1$s · %2$s →</string>
     <string name="plan_nearest_not_found">Yakınınızda bu hatta bir istasyon bulunamadı. Başlangıç istasyonunu seçin.</string>
@@ -951,7 +951,7 @@ Bindiğin durağı otomatik tanı</string>
 
     <!-- Automations: Sesli oku and Takvim pickers -->
     <string name="automa_set_event_hint">Etkinlik adı</string>
-    <string name="automa_set_read_hint">Okunacak metin</string>
+    <string name="automa_set_read_hint">Okunacak metin. Şunları da yazabilirsiniz: {kalan_durak}, {istasyon}, {son_durak}, {saat}</string>
     <string name="automa_tts_weather">Hava durumunu oku</string>
     <string name="automa_tts_weather_d">Belirli konumun hava durumunu oku</string>
     <string name="automa_tts_last">Son istasyonu oku</string>
@@ -1022,4 +1022,33 @@ Bindiğin durağı otomatik tanı</string>
     <string name="automa_setting_turn_on">Aç →</string>
     <string name="dialog_error_title">Bir sorun oluştu</string>
     <string name="emergency_permissions_partial">Bazı izinler verilmedi. Acil durum sistemi tam olarak çalışmayabilir.</string>
+    <string name="automa_t_stops_left">Son durağa şu kadar durak kala</string>
+    <string name="automa_t_stops_left_d">Belirlediğiniz sayıda durak kaldığında</string>
+    <string name="automa_t_signal_lost">Sinyal kesilince</string>
+    <string name="automa_t_signal_lost_d">Konum bir süre alınamadığında (tünel vb.)</string>
+    <string name="automa_t_transfer">Aktarma istasyonunda</string>
+    <string name="automa_t_transfer_d">Aktarma yapılabilen bir istasyona varınca</string>
+    <string name="automa_a_notify">Bildirim göster</string>
+    <string name="automa_a_notify_d">Kendi yazdığınız bir bildirimi gösterin</string>
+    <string name="automa_a_pause">Müziği duraklat</string>
+    <string name="automa_a_pause_d">Çalan müziği veya videoyu duraklatın</string>
+    <string name="automa_a_torch">Fener ile uyar</string>
+    <string name="automa_a_torch_d">Telefonun fenerini birkaç kez yakıp söndürün</string>
+    <string name="automa_set_title_stops_left">Son durağa kaç durak kala?</string>
+    <string name="automa_set_title_signal">Kaç saniye sinyal gelmeyince?</string>
+    <string name="automa_set_notify_hint">Bildirim metni. Şunları da yazabilirsiniz: {kalan_durak}, {istasyon}, {son_durak}, {saat}</string>
+    <string name="automa_val_stops_left">Son durağa %d durak kala →</string>
+    <string name="automa_val_signal">%d sn sinyal yok →</string>
+    <string name="plan_add_sheet_stop">Durak ekle</string>
+    <string name="plan_add_sheet_stop_d">Alarm çalınacak başka bir durak ekle</string>
+    <string name="plan_add_sheet_transfer">Aktarma ekle</string>
+    <string name="plan_add_sheet_transfer_d">Son durağa vardığınızda indiğiniz duraktan başlayan başka bir seyahat başlat</string>
+    <string name="plan_transfer_title">Aktarmadan sonra:</string>
+    <string name="plan_transfer_none">%1$s istasyonundan aktarma yapılabilecek başka bir hat yok.</string>
+    <string name="plan_transfer_needs_destination">Aktarma eklemek için önce varış istasyonunu seçin.</string>
+    <string name="plan_transfer_same_station">Aktarmadan sonraki istasyon, aktarma yaptığınız istasyondan farklı olmalı.</string>
+    <string name="automa_t_planned_transfer">Aktarma yaptığımda</string>
+    <string name="automa_t_planned_transfer_d">Planladığınız aktarma istasyonuna varınca</string>
+    <string name="automa_logic_error_title">Mantık hatası</string>
+    <string name="automa_logic_error_body">Otomasyonunuzda bir mantık hatası var ve bu, otomasyonu bozabilir. Kaydetmek istediğinize emin misiniz?</string>
 </resources>

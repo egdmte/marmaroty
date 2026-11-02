@@ -814,7 +814,7 @@
     <string name="plan_to_title">To:</string>
     <string name="plan_to_pick">Choose →</string>
     <string name="plan_extra_title">Also at:</string>
-    <string name="plan_add_stop">Add a stop →</string>
+    <string name="plan_add_stop">Add stop/transfer →</string>
     <string name="plan_remove_stop">Remove</string>
     <string name="plan_station_value">%1$s · %2$s →</string>
     <string name="plan_nearest_not_found">No station on this line was found near you. Choose your starting station.</string>
@@ -978,7 +978,7 @@
 
     <!-- Automations: Sesli oku and Takvim pickers -->
     <string name="automa_set_event_hint">Event name</string>
-    <string name="automa_set_read_hint">Text to read</string>
+    <string name="automa_set_read_hint">Text to read. You can also write: {stops_left}, {station}, {destination}, {time}</string>
     <string name="automa_tts_weather">Read the weather</string>
     <string name="automa_tts_weather_d">Read the weather for a place you choose</string>
     <string name="automa_tts_last">Read the last station</string>
@@ -1049,4 +1049,33 @@
     <string name="automa_setting_turn_on">Turn on →</string>
     <string name="dialog_error_title">Something went wrong</string>
     <string name="emergency_permissions_partial">Some permissions were denied. The emergency system may not work fully.</string>
+    <string name="automa_t_stops_left">Stops left before the last stop</string>
+    <string name="automa_t_stops_left_d">When the chosen number of stops is left</string>
+    <string name="automa_t_signal_lost">When the signal is lost</string>
+    <string name="automa_t_signal_lost_d">No location for a while (tunnels etc.)</string>
+    <string name="automa_t_transfer">At a transfer station</string>
+    <string name="automa_t_transfer_d">Arriving at a station with other lines</string>
+    <string name="automa_a_notify">Show a notification</string>
+    <string name="automa_a_notify_d">Show a notification you wrote</string>
+    <string name="automa_a_pause">Pause music</string>
+    <string name="automa_a_pause_d">Pause the music or video that\'s playing</string>
+    <string name="automa_a_torch">Flash the light</string>
+    <string name="automa_a_torch_d">Blink the phone\'s flashlight a few times</string>
+    <string name="automa_set_title_stops_left">How many stops before the last?</string>
+    <string name="automa_set_title_signal">After how many seconds without signal?</string>
+    <string name="automa_set_notify_hint">Notification text. You can also write: {stops_left}, {station}, {destination}, {time}</string>
+    <string name="automa_val_stops_left">%d stops before the last →</string>
+    <string name="automa_val_signal">%d s without signal →</string>
+    <string name="plan_add_sheet_stop">Add a stop</string>
+    <string name="plan_add_sheet_stop_d">Add another stop to ring an alarm at</string>
+    <string name="plan_add_sheet_transfer">Add a transfer</string>
+    <string name="plan_add_sheet_transfer_d">When you reach the last stop, start another trip from the stop you got off at</string>
+    <string name="plan_transfer_title">After the transfer:</string>
+    <string name="plan_transfer_none">No other line can be reached from %1$s.</string>
+    <string name="plan_transfer_needs_destination">Choose the destination first to add a transfer.</string>
+    <string name="plan_transfer_same_station">The station after the transfer must differ from the one you change at.</string>
+    <string name="automa_t_planned_transfer">When I transfer</string>
+    <string name="automa_t_planned_transfer_d">Arriving at the transfer you planned</string>
+    <string name="automa_logic_error_title">Logic error</string>
+    <string name="automa_logic_error_body">Your automation has a logic error and it may break this automation. Are you sure you want to save?</string>
 </resources>

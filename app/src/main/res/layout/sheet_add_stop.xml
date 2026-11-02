@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    "Durak/aktarma ekle" sheet (user's design, 2026-11-01): opens over the journey plan screen
+    from the dashed box. Same sheet as the station sheet (black, 20dp top corners, top at
+    456/852, handle 75x4 at +17); two item_station_row rows, circles 27dp from the left, 11dp
+    apart like every 52dp row list. The first circle's centre is 61.5dp under the handle's top in
+    the design: 26dp here (32 measured 6dp low on the phone).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_ds_sheet"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="75dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="17dp"
+        android:background="@drawable/bg_ds_sheet_handle" />
+
+    <include
+        android:id="@+id/rowAddStop"
+        layout="@layout/item_station_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="27dp"
+        android:layout_marginTop="26dp"
+        android:layout_marginEnd="24dp" />
+
+    <include
+        android:id="@+id/rowAddTransfer"
+        layout="@layout/item_station_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="27dp"
+        android:layout_marginTop="11dp"
+        android:layout_marginEnd="24dp" />
+
+</LinearLayout>

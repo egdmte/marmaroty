@@ -3,6 +3,7 @@ package com.avtgelt.marmaroty
 import com.avtgelt.marmaroty.data.automation.AutomationEvaluator
 import com.avtgelt.marmaroty.data.automation.AutomationRule
 import com.avtgelt.marmaroty.data.automation.AutomationStep
+import com.avtgelt.marmaroty.data.automation.AutomationText
 import com.avtgelt.marmaroty.data.automation.StepKind
 import com.avtgelt.marmaroty.data.automation.TripEvent
 import com.avtgelt.marmaroty.data.automation.TripMoment
@@ -100,6 +101,90 @@ class AutomationEvaluatorTest {
         assertTrue(AutomationEvaluator.canFireOn(listOf(elsewhere, logic("OR"), trigger("ON_EXIT"), alarm), route))
         assertFalse(AutomationEvaluator.canFireOn(listOf(elsewhere, logic("AND"), trigger("ON_EXIT"), alarm), route))
         assertFalse(AutomationEvaluator.canFireOn(listOf(trigger("EVERY_N_STATIONS", "value" to "5"), alarm), route))
+    }
+
+    @Test fun stopsLeftSignalAndTransfer() {
+        val twoLeft = listOf(trigger("STOPS_LEFT", "value" to "2"), alarm)
+        fun at(left: Int, transfer: Boolean = false) = TripMoment(event = TripEvent.Arrived("X", 1, left == 0, false, left, transfer))
+        assertTrue(AutomationEvaluator.triggersHold(twoLeft, at(2)))
+        assertFalse(AutomationEvaluator.triggersHold(twoLeft, at(3)))
+        assertFalse(AutomationEvaluator.triggersHold(twoLeft, TripMoment()))
+
+        val signal = listOf(trigger("SIGNAL_LOST", "value" to "60"), alarm)
+        assertTrue(AutomationEvaluator.triggersHold(signal, TripMoment(noFixForSeconds = 75)))
+        assertFalse(AutomationEvaluator.triggersHold(signal, TripMoment(noFixForSeconds = 20)))
+
+        val transfer = listOf(trigger("AT_TRANSFER"), alarm)
+        assertTrue(AutomationEvaluator.triggersHold(transfer, at(4, transfer = true)))
+        assertFalse(AutomationEvaluator.triggersHold(transfer, at(4)))
+    }
+
+    @Test fun newTriggersOnTheRoute() {
+        val route = listOf("TR_IST_MRM_HAL", "TR_IST_MRM_MUS", "TR_IST_MRM_KUC", "TR_IST_MRM_FLO")
+        // 3 arrivals leave 2, 1 and 0 stops
+        assertTrue(AutomationEvaluator.canFireOn(listOf(trigger("STOPS_LEFT", "value" to "2"), alarm), route))
+        assertFalse(AutomationEvaluator.canFireOn(listOf(trigger("STOPS_LEFT", "value" to "3"), alarm), route))
+        val transfer = listOf(trigger("AT_TRANSFER"), alarm)
+        assertTrue(AutomationEvaluator.canFireOn(transfer, route, setOf("TR_IST_MRM_KUC")))
+        // The start station is never arrived at
+        assertFalse(AutomationEvaluator.canFireOn(transfer, route, setOf("TR_IST_MRM_HAL")))
+        assertTrue(AutomationEvaluator.canFireOn(transfer, route))
+    }
+
+    @Test fun plannedTransferAndLegs() {
+        val planned = listOf(trigger("PLANNED_TRANSFER"), alarm)
+        assertTrue(AutomationEvaluator.triggersHold(planned, TripMoment(event = TripEvent.Arrived("X", 3, false, false, 0, true, isPlannedTransfer = true))))
+        assertFalse(AutomationEvaluator.triggersHold(planned, arrived("X", 3, final = true)))
+        // "İnerken" waits for the journey's end, not the transfer
+        assertFalse(AutomationEvaluator.triggersHold(listOf(trigger("ON_EXIT"), alarm),
+            TripMoment(event = TripEvent.Arrived("X", 3, false, false, 0, true, isPlannedTransfer = true))))
+
+        val marmaray = listOf("TR_IST_MRM_HAL", "TR_IST_MRM_MUS", "TR_IST_MRM_SIR")
+        val other = listOf("A", "B")
+        assertTrue(AutomationEvaluator.canFireOn(planned, marmaray, endsInTransfer = true))
+        assertFalse(AutomationEvaluator.canFireOn(planned, marmaray, endsInTransfer = false))
+
+        // Reported only when no leg can fire it
+        val atSirkeci = AutomationRule(name = "sirkeci", steps = listOf(atSirkeci, alarm))
+        val legs = listOf(
+            AutomationEvaluator.Leg(other, null, endsInTransfer = true),
+            AutomationEvaluator.Leg(marmaray, null, endsInTransfer = false)
+        )
+        assertTrue(AutomationEvaluator.unsupportedOn(listOf(atSirkeci), legs).isEmpty())
+        assertEquals(listOf("sirkeci"), AutomationEvaluator.unsupportedOn(listOf(atSirkeci), legs.take(1)).map { it.name })
+        val plannedRule = AutomationRule(name = "planned", steps = planned)
+        assertTrue(AutomationEvaluator.unsupportedOn(listOf(plannedRule), legs).isEmpty())
+        assertEquals(1, AutomationEvaluator.unsupportedOn(listOf(plannedRule), legs.drop(1)).size)
+    }
+
+    @Test fun logicErrors() {
+        val atYenikapi = trigger("AT_STATION", "stopId" to "TR_IST_MRM_YKP")
+        fun ok(vararg steps: AutomationStep) = AutomationEvaluator.canEverHold(steps.toList() + alarm)
+        // Never true together
+        assertFalse(ok(atSirkeci, logic("AND"), atYenikapi))
+        assertFalse(ok(trigger("ON_BOARDING"), logic("AND"), trigger("ON_EXIT")))
+        assertFalse(ok(trigger("STOPS_LEFT", "value" to "2"), logic("AND"), trigger("ON_EXIT")))
+        assertFalse(ok(atSirkeci, logic("NOT"), atSirkeci))
+        assertFalse(ok(trigger("SPEED_ABOVE", "value" to "80"), logic("AND"), trigger("IMMOBILE_SECONDS", "value" to "60"),
+            logic("AND"), trigger("WRONG_DIRECTION"), logic("AND"), trigger("ON_EXIT")))
+        // Can happen
+        assertTrue(ok(atSirkeci, logic("OR"), atYenikapi))
+        assertTrue(ok(atSirkeci))
+        assertTrue(ok(atSirkeci, logic("AND"), atSirkeci))
+        assertTrue(ok(atSirkeci, logic("AND"), trigger("ON_EXIT")))
+        assertTrue(ok(atSirkeci, logic("AND"), trigger("AT_TRANSFER")))
+        assertTrue(ok(trigger("ON_BOARDING"), logic("AND"), trigger("SPEED_ABOVE", "value" to "40")))
+        assertTrue(ok(trigger("EVERY_N_STATIONS", "value" to "2"), logic("AND"), trigger("EVERY_N_STATIONS", "value" to "3")))
+        assertTrue(ok(trigger("DISTANCE_TO_DESTINATION", "value" to "500"), logic("NOT"), trigger("DISTANCE_TO_DESTINATION", "value" to "200")))
+        assertTrue(ok(trigger("PLANNED_TRANSFER"), logic("AND"), trigger("STOPS_LEFT", "value" to "0")))
+    }
+
+    @Test fun placeholdersInText() {
+        val values = AutomationText.Values(stopsLeft = 3, station = "Yenikapı", destination = "Gebze", time = "08:15")
+        assertEquals("3 durak kaldı, şu an Yenikapı", AutomationText.fill("{kalan_durak} durak kaldı, şu an {istasyon}", values))
+        assertEquals("Gebze at 08:15", AutomationText.fill("{destination} at {time}", values))
+        assertEquals("{yanlis} kalsın", AutomationText.fill("{yanlis} kalsın", values))
+        assertEquals("""{"left":3}""", AutomationText.fill("""{"left":{stops_left}}""", values))
     }
 
     @Test fun unsupportedRulesForThePanel() {

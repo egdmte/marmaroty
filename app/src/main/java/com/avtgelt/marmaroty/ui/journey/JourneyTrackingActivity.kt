@@ -64,6 +64,10 @@ class JourneyTrackingActivity : BaseActivity() {
     private val updateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action != JourneyService.ACTION_JOURNEY_UPDATE) return
+            if (intent.getBooleanExtra(JourneyService.EXTRA_LEG_CHANGED, false)) {
+                showNewLeg()
+                return
+            }
             val nextName = intent.getStringExtra(JourneyService.EXTRA_NEXT_STATION) ?: return
             val distance = intent.getFloatExtra(JourneyService.EXTRA_REMAINING_DISTANCE, -1f)
             val arrived = intent.getBooleanExtra(JourneyService.EXTRA_IS_ARRIVED, false)
@@ -127,6 +131,18 @@ class JourneyTrackingActivity : BaseActivity() {
             registerReceiver(updateReceiver, filter)
         }
         if (shownWrong == true) startPulse()
+        // The next leg may have started while the alarm covered this screen (no updates then)
+        val state = getSharedPreferences("journey_state", Context.MODE_PRIVATE)
+        val savedStart = state.getString("start_station", null)
+        if (route.isNotEmpty() && savedStart != null && !savedStart.equals(route.first().name, ignoreCase = true)) showNewLeg()
+    }
+
+    /** The next leg after a planned transfer: its route from the saved state, drawn afresh. */
+    private fun showNewLeg() {
+        if (!loadRoute(fromIntent = false)) return
+        shownIndex = -1
+        binding.tvRoute.text = getString(R.string.trip_route, route.first().name, route.last().name)
+        render(distance = -1f, arrived = false)
     }
 
     override fun onPause() {
@@ -180,6 +196,7 @@ class JourneyTrackingActivity : BaseActivity() {
             putExtra(JourneyService.EXTRA_TARGET_STATION, targetNames.toTypedArray())
             putExtra("EXTRA_LINE_ID", intent.getStringExtra("EXTRA_LINE_ID"))
             putExtra("EXTRA_CITY_ID", intent.getStringExtra("EXTRA_CITY_ID"))
+            putExtra(JourneyService.EXTRA_NEXT_LEGS, intent.getStringArrayExtra(JourneyService.EXTRA_NEXT_LEGS))
         })
     }
 

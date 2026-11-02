@@ -11,21 +11,27 @@ import com.avtgelt.marmaroty.data.Line
 import com.avtgelt.marmaroty.data.Stop
 
 /**
- * State of the "Nereye?" screen: start (null = find automatically), destination and
- * the extra alarm stops added with "Durak ekle".
+ * State of the "Nereye?" screen: start (null = find automatically), destination, the extra
+ * alarm stops added with "Durak ekle", and the planned transfers ("Aktarma ekle"): each one is
+ * the destination of a further leg that starts where the leg before it ends.
  */
 class JourneyPlanViewModel : ViewModel() {
 
     data class State(
         val from: StationChoice? = null,
         val to: StationChoice? = null,
-        val extras: List<StationChoice> = emptyList()
+        val extras: List<StationChoice> = emptyList(),
+        val transfers: List<StationChoice> = emptyList()
     )
 
     sealed class Route {
-        data class Ready(val line: Line, val start: Stop, val targets: List<Stop>) : Route()
+        /** The first leg in [line], [start], [targets]; [legs] the ones after planned transfers. */
+        data class Ready(val line: Line, val start: Stop, val targets: List<Stop>, val legs: List<Leg> = emptyList()) : Route()
         class Problem(@StringRes val message: Int, val args: Array<String> = emptyArray()) : Route()
     }
+
+    /** A leg after a planned transfer: on [line] from [start] (the previous leg's end) to [target]. */
+    data class Leg(val line: Line, val start: Stop, val target: Stop)
 
     private val _state = MutableLiveData(State())
     val state: LiveData<State> = _state
@@ -44,6 +50,25 @@ class JourneyPlanViewModel : ViewModel() {
     fun removeExtra(index: Int) {
         _state.value = current.copy(extras = current.extras.filterIndexed { i, _ -> i != index })
     }
+
+    fun addTransfer(choice: StationChoice) { _state.value = current.copy(transfers = current.transfers + choice) }
+
+    fun setTransfer(index: Int, choice: StationChoice) {
+        val transfers = current.transfers.toMutableList()
+        if (index in transfers.indices) transfers[index] = choice
+        _state.value = current.copy(transfers = transfers)
+    }
+
+    fun removeTransfer(index: Int) {
+        _state.value = current.copy(transfers = current.transfers.filterIndexed { i, _ -> i != index })
+    }
+
+    /**
+     * Where transfer [index] changes trains: the destination, or the previous transfer's station
+     * (null while that isn't chosen). Its line is excluded from the next leg's choices.
+     */
+    fun transferPoint(index: Int): StationChoice? =
+        if (index == 0) current.to else current.transfers.getOrNull(index - 1)
 
     /**
      * Nearest station on the destination's line, so "Otomatik bul" can't pick a
@@ -80,7 +105,8 @@ class JourneyPlanViewModel : ViewModel() {
         for (line in candidates) {
             val stops = names.map { name -> line.stops.firstOrNull { it.name.equals(name, ignoreCase = true) } }
             if (stops.all { it != null }) {
-                return Route.Ready(line, stops.first()!!, stops.drop(1).filterNotNull())
+                val first = Route.Ready(line, stops.first()!!, stops.drop(1).filterNotNull())
+                return withLegs(first, state.transfers)
             }
         }
 
@@ -90,5 +116,23 @@ class JourneyPlanViewModel : ViewModel() {
         } else {
             Route.Problem(R.string.msg_stations_not_on_line)
         }
+    }
+
+    /**
+     * The legs after [first]: each transfer's line must have the station the previous leg ends
+     * at (by name, as the trip service finds stations), and must go somewhere else from there.
+     */
+    private fun withLegs(first: Route.Ready, transfers: List<StationChoice>): Route {
+        var end = first.targets.last()
+        val legs = mutableListOf<Leg>()
+        for (choice in transfers) {
+            val option = choice.option ?: return Route.Problem(R.string.msg_select_stations)
+            val start = option.line.stops.firstOrNull { it.name.equals(end.name, ignoreCase = true) }
+                ?: return Route.Problem(R.string.msg_warning_station_not_on_line, arrayOf(end.name, option.line.name))
+            if (start.name.equals(option.stop.name, ignoreCase = true)) return Route.Problem(R.string.plan_transfer_same_station)
+            legs += Leg(option.line, start, option.stop)
+            end = option.stop
+        }
+        return first.copy(legs = legs)
     }
 }

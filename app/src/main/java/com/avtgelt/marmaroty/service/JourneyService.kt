@@ -69,6 +69,23 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
         const val EXTRA_START_STATION = "start_station"
         const val EXTRA_TARGET_STATION = "target_station"
+        /**
+         * Planned transfers ("Aktarma ekle"): the legs after the first, each "lineId\tstart\ttarget".
+         * A leg's start is where the one before it ends.
+         */
+        const val EXTRA_NEXT_LEGS = "extra_next_legs"
+        /** From AlarmActivity: the alarm at a planned transfer was dismissed, start the next leg. */
+        const val ACTION_NEXT_LEG = "com.avtgelt.marmaroty.ACTION_NEXT_LEG"
+        /** On ACTION_JOURNEY_UPDATE: a new leg started; the trip panel reloads the route. */
+        const val EXTRA_LEG_CHANGED = "extra_leg_changed"
+        /** The stop / arrival alert (the alarm one is ongoing): AlarmActivity clears it when dismissed. */
+        const val STOP_ALERT_NOTIFICATION_ID = 2
+        private const val KEY_NEXT_LEGS = "next_legs"
+        private const val KEY_BETWEEN_LEGS = "between_legs"
+
+        /** True while a leg has ended at a planned transfer and the next one waits for the alarm. */
+        fun isBetweenLegs(context: Context): Boolean =
+            context.getSharedPreferences(STATE_PREFS, Context.MODE_PRIVATE).getBoolean(KEY_BETWEEN_LEGS, false)
 
         const val DEFAULT_ARRIVAL_RADIUS_METERS = 200f
 
@@ -112,6 +129,10 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     private var currentStationName: String = "Bilinmiyor"
     private var journeyStartTime: Long = 0L
     private var currentLineId: String? = null
+    /** The legs still to come after this one (EXTRA_NEXT_LEGS format). */
+    private var nextLegs: List<String> = emptyList()
+    /** This leg ended at a planned transfer; the next starts on ACTION_NEXT_LEG. */
+    private var betweenLegs = false
 
     private var arrivalRadius = DEFAULT_ARRIVAL_RADIUS_METERS
 
@@ -232,6 +253,15 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             restoreState()
         }
 
+        if (intent?.action == ACTION_NEXT_LEG) {
+            if (betweenLegs) startNextLeg()
+            if (activeRoute.isEmpty()) {
+                stopServiceInternal()
+                return START_NOT_STICKY
+            }
+            return START_STICKY
+        }
+
         if (intent?.action == ACTION_GEOFENCE_TRIGGERED) {
             val geofenceId = intent.getStringExtra(EXTRA_GEOFENCE_ID)
             if (geofenceId != null) {
@@ -247,7 +277,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 return START_NOT_STICKY
             }
             resumeAutomations()
-            startLocationUpdates()
+            if (!betweenLegs) startLocationUpdates()
             return START_STICKY
         }
 
@@ -256,54 +286,12 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         val lineId = intent?.getStringExtra("EXTRA_LINE_ID")
 
         if (startName != null && targetNames.isNotEmpty()) {
-            // A new trip: forget an earlier user stop
-            tripEnded = false
-            getSharedPreferences(STATE_PREFS, MODE_PRIVATE).edit().remove(KEY_STOPPED_BY_USER).apply()
-            targetStations = targetNames
-            val line = if (lineId != null) AppData.getLineById(lineId) else AppData.findLineByStopNames(startName, targetNames.first())
-
-            if (line != null) {
-                currentLineId = line.id
-                val allStops = line.stops.map { stop ->
-                    Station(stop.id, stop.name, stop.order, stop.lat, stop.lon, stop.isUnderground, stop.transferLines)
-                }
-
-                val startIndex = allStops.indexOfFirst { it.name.equals(startName.trim(), ignoreCase = true) }
-                val lastTargetName = targetNames.last()
-                val endIndex = allStops.indexOfFirst { it.name.equals(lastTargetName.trim(), ignoreCase = true) }
-
-                if (startIndex != -1 && endIndex != -1) {
-                    activeRoute = if (startIndex < endIndex) allStops.subList(startIndex, endIndex + 1) else allStops.subList(endIndex, startIndex + 1).reversed()
-                    
-                    if (activeRoute.isNotEmpty()) {
-                        currentStationName = activeRoute[0].name
-                        nextStationIndex = 1
-                        journeyStartTime = System.currentTimeMillis()
-                        
-                        // Initialize resync state
-                        lastLocationTime = System.currentTimeMillis()
-                        isSignalLost = false
-                        lastDistToNext = Float.MAX_VALUE
-                        lastDistToPrev = Float.MAX_VALUE
-                        minDistToNext = Float.MAX_VALUE
-                        wrongDirectionCount = 0
-                        
-                        saveState()
-
-                        voiceManager.playStart(currentLineId)
-                        if (nextStationIndex < activeRoute.size) {
-                            val nextStation = activeRoute[nextStationIndex]
-                            voiceManager.playNextStation(nextStation.id, currentLineId, nextStation.order, nextStation.name)
-                            setGeofenceForStation(nextStation)
-                        }
-
-                        automations.start(activeRoute, alreadyBoarded = false)
-                        automationsStarted = true
-                        startLocationUpdates()
-                        updateNotificationContent(getString(R.string.notif_journey_started), getString(R.string.notif_route, startName, targetNames.last()))
-                    } else stopServiceInternal()
-                } else stopServiceInternal()
-            } else stopServiceInternal()
+            nextLegs = intent.getStringArrayExtra(EXTRA_NEXT_LEGS)?.toList().orEmpty()
+            betweenLegs = false
+            if (!startRoute(startName, targetNames, lineId)) stopServiceInternal()
+        } else if (activeRoute.isNotEmpty() && betweenLegs) {
+            // Restarted while the transfer alarm waits: nothing to track until it's dismissed
+            updateNotificationContent(getString(R.string.notif_journey_ongoing), getString(R.string.notif_route, activeRoute.first().name, activeRoute.last().name))
         } else if (activeRoute.isNotEmpty()) {
             val targetStation = activeRoute.getOrNull(nextStationIndex)
             sendUpdateBroadcast(targetStation?.name ?: "", 0f, false)
@@ -315,6 +303,64 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }
 
         return START_STICKY
+    }
+
+    /**
+     * Starts tracking one route on one line (a new trip, or the next leg after a planned
+     * transfer). False when the line or a station can't be found.
+     */
+    private fun startRoute(startName: String, targetNames: List<String>, lineId: String?): Boolean {
+        // A new trip: forget an earlier user stop
+        tripEnded = false
+        getSharedPreferences(STATE_PREFS, MODE_PRIVATE).edit().remove(KEY_STOPPED_BY_USER).apply()
+        targetStations = targetNames
+        val line = if (lineId != null) AppData.getLineById(lineId) else AppData.findLineByStopNames(startName, targetNames.first())
+
+        if (line != null) {
+            currentLineId = line.id
+            val allStops = line.stops.map { stop ->
+                Station(stop.id, stop.name, stop.order, stop.lat, stop.lon, stop.isUnderground, stop.transferLines)
+            }
+
+            val startIndex = allStops.indexOfFirst { it.name.equals(startName.trim(), ignoreCase = true) }
+            val lastTargetName = targetNames.last()
+            val endIndex = allStops.indexOfFirst { it.name.equals(lastTargetName.trim(), ignoreCase = true) }
+
+            if (startIndex != -1 && endIndex != -1) {
+                activeRoute = if (startIndex < endIndex) allStops.subList(startIndex, endIndex + 1) else allStops.subList(endIndex, startIndex + 1).reversed()
+                
+                if (activeRoute.isNotEmpty()) {
+                    currentStationName = activeRoute[0].name
+                    nextStationIndex = 1
+                    journeyStartTime = System.currentTimeMillis()
+                    
+                    // Initialize resync state
+                    lastLocationTime = System.currentTimeMillis()
+                    isSignalLost = false
+                    lastDistToNext = Float.MAX_VALUE
+                    lastDistToPrev = Float.MAX_VALUE
+                    minDistToNext = Float.MAX_VALUE
+                    wrongDirectionCount = 0
+                    isWrongDirection = false
+                    
+                    saveState()
+
+                    voiceManager.playStart(currentLineId)
+                    if (nextStationIndex < activeRoute.size) {
+                        val nextStation = activeRoute[nextStationIndex]
+                        voiceManager.playNextStation(nextStation.id, currentLineId, nextStation.order, nextStation.name)
+                        setGeofenceForStation(nextStation)
+                    }
+
+                    automations.start(activeRoute, alreadyBoarded = false, endsInTransfer = nextLegs.isNotEmpty())
+                    automationsStarted = true
+                    startLocationUpdates()
+                    updateNotificationContent(getString(R.string.notif_journey_started), getString(R.string.notif_route, startName, targetNames.last()))
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     private fun stopServiceInternal() {
@@ -452,13 +498,15 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     }
 
     private fun handleArrival(station: Station) {
-        if (tripEnded) return
+        if (tripEnded || betweenLegs) return
         if (currentStationName == station.name && nextStationIndex > 0 && activeRoute[nextStationIndex-1].name == station.name) return
         
         currentStationName = station.name
         pushStationToFamilyIfSharing(station.name)
         val isTarget = targetStations.any { it.equals(station.name, ignoreCase = true) }
         val isFinalDestination = station.name.equals(targetStations.lastOrNull(), ignoreCase = true)
+        // The end of this leg, with a planned transfer to the next one
+        val transferHere = isFinalDestination && nextLegs.isNotEmpty()
 
         // Station chimes: getting off at a station unlocks its chime, passing it marks it seen.
         // Recorded here, before the announcement, so it counts even with announcements off.
@@ -483,7 +531,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             } else {
                 getString(R.string.notif_arrived_inter_body, station.name)
             }
-            manager.notify(2, createAlertNotification(getString(R.string.notif_arrived_inter_title), bodyText))
+            manager.notify(STOP_ALERT_NOTIFICATION_ID, createAlertNotification(getString(R.string.notif_arrived_inter_title), bodyText))
         }
 
         sendUpdateBroadcast(station.name, 0f, true)
@@ -500,7 +548,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
         // Automations see the arrival before the trip moves on ("İnerken" needs the final stop),
         // and one of them may end the trip here ("Alarmı erkenden çal")
-        automations.onArrival(station, isFinalDestination)
+        automations.onArrival(station, isFinal = isFinalDestination && !transferHere, plannedTransfer = transferHere)
         if (tripEnded) return
 
         if (nextStationIndex < activeRoute.size && !isFinalDestination) {
@@ -509,7 +557,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
              setGeofenceForStation(nextStation)
         } else if (isFinalDestination || nextStationIndex >= activeRoute.size) {
              // The end chime, unless the full-screen alarm (with its own looping chime) takes over
-             finishTrip(playEndChime = !prefs.getBoolean("pref_alarm_mode", true))
+             if (transferHere) endLeg(alarmMode = prefs.getBoolean("pref_alarm_mode", true))
+             else finishTrip(playEndChime = !prefs.getBoolean("pref_alarm_mode", true))
         }
     }
 
@@ -536,6 +585,36 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         Handler(Looper.getMainLooper()).postDelayed(stopOnce, FINAL_ANNOUNCEMENT_TIMEOUT_MS)
     }
 
+    /**
+     * A leg ended at a planned transfer: the arrival alarm rang (time to get off). Tracking pauses;
+     * the next leg starts when the alarm is dismissed (AlarmActivity sends ACTION_NEXT_LEG), or at
+     * once when the full-screen alarm is off. The leg goes to the history like a trip.
+     */
+    private fun endLeg(alarmMode: Boolean) {
+        automations.stop()
+        saveJourneyToHistory(System.currentTimeMillis())
+        geofencingClient.removeGeofences(geofencePendingIntent)
+        stopLocationUpdates()
+        betweenLegs = true
+        saveState()
+        if (!alarmMode) startNextLeg()
+    }
+
+    private fun startNextLeg() {
+        val leg = nextLegs.firstOrNull()?.split('\t')
+        betweenLegs = false
+        if (leg == null || leg.size < 3) {
+            finishTrip(playEndChime = false)
+            return
+        }
+        nextLegs = nextLegs.drop(1)
+        if (!startRoute(leg[1], listOf(leg[2]), leg[0])) {
+            finishTrip(playEndChime = false)
+            return
+        }
+        sendUpdateBroadcast(activeRoute.getOrNull(nextStationIndex)?.name ?: "", -1f, false, legChanged = true)
+    }
+
     /** "Alarmı erkenden çal" / "Fazladan alarm çal": the full arrival alarm at the last stop passed. */
     private fun automationAlarm(endTrip: Boolean) {
         val station = activeRoute.getOrNull(nextStationIndex - 1) ?: activeRoute.firstOrNull() ?: return
@@ -545,8 +624,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     /** A trip the system restarted: the automations pick up where it is (no second "Bindiğimde"). */
     private fun resumeAutomations() {
-        if (automationsStarted || activeRoute.isEmpty()) return
-        automations.start(activeRoute, alreadyBoarded = nextStationIndex > 1)
+        if (automationsStarted || activeRoute.isEmpty() || betweenLegs) return
+        automations.start(activeRoute, alreadyBoarded = nextStationIndex > 1, endsInTransfer = nextLegs.isNotEmpty())
         automationsStarted = true
     }
 
@@ -587,7 +666,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 builder.setOngoing(true)
             }
 
-            manager.notify(2, builder.build())
+            manager.notify(STOP_ALERT_NOTIFICATION_ID, builder.build())
             
             try {
                 startActivity(alarmIntent)
@@ -595,7 +674,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 e.printStackTrace()
             }
         } else {
-            manager.notify(2, createAlertNotification(getString(R.string.notif_target_reached_title), getString(R.string.notif_target_reached_body, station.name)))
+            manager.notify(STOP_ALERT_NOTIFICATION_ID, createAlertNotification(getString(R.string.notif_target_reached_title), getString(R.string.notif_target_reached_body, station.name)))
         }
     }
 
@@ -666,8 +745,9 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         return builder.build()
     }
 
-    private fun sendUpdateBroadcast(nextStationName: String, distance: Float, isArrived: Boolean) {
+    private fun sendUpdateBroadcast(nextStationName: String, distance: Float, isArrived: Boolean, legChanged: Boolean = false) {
         sendBroadcast(Intent(ACTION_JOURNEY_UPDATE).apply {
+            if (legChanged) putExtra(EXTRA_LEG_CHANGED, true)
             putExtra(EXTRA_CURRENT_STATION, currentStationName)
             putExtra(EXTRA_NEXT_STATION, nextStationName)
             putExtra(EXTRA_REMAINING_DISTANCE, distance)
@@ -723,7 +803,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             .putString("start_station", activeRoute.first().name)
             .putString("target_stations", targetStations.joinToString(","))
             .putInt("next_index", nextStationIndex).putString("current_station", currentStationName)
-            .putLong("journey_start_time", journeyStartTime).putString("line_id", currentLineId).apply()
+            .putLong("journey_start_time", journeyStartTime).putString("line_id", currentLineId)
+            .putString(KEY_NEXT_LEGS, nextLegs.joinToString("\n")).putBoolean(KEY_BETWEEN_LEGS, betweenLegs).apply()
     }
 
     private fun clearState() { getSharedPreferences("journey_state", MODE_PRIVATE).edit().clear().apply() }
@@ -733,6 +814,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         val startName = prefs.getString("start_station", null) ?: return false
         val targetNamesStr = prefs.getString("target_stations", null) ?: return false
         targetStations = targetNamesStr.split(",")
+        nextLegs = prefs.getString(KEY_NEXT_LEGS, null).orEmpty().split("\n").filter { it.isNotBlank() }
+        betweenLegs = prefs.getBoolean(KEY_BETWEEN_LEGS, false)
         val lineId = prefs.getString("line_id", null)
         val line = AppData.getLineById(lineId) ?: AppData.findLineByStopNames(startName, targetStations.first()) ?: return false
 

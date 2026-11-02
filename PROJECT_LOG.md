@@ -2853,3 +2853,170 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Staging:** 27 files, staged with `core.autocrlf=false` (every working copy already matches its index ending); +985 / −131, no line-ending noise.
 - **Secret scan:** only log prose and a string id matched; no key files. The station found from the user's location isn't named in the log.
 - **Not committed (as before):** `chimes_draft/`, `hp/`, root `*.mp4`, `marmarotay_app_map.html`. Not pushed.
+
+### 2026-11-01 — New automation blocks: N durak kala, Sinyal kesilince, Aktarma istasyonunda; Bildirim göster, Müziği duraklat, Fener ile uyar; text placeholders
+- **User:** "Yes, start" (the new blocks first; the ready-made automations come after, on the user's design; Automation Variables when the user shares its page).
+- **Triggers (`TriggerType`, `AutomationEvaluator`):**
+  - `STOPS_LEFT` "Son durağa şu kadar durak kala": an arrival with exactly N stops still to come (`TripEvent.Arrived.stopsLeft`). It can fire on a route when 1 ≤ N ≤ arrivals − 1.
+  - `SIGNAL_LOST` "Sinyal kesilince": no location fix for ≥ N s (`TripMoment.noFixForSeconds`, counted from the trip start until the first fix). It's a lasting condition: it fires once, and fires again after a fix returns and is lost again. Picker: 15–600 s in 15 s steps (the engine looks every 15 s).
+  - `AT_TRANSFER` "Aktarma istasyonunda": arriving at a stop with `transferLines`. `canFireOn` / `unsupportedOn` take the route's transfer stop ids (runner: its route; the "Nereye?" warning: the line's stops); without them it counts as possible.
+- **Actions (`ActionType`, `AutomationRunner`):**
+  - `SHOW_NOTIFICATION` "Bildirim göster": the user's text in the Otomasyonlar channel (high importance, big text), titled with the automation's name.
+  - `PAUSE_MEDIA` "Müziği duraklat": the media "pause" key (`AudioManager.dispatchMediaKeyEvent`), as headphones send it; no permission.
+  - `FLASHLIGHT` "Fener ile uyar": the back camera's torch 5 × (300 ms on / 300 ms off); no permission. It fails quietly when the camera is busy or there's no flash, and always ends off.
+- **Placeholders (`data/automation/AutomationText.kt`):** `{kalan_durak}` / `{stops_left}`, `{istasyon}` / `{station}` (the last stop reached, the start before the first), `{son_durak}` / `{destination}`, `{saat}` / `{time}`. Filled in Sesli oku's own text, Bildirim göster and the web request body. An unknown name stays as written. The Sesli oku and Bildirim text box hints list them (TR / EN names).
+- **Editor:**
+  - new `BlockSetting`s `STOPS_LEFT` (number card "Son durağa kaç durak kala?", 1–20, default 2), `SIGNAL_SECONDS` ("Kaç saniye sinyal gelmeyince?"), `NOTIFY_TEXT` (the Yönerge text box);
+  - value texts "Son durağa %d durak kala →", "%d sn sinyal yok →", "“…” →";
+  - the step catalogue lists the six blocks after the existing ones.
+- **Icons:** Reicon (MIT), Outline, converted with `reicon2vd.py`: `ic_automa_signal_lost` (newicons/gps-slash), `ic_automa_transfer` (arrows/transfer-h), `ic_automa_notify` (notifications/bell), `ic_automa_pause` (video/pause), `ic_automa_torch` (ui/flashlight-on). "N durak kala" uses the train rows' shared `ic_automa_train`.
+- **Not built (reasons):**
+  - "Gün ve saat aralığı" needs a days + time-range picker, which has no design yet.
+  - "Durağı kaçırdın" needs a decision: the trip ends at the final stop today, so "missed" has to be defined (keep tracking after the alarm? passing the stop without the alarm being dismissed?).
+  - "Ailene haber ver" needs a backend endpoint for family pushes and a privacy policy line.
+- **Verification so far:** unit tests 12/12 (new: the three triggers, the route checks, placeholders incl. a JSON body); build passes.
+- **Phone:** debug build installed. Test automations seeded (the file held only "Otomasyon 1", kept): "Test: 2 durak kala" (notification with all four placeholders), "Test: aktarma" (notification + light), "Test: sinyal" (15 s → notification). The phone is locked, so the trip test waits for the user to unlock it.
+- **Security:** no new permissions. Notification text, placeholders and the torch stay on the phone. The web body now carries trip values only where the user typed a placeholder into their own request.
+
+### 2026-11-01 — Planned transfers ("Durak/aktarma ekle"): multi-leg journeys, "Aktarma yaptığımda" trigger; alarm notification fix
+- **User:** a design for the "Nereye?" dashed box. It is now "Durak/aktarma ekle →" and opens a sheet with "Durak ekle" (another alarm stop) and "Aktarma ekle" ("Son durağa vardığınızda indiğiniz duraktan başlayan başka bir seyahat başlat"). Decisions:
+  - **Trigger:** keep "Aktarma istasyonunda" (any station with other lines) and add a separate trigger for the planned transfer.
+  - **Leg change:** at a planned transfer, the normal arrival alarm; dismissing it starts the next leg.
+  - **Leg row:** shows the station after the transfer, with the `repeate-music` icon.
+- **Plan screen:**
+  - `AddStopSheet` + `sheet_add_stop.xml`: the station sheet's look (top 456/852, handle). Rows are `item_station_row`: `ic_automa_train` / new `ic_transfer_leg` (Reicon newicons/repeate-music).
+  - Measured against the design on the phone: the first circle's centre is 61.1dp under the handle top (design 61.5; 26dp margin, 32 was 6dp low). The transfer description gets a third line instead of "…" (Haskoy sets wider on the phone).
+  - Row pitch 68.8dp vs 61 in the design: the same pre-existing gap as the plan rows (68.8 vs 63, font line height); left consistent.
+  - `JourneyPlanViewModel`: `State.transfers` (each the destination of a further leg); `transferPoint(i)`; `Route.Ready.legs`. `withLegs()` checks each transfer's line has the previous leg's end station (by name, as the service matches) and goes elsewhere (`plan_transfer_same_station`).
+  - `StationPickerSheet.newTransfer(...)`: lists only `StationCatalog.transferOptions(fromName, fromLine)` (other offered lines that stop there, that station left out) and shows only those chips. With no destination yet → "Aktarma eklemek için önce varış istasyonunu seçin"; with no other line → "%s istasyonundan aktarma yapılabilecek başka bir hat yok" (DsDialog warnings).
+  - Transfer rows in `transfersContainer`: "Aktarmadan sonra: Halkalı · YHT →", "Kaldır", the list add/remove motion like added stops.
+  - "Kayıtlı rotalara ekle" hides for journeys with transfers (saved routes are one line).
+  - The automation warning checks every leg (`AutomationEvaluator.unsupportedOn(rules, legs)`: reported when no leg can fire the rule).
+- **Trip service (`JourneyService`, CRLF kept):**
+  - `EXTRA_NEXT_LEGS` ("lineId\tstart\ttarget" per further leg) passed plan → trip panel → service. The route set-up moved into `startRoute()`, used for a new trip and for each next leg; a new leg also clears the wrong-direction state.
+  - At a leg's end with legs left, `endLeg()`: the normal arrival alarm (already rung as a target), automations stopped, the leg saved to history, geofences/location stopped, `between_legs` saved.
+  - `ACTION_NEXT_LEG` (from AlarmActivity's "DURDUR" when `isBetweenLegs`) → `startNextLeg()`. Without the full-screen alarm (pref off) the next leg starts at once.
+  - `next_legs` / `between_legs` are in the saved state, so a restarted service waits rather than tracking. A stray ACTION_NEXT_LEG with no trip stops the service.
+- **Trip panel:** `EXTRA_LEG_CHANGED` reloads the route from the saved state. `onResume` also compares the saved start (the broadcast is missed while the alarm covers the panel).
+- **Automations:**
+  - New `PLANNED_TRANSFER` "Aktarma yaptığımda" (`ic_transfer_leg`): `TripEvent.Arrived.isPlannedTransfer`; `canFireOn(…, endsInTransfer)`.
+  - At a planned transfer `isFinal` is false, so "İnerken" fires only at the journey's end.
+  - The rules restart per leg ("N durak kala" counts within the leg).
+- **Fix (pre-existing, single trips too):** the arrival alarm's notification (id 2, ongoing) was never cleared after "DURDUR", so it stayed until the app was killed. Named `JourneyService.STOP_ALERT_NOTIFICATION_ID`; AlarmActivity cancels it on dismiss. Verified: id 2 present before, gone after.
+- **Phone test** (debug arrive command; app sound/vibration were already off, so the alarm was silent):
+  - Journey Yeşilköy → Bakırköy (Marmaray) + transfer → Halkalı (YHT): the transfer picker showed only the YHT chip/stations.
+  - Yeşilyurt: "Test: 2 durak kala" fired; the notification read "2 durak kaldı, şu an Yeşilyurt → Bakırköy (22:37)".
+  - Ataköy: "Test: aktarma" fired, and the camera service logged the torch on/off for Marmarotay, ending off.
+  - Bakırköy: "Test: aktarma" + "Test: planlı aktarma" fired (`isPlannedTransfer=true`, `isFinal=false`). AlarmActivity showed "Bakırköy"; the state was `between_legs=true`, `next_legs=yht…Bakırköy→Halkalı`.
+  - DURDUR → leg 2 started: the panel showed "Bakırköy → Halkalı", line `yht_ankara_istanbul`, automations reloaded (2 that can fire on that leg).
+  - Stopped before Halkalı (no final alarm); state cleared.
+  - "Sinyal kesilince" didn't fire: the phone had a fix throughout (correct).
+  - Single trip Ataköy → Bakırköy: ends normally, the alarm notification is cleared on dismiss.
+  - Editor: the new blocks show with their icons and value texts ("“Aktarma: {istasyon}” →").
+- **Not tested:** the alarm-off path (next leg at once), a restart between legs, "Otomatik bul" + transfers, "Müziği duraklat" on the phone (it would pause the user's media).
+- **Security:** JourneyService, JourneyTrackingActivity and AlarmActivity are not exported, so only the app can send ACTION_NEXT_LEG or legs. No new permissions; legs hold line ids and station names only.
+- **Phone state:** the four "Test:" automations removed (only "Otomasyon 1" left); no trip running.
+
+### 2026-11-01 — NOTED (not blocking, not fixed): the editor allows "Şu istasyonda Ve Şu istasyonda"
+- **User (screenshot of the editor):** "Şu istasyonda Ve Şu istasyonda" can be built, but it can never happen: you're at one station at a time.
+- **Why it's possible:** `AutomationChain.allowedNext` only checks step kinds (trigger → connector → trigger); nothing looks at what two triggers mean together. The engine (`AutomationEvaluator.triggersHold`) evaluates both against the same arrival, so with two different stations the rule never fires. `canFireOn` would also mark it unsupported on every route (the "Nereye?" warning would list it).
+- **Same family:** any two arrival events of different stations joined by Ve, e.g. "Şu istasyonda X Ve Şu istasyonda Y", or "Şu istasyonda X Ve İnerken" when X isn't the destination. Ones that can be true together (e.g. "Şu istasyonda X Ve Aktarma istasyonunda", "Bindiğimde Ve Hız…") are fine.
+- **Options for later:**
+  1. When a second "Şu istasyonda" follows "Ve", offer only Veya / Değilse (or switch the connector to Veya).
+  2. Block saving with a red step and a short reason, like a missing setting.
+  3. Allow it but explain on the step.
+- Needs the user's choice (and a design if it shows a message).
+
+### 2026-11-01 — DECISION + change: a logic error warns on save (saving stays allowed)
+- **User:** allow it, with a dialog: "Your automation has a logic error and it may break this automation. Are you sure you want to save?" (option 3 of the note above).
+- **Change:**
+  - `AutomationEvaluator.canEverHold(steps)`: false when the triggers can't all hold in any one trip moment. It tries every moment the triggers can tell apart:
+    - each event (None, Bindiğimde, Ters yön, arrivals at each named station or another, first/last stop or planned transfer, city change, transfer station, the stop counts they use, incl. the common multiple of "every N" values);
+    - with each measured value on either side of the numbers they use.
+  - `AutomationEditorActivity.save()`: when it's false, a DsDialog "Mantık hatası" / the user's sentence (TR: "Otomasyonunuzda bir mantık hatası var ve bu, otomasyonu bozabilir. Kaydetmek istediğinize emin misiniz?") with "İptal" and "Kaydet" (primary, saves). Otherwise it saves as before. Strings `automa_logic_error_title/_body` (TR/EN/default).
+- **Tests:** `logicErrors`:
+  - flagged: Sirkeci Ve Yenikapı, Bindiğimde Ve İnerken, 2 durak kala Ve İnerken, X Değilse X, a four-way impossible chain;
+  - allowed: Veya, a single trigger, X Ve X, X Ve İnerken, X Ve Aktarma istasyonunda, Bindiğimde Ve Hız, every 2 Ve every 3, distance ≤500 Değilse ≤200, Aktarma yaptığımda Ve 0 durak kala.
+  - 14/14 pass.
+- **Phone:** a seeded "Mantık testi" (Sirkeci Ve Yenikapı) → "Kaydet" shows the dialog. "İptal" stays in the editor; "Kaydet" saves and returns to the list. "Otomasyon 1" saves with no dialog. The test automation was removed afterwards (only "Otomasyon 1" left).
+
+### 2026-11-01 — TO DO (user): say WHERE the logic error is
+- **User:** "We should also tell WHERE is the logic error. Because there might be 50 items in an automation, good luck finding one rule that breaks all." (Recorded only; not built. The user is low on usage.)
+- **Idea for building it:** `canEverHold` already tests the whole trigger chain. To find the culprit, re-run it with steps removed. For each trigger, check whether the chain without it (and its connector) can hold; the triggers whose removal fixes it are the ones to point at. Two of them together ("Sirkeci Ve Yenikapı") are reported as the pair.
+- **Showing it:** mark those steps in the editor (e.g. the red step style used for a missing setting) and/or name them in the dialog ("Şu istasyonda: Sirkeci ile Şu istasyonda: Yenikapı aynı anda olamaz"). Needs the user's design choice.
+- **State now:** commit pending ("Yes, commit" not given yet). Everything since 4c97e55 is uncommitted: new blocks, placeholders, transfers, the alarm notification fix, the logic error dialog.
+
+### 2026-11-01 — Minecraft server gone; correction to my answer about the shared log
+- **User:** the Minecraft Paper server (1.13, public port 23857) no longer exists (it was for friends and forgotten).
+- **Corrects my reply today** ("is sharing PROJECT_LOG.md bad?"): I said port 25565 was still open and the kernel reboot was pending. Both were already done, per the entries above: the `25565/tcp` rule was already gone ("Could not delete non-existent rule"), 23857 was removed by `harden-server.sh`, and the VPS was rebooted into 6.8.0-147. I had read the older "left for the user" lines without the later entries that closed them.
+- **Context:** the user shared PROJECT_LOG.md with Google Gemini. It holds no secrets: the server IP is public through DNS (`api.avartech.net` → the VPS), and the key ids are truncated identifiers.
+
+### 2026-11-02 — Phone testing rules revised with the user (memory only, no code)
+- **User (Q&A):** updates the phone-testing etiquette. Replaces the older rules in the 2026-10-29 setup entry and later "warn before alarm volume" notes.
+- **New rules:**
+  - Phone busy (shade open, another app in front): I say in chat that I'm opening Marmarotay, then force-open it (`am start`) without waiting. The input gate stays: every `adb shell input` needs Marmarotay in `mCurrentFocus` AND its own nodes in the uiautomator dump.
+  - No warning needed before alarm-volume sound any more.
+  - No connection: I pick the better link for the job and ask for it (USB for long runs, installs, screen recordings, trip simulations; wireless for a quick check).
+  - Locked phone: the user unlocks it (PIN, 10-minute timeout); I never enter the PIN.
+  - I may change media/alarm volume, ringer mode / Do Not Disturb and developer options (animation scales, mock location, stay awake) for a test, reading them first and restoring them afterwards. Other system settings stay off limits.
+  - Captures showing other apps or notifications: still deleted at once. Every clean Marmarotay capture from a phone check gets sent to the user.
+- **Where:** my memory file `phone-testing-etiquette.md`.
+
+### 2026-11-02 — Working rules and product direction from the user (20 + 20 questions; no code)
+- **Why:** the user keeps one chat and compacts it; I lose rules and small facts each time. They answered about 20 questions on phone etiquette and 20 on the project. Saved to my memory files `phone-testing-etiquette.md`, `working-rules.md` and `product-direction.md`.
+- **Changes earlier rules:**
+  - **Commits:** auto-commit after each verified change (build + tests + log entry), app and backend repos. **Replaces "commit only on 'Yes, commit'".** Never push. The exclusions stay (`chimes_draft/`, `hp/`, root `*.mp4`, `marmarotay_app_map.html`, the September website edits, secrets).
+  - **Branches:** stay on `redesign`; merge into `main` locally at each release only.
+  - **Releases:** I bump the version and build; the user uploads.
+- **Phone (adds to the entry above):**
+  - one line in chat before a test, then start;
+  - no hours limit;
+  - keep trying through problems;
+  - surprises I didn't cause: just report them;
+  - İMDAT/fall/family alerts allowed if nothing can call 112;
+  - real GPS trips fine;
+  - when the user is away: UI tests only, no timed events;
+  - may change font/display size, theme, app language and similar, restored after; Wi-Fi/airplane mode only over USB;
+  - `bmgr` when needed;
+  - purchases only with a license-tester account;
+  - other test apps: keep if useful, else remove (downloads still need the user's OK);
+  - leave the phone where the test stopped, fixing anything I broke;
+  - short report plus screenshots.
+- **Sign-in:** the user offered the saved avartech.net account on the phone. I still won't sign in or enter passwords myself (my safety rules); I'll ask the user to tap through sign-in.
+- **Product:**
+  - audience: commuters, tourists/new riders, accessibility needs; family tracking stays as it is;
+  - v4.1 = automations + website redesign (website semi-designed);
+  - coverage next: İETT and more Istanbul lines;
+  - free saved-route limit → 5 (the user changes it);
+  - two builds later: proprietary Play build, and a "sanitized" F-Droid build for a public repo without Firebase push, Play Billing, Google sign-in or Google location/maps (features hidden), to prepare for v4.1.
+- **Process:**
+  - when a design is missing, ask and say what the page needs;
+  - usage: no over-detail on small tasks, honest testing;
+  - technical detail is fine if I say what it means;
+  - after every compaction: read all memories, the latest HANDOFF, the log tail and git status;
+  - a HANDOFF entry at every batch end.
+
+### 2026-11-02 — HANDOFF #5 (batch end): read this first after a compaction
+- **Rules in play:** CLAUDE.md, the entry just above, and my memory files (`working-rules`, `phone-testing-etiquette`, `product-direction`, `redesign-plan`, `avar-vps`, `reicon-icons`, `design-taste`, `pp-mori-unlicensed`).
+- **State:**
+  - Branch `redesign`. Everything since `4c97e55` is committed in the commit right after this entry:
+    - new automation blocks (stops left, signal lost, transfer station, planned transfer, notification, pause media, torch, text placeholders);
+    - planned transfers / trip legs;
+    - the add-stop/transfer sheet;
+    - the logic-error dialog;
+    - toasts → DsDialogs;
+    - the stuck "alight now" notification fix.
+  - The phone has the debug build, "Otomasyon 1" and 3 saved test routes.
+- **Open items:**
+  1. Show WHERE the logic error is (idea: re-run `canEverHold` without each trigger, mark the culprit red); needs a design choice.
+  2. Automation Variables page: waiting for the user's design.
+  3. Ready-made automations: needs a design.
+  4. "Gün ve saat aralığı" trigger: needs a picker design.
+  5. "Durağı kaçırdın": needs a definition.
+  6. "Ailene haber ver": needs a backend endpoint and a privacy-policy line.
+  7. `LOGIN_URL` → www.avartech.net.
+  8. F-Droid flavour for v4.1.
+  9. İETT coverage.
+  10. Website redesign: semi-designed, ask for it.
+  11. Untested on the phone: next leg when the alarm is off, a restart between legs, Otomatik bul + transfers, PAUSE_MEDIA.
+  12. Earlier: the user runs `setup-api.sh` for the one-time purchase fix; commit backend `api/index.js` (now auto-commit); check the Data safety form.

@@ -105,6 +105,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
+
+                <!-- Planned transfers ("Aktarma ekle"): the station after each, with the transfer icon -->
+                <LinearLayout
+                    android:id="@+id/transfersContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
             </LinearLayout>
 
             <!-- Figma 523:1310: 342x55 dashed box, 26dp below the last row; text at 17,19 -->

@@ -32,6 +32,7 @@ import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AppData
 import com.avtgelt.marmaroty.data.BillingRepository
 import com.avtgelt.marmaroty.data.JourneyRepository
+import com.avtgelt.marmaroty.data.Line
 import com.avtgelt.marmaroty.data.Stop
 import com.avtgelt.marmaroty.data.automation.AutomationEvaluator
 import com.avtgelt.marmaroty.data.automation.AutomationRepository
@@ -77,6 +78,8 @@ class JourneyPlanFragment : Fragment() {
         private const val TARGET_TO = "to"
         private const val TARGET_NEW_EXTRA = "extra_new"
         private const val TARGET_EXTRA_PREFIX = "extra_"
+        private const val TARGET_NEW_TRANSFER = "transfer_new"
+        private const val TARGET_TRANSFER_PREFIX = "transfer_"
         // "Otomatik bul": the longest wait for a new fix, and how old a known fix may be
         private const val LOCATION_TIMEOUT_MS = 15_000L
         private const val LOCATION_MAX_AGE_MS = 60_000L
@@ -90,6 +93,7 @@ class JourneyPlanFragment : Fragment() {
     private var busy = false
     /** Extra stops on screen (-1 before the first render: no motion then). */
     private var shownExtras = -1
+    private var shownTransfers = -1
     private var locationRequest: CancellationTokenSource? = null
     private var pendingPop = false
     private var detecting = false
@@ -162,7 +166,13 @@ class JourneyPlanFragment : Fragment() {
         setupRow(binding.rowTo, R.drawable.ic_station_destination, R.string.plan_to_title)
         binding.rowFrom.root.setOnClickListener { openSheet(TARGET_FROM) }
         binding.rowTo.root.setOnClickListener { openSheet(TARGET_TO) }
-        binding.btnAddStop.setOnClickListener { openSheet(TARGET_NEW_EXTRA) }
+        binding.btnAddStop.setOnClickListener { openAddSheet() }
+        childFragmentManager.setFragmentResultListener(AddStopSheet.REQUEST_KEY, viewLifecycleOwner) { _, result ->
+            when (result.getString(AddStopSheet.RESULT_KIND)) {
+                AddStopSheet.KIND_STOP -> openSheet(TARGET_NEW_EXTRA)
+                AddStopSheet.KIND_TRANSFER -> openTransferSheet(TARGET_NEW_TRANSFER, viewModel.state.value?.transfers?.size ?: 0)
+            }
+        }
         binding.btnStartTrip.setOnClickListener { onStartClicked() }
         binding.btnSaveRoute.setOnClickListener { saveRoute() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
@@ -176,7 +186,12 @@ class JourneyPlanFragment : Fragment() {
                 TARGET_FROM -> viewModel.setFrom(choice)
                 TARGET_TO -> viewModel.setTo(choice)
                 TARGET_NEW_EXTRA -> viewModel.addExtra(choice)
-                else -> target?.removePrefix(TARGET_EXTRA_PREFIX)?.toIntOrNull()?.let { viewModel.setExtra(it, choice) }
+                TARGET_NEW_TRANSFER -> viewModel.addTransfer(choice)
+                else -> when {
+                    target?.startsWith(TARGET_TRANSFER_PREFIX) == true ->
+                        target.removePrefix(TARGET_TRANSFER_PREFIX).toIntOrNull()?.let { viewModel.setTransfer(it, choice) }
+                    else -> target?.removePrefix(TARGET_EXTRA_PREFIX)?.toIntOrNull()?.let { viewModel.setExtra(it, choice) }
+                }
             }
         }
 
@@ -209,6 +224,7 @@ class JourneyPlanFragment : Fragment() {
         locationRequest?.cancel()
         locationRequest = null
         shownExtras = -1
+        shownTransfers = -1
         page = Page.PLAN
         pendingRoute = null
         shownInfo = null
@@ -258,10 +274,49 @@ class JourneyPlanFragment : Fragment() {
         if (before != null && state.extras.size == oldCount + 1) {
             ListMotion.playAdd(before, extraViews(state.extras.indices.toList()))
         }
+        renderTransfers(state)
 
         // Detecting the start station keeps the button lit (loading state); taps check busy
         binding.btnStartTrip.isEnabled = state.to != null && (!busy || detecting)
         renderSave()
+    }
+
+    /**
+     * Planned transfers: the station after each change of trains, with the transfer icon (user,
+     * 2026-11-01: "their station will be theoretically their station after transfers").
+     */
+    private fun renderTransfers(state: JourneyPlanViewModel.State) {
+        val oldCount = shownTransfers
+        val before = if (oldCount >= 0) ListMotion.snapshot(transferViews((0 until oldCount).toList())) else null
+        binding.transfersContainer.removeAllViews()
+        state.transfers.forEachIndexed { index, choice ->
+            val row = ItemStationRowBinding.inflate(layoutInflater, binding.transfersContainer, false)
+            setupRow(row, R.drawable.ic_transfer_leg, R.string.plan_transfer_title)
+            row.tvSubtitle.text = describe(choice)
+            row.tvAction.visibility = View.VISIBLE
+            row.tvAction.setText(R.string.plan_remove_stop)
+            row.tvAction.setOnClickListener {
+                val rows = (0 until binding.transfersContainer.childCount).map { binding.transfersContainer.getChildAt(it) }
+                ListMotion.removeRows(rows, setOf(index), listOf(binding.btnAddStop)) {
+                    if (_binding != null) viewModel.removeTransfer(index)
+                }
+            }
+            row.root.setOnClickListener { openTransferSheet(TARGET_TRANSFER_PREFIX + index, index) }
+            row.root.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(11)
+            }
+            binding.transfersContainer.addView(row.root)
+        }
+        shownTransfers = state.transfers.size
+        if (before != null && state.transfers.size == oldCount + 1) {
+            ListMotion.playAdd(before, transferViews(state.transfers.indices.toList()))
+        }
+    }
+
+    private fun transferViews(keys: List<Int>): Map<Any, View> {
+        val views = mutableMapOf<Any, View>("add" to binding.btnAddStop)
+        keys.forEachIndexed { row, key -> binding.transfersContainer.getChildAt(row)?.let { views[key] = it } }
+        return views
     }
 
     /** Extra-stop rows keyed by [keys] (one per row, in order) plus the dashed box. */
@@ -274,6 +329,27 @@ class JourneyPlanFragment : Fragment() {
     private fun describe(choice: StationChoice): String {
         val option = choice.option ?: return getString(R.string.plan_to_pick)
         return getString(R.string.plan_station_value, option.stop.name, getString(option.pickerLine.chipLabel))
+    }
+
+    private fun openAddSheet() {
+        if (busy || childFragmentManager.findFragmentByTag(AddStopSheet.TAG) != null ||
+            childFragmentManager.findFragmentByTag(StationPickerSheet.TAG) != null) return
+        AddStopSheet().show(childFragmentManager, AddStopSheet.TAG)
+    }
+
+    /**
+     * The station sheet for planned transfer [index]: only the lines that stop where the
+     * previous leg ends. Needs that station first, and says so when no other line stops there.
+     */
+    private fun openTransferSheet(target: String, index: Int) {
+        if (busy || childFragmentManager.findFragmentByTag(StationPickerSheet.TAG) != null) return
+        val point = viewModel.transferPoint(index)?.option
+            ?: return warn(getString(R.string.plan_transfer_needs_destination))
+        if (StationCatalog.transferOptions(point.stop.name, point.line.id).isEmpty()) {
+            return warn(getString(R.string.plan_transfer_none, point.stop.name))
+        }
+        val hint = viewModel.state.value?.transfers?.getOrNull(index)?.lineId
+        StationPickerSheet.newTransfer(target, point.stop.name, point.line.id, hint).show(childFragmentManager, StationPickerSheet.TAG)
     }
 
     private fun openSheet(target: String) {
@@ -371,7 +447,7 @@ class JourneyPlanFragment : Fragment() {
             }
             is JourneyPlanViewModel.Route.Ready -> {
                 val rules = AutomationRepository.getInstance(requireContext()).rules.value
-                unsupported = AutomationEvaluator.unsupportedOn(rules, routeStopIds(route))
+                unsupported = AutomationEvaluator.unsupportedOn(rules, legsToCheck(route))
                 if (unsupported.isEmpty()) {
                     go(route)
                 } else {
@@ -385,12 +461,16 @@ class JourneyPlanFragment : Fragment() {
 
     private fun go(route: JourneyPlanViewModel.Route.Ready) {
         val targets = route.targets.map { it.name }
-        toast(getString(R.string.msg_journey_starting, route.start.name, targets.joinToString(", ")))
+        val shown = targets + route.legs.map { it.target.name }
+        toast(getString(R.string.msg_journey_starting, route.start.name, shown.joinToString(", ")))
         startActivity(Intent(requireContext(), JourneyTrackingActivity::class.java).apply {
             putExtra(JourneyService.EXTRA_START_STATION, route.start.name)
             putExtra(JourneyService.EXTRA_TARGET_STATION, targets.toTypedArray())
             putExtra("EXTRA_LINE_ID", route.line.id)
             putExtra("EXTRA_CITY_ID", AppData.getCityIdByLineId(route.line.id))
+            if (route.legs.isNotEmpty()) {
+                putExtra(JourneyService.EXTRA_NEXT_LEGS, route.legs.map { "${it.line.id}\t${it.start.name}\t${it.target.name}" }.toTypedArray())
+            }
         })
         // Back to home only once the trip panel has risen over this page: popping at once
         // played the page slide under the rising panel (seen on the device)
@@ -398,11 +478,24 @@ class JourneyPlanFragment : Fragment() {
         view?.postDelayed({ popIfPending() }, resources.getInteger(R.integer.ds_motion_sheet_in).toLong())
     }
 
-    /** The stops the trip will pass, start first: the same slice of the line JourneyService takes. */
-    private fun routeStopIds(route: JourneyPlanViewModel.Route.Ready): List<String> {
-        val ids = route.line.stops.map { it.id }
-        val from = ids.indexOf(route.start.id)
-        val to = ids.indexOf(route.targets.last().id)
+    /** Every leg of the journey, as the automation check needs them. */
+    private fun legsToCheck(route: JourneyPlanViewModel.Route.Ready): List<AutomationEvaluator.Leg> {
+        val legs = listOf(Triple(route.line, route.start, route.targets.last())) +
+            route.legs.map { Triple(it.line, it.start, it.target) }
+        return legs.mapIndexed { i, (line, start, end) ->
+            AutomationEvaluator.Leg(
+                stopIds(line, start, end),
+                line.stops.filter { it.transferLines.isNotEmpty() }.map { it.id }.toSet(),
+                endsInTransfer = i < legs.lastIndex
+            )
+        }
+    }
+
+    /** The stops a leg passes, start first: the same slice of the line JourneyService takes. */
+    private fun stopIds(line: Line, start: Stop, end: Stop): List<String> {
+        val ids = line.stops.map { it.id }
+        val from = ids.indexOf(start.id)
+        val to = ids.indexOf(end.id)
         if (from < 0 || to < 0) return emptyList()
         return if (from <= to) ids.subList(from, to + 1) else ids.subList(to, from + 1).reversed()
     }
@@ -526,11 +619,13 @@ class JourneyPlanFragment : Fragment() {
                 val start = state?.from?.option?.stop
                 when {
                     state?.to?.option == null -> false
+                    // Saved routes are one line; a journey with transfers isn't saved
+                    state.transfers.isNotEmpty() -> false
                     start == null -> state != savedPlan
                     else -> (viewModel.resolveRoute(start) as? JourneyPlanViewModel.Route.Ready)?.let { !isSaved(it) } ?: false
                 }
             }
-            else -> !isSaved(route)
+            else -> route.legs.isEmpty() && !isSaved(route)
         }
         val shown = box.visibility == View.VISIBLE
         if (show && !shown) {

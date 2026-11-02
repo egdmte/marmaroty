@@ -23,6 +23,7 @@ import androidx.core.widget.ImageViewCompat
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.automation.AutomationChain
+import com.avtgelt.marmaroty.data.automation.AutomationEvaluator
 import com.avtgelt.marmaroty.data.automation.AutomationRepository
 import com.avtgelt.marmaroty.data.automation.AutomationRule
 import com.avtgelt.marmaroty.data.automation.AutomationStep
@@ -31,6 +32,7 @@ import com.avtgelt.marmaroty.databinding.ActivityAutomationEditorBinding
 import com.avtgelt.marmaroty.databinding.ItemAutomationStepBinding
 import com.avtgelt.marmaroty.ui.journey.StationCatalog
 import com.avtgelt.marmaroty.ui.journey.StationPickerSheet
+import com.avtgelt.marmaroty.ui.main.DsDialog
 import com.avtgelt.marmaroty.ui.main.ListMotion
 import com.avtgelt.marmaroty.ui.main.Motion
 import androidx.core.animation.doOnEnd
@@ -308,6 +310,9 @@ class AutomationEditorActivity : BaseActivity() {
             BlockSetting.DISTANCE -> getString(R.string.automa_val_distance, value)
             BlockSetting.SECONDS -> getString(R.string.automa_val_seconds, value)
             BlockSetting.SPEED -> getString(R.string.automa_val_speed, value)
+            BlockSetting.STOPS_LEFT -> getString(R.string.automa_val_stops_left, value)
+            BlockSetting.SIGNAL_SECONDS -> getString(R.string.automa_val_signal, value)
+            BlockSetting.NOTIFY_TEXT -> getString(R.string.automa_val_text, p[AutomationBlocks.PARAM_TEXT].orEmpty())
             BlockSetting.DURATION -> getString(R.string.automa_val_plain,
                 "%02d:%02d:%02d".format(Locale.ROOT, value / 3600, value / 60 % 60, value % 60))
             BlockSetting.TIME -> getString(R.string.automa_val_plain, timeText(p[AutomationBlocks.PARAM_TIME].orEmpty()))
@@ -354,6 +359,22 @@ class AutomationEditorActivity : BaseActivity() {
 
     private fun save() {
         if (saving || !binding.btnSave.isEnabled) return
+        // Triggers that can never be true together (e.g. two stations joined by Ve): saving stays
+        // allowed, after a warning (user, 2026-11-01)
+        if (!AutomationEvaluator.canEverHold(steps)) {
+            DsDialog(this)
+                .title(R.string.automa_logic_error_title)
+                .body(R.string.automa_logic_error_body)
+                .button(R.string.cancel)
+                .button(R.string.automa_save, DsDialog.Style.PRIMARY) { store() }
+                .show()
+            return
+        }
+        store()
+    }
+
+    private fun store() {
+        if (saving) return
         saving = true
         val rule = existing?.copy(steps = steps)
             ?: AutomationRule(name = intent.getStringExtra(EXTRA_NAME).orEmpty(), steps = steps)

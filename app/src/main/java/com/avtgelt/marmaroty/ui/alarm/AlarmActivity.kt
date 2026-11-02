@@ -1,6 +1,8 @@
 package com.avtgelt.marmaroty.ui.alarm
 
+import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.Ringtone
@@ -18,6 +20,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.BuildConfig
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.service.JourneyService
 import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 
 class AlarmActivity : BaseActivity() {
@@ -58,6 +61,12 @@ class AlarmActivity : BaseActivity() {
 
         findViewById<Button>(R.id.btnStopAlarm).setOnClickListener {
             stopAlarm()
+            // The alarm's notification is ongoing: nothing else clears it once the alarm is dismissed
+            getSystemService(NotificationManager::class.java).cancel(JourneyService.STOP_ALERT_NOTIFICATION_ID)
+            // At a planned transfer: getting off is confirmed, the next leg starts tracking
+            if (JourneyService.isBetweenLegs(this)) {
+                startService(Intent(this, JourneyService::class.java).setAction(JourneyService.ACTION_NEXT_LEG))
+            }
             finish()
         }
 

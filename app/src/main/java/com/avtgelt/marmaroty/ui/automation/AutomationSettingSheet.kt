@@ -145,7 +145,11 @@ class AutomationSettingSheet : DsBottomSheet() {
         binding.btnAction.setOnClickListener { onAction() }
 
         when (setting) {
-            BlockSetting.EVERY_N, BlockSetting.DISTANCE, BlockSetting.SECONDS, BlockSetting.SPEED -> showNumber()
+            BlockSetting.EVERY_N, BlockSetting.DISTANCE, BlockSetting.SECONDS, BlockSetting.SPEED,
+            BlockSetting.STOPS_LEFT, BlockSetting.SIGNAL_SECONDS -> showNumber()
+            BlockSetting.NOTIFY_TEXT -> textBox(R.string.automa_set_notify_hint, initial[AutomationBlocks.PARAM_TEXT]) { text ->
+                if (text.isNotBlank()) finish(mapOf(AutomationBlocks.PARAM_TEXT to text.trim()))
+            }
             BlockSetting.DURATION -> showDuration()
             BlockSetting.TIME -> showTime()
             BlockSetting.CONTACT -> showContacts()
@@ -177,6 +181,9 @@ class AutomationSettingSheet : DsBottomSheet() {
         BlockSetting.EVERY_N -> NumberSpec(R.string.automa_set_title_every_n, null, 1, 20, 1, 1)
         BlockSetting.DISTANCE -> NumberSpec(R.string.automa_set_title_distance, R.string.automa_unit_m, 50, 5000, 50, 500)
         BlockSetting.SECONDS -> NumberSpec(R.string.automa_set_title_seconds, R.string.automa_unit_s, 10, 600, 10, 60)
+        BlockSetting.STOPS_LEFT -> NumberSpec(R.string.automa_set_title_stops_left, null, 1, 20, 1, 2)
+        // Steps of 15 s: the engine looks every 15 s while there's no fix
+        BlockSetting.SIGNAL_SECONDS -> NumberSpec(R.string.automa_set_title_signal, R.string.automa_unit_s, 15, 600, 15, 60)
         else -> NumberSpec(R.string.automa_set_title_speed, R.string.automa_unit_kmh, 10, 250, 10, 80)
     }
 

@@ -22,7 +22,13 @@ enum class TriggerType(
     WRONG_DIRECTION("Ters yöne gittiğimde", "Araç ters tarafa gitmeye başladığında"),
     IMMOBILE_SECONDS("Belirli bir saniye hareketsizsem", "Tren uzun bir süre boyunca hareketsizse"),
     SPECIFIC_TIME_IN_JOURNEY("Yolculuk sırasındaysa belirli zamanda", "Belirlediğiniz zamanda Marmarotay açıksa"),
-    SPEED_ABOVE("Belirli bir hızın üzerinde", "Aracın saniyelik mesafe aşma hızı arttığında")
+    SPEED_ABOVE("Belirli bir hızın üzerinde", "Aracın saniyelik mesafe aşma hızı arttığında"),
+    // 2026-11-01 (user's pick from the proposed list)
+    STOPS_LEFT("Son durağa şu kadar durak kala", "Belirlediğiniz sayıda durak kaldığında"),
+    SIGNAL_LOST("Sinyal kesilince", "Konum bir süre alınamadığında (tünel vb.)"),
+    AT_TRANSFER("Aktarma istasyonunda", "Aktarma yapılabilen bir istasyona varınca"),
+    // The transfer the user planned on "Nereye?" ("Aktarma ekle"), kept apart from AT_TRANSFER (user)
+    PLANNED_TRANSFER("Aktarma yaptığımda", "Planladığınız aktarma istasyonuna varınca")
 }
 
 enum class LogicOperatorType(
@@ -47,7 +53,11 @@ enum class ActionType(
     EXTRA_ALARM_CONTINUE("Fazladan alarm çal ve devam et", "Son istasyondan önce fazladan alarm çal"),
     HTTP_WEBHOOK("İnternet hizmetine istek yolla", "Geliştiriciler için GET/POST aracı"),
     START_STOPWATCH("Kronometre kur", "0'dan başlayarak say"),
-    START_TIMER("Zamanlayıcı kur", "0'a kadar geriye say")
+    START_TIMER("Zamanlayıcı kur", "0'a kadar geriye say"),
+    // 2026-11-01 (user's pick from the proposed list)
+    SHOW_NOTIFICATION("Bildirim göster", "Kendi yazdığınız bir bildirimi gösterin"),
+    PAUSE_MEDIA("Müziği duraklat", "Çalan müziği veya videoyu duraklatın"),
+    FLASHLIGHT("Fener ile uyar", "Telefonun fenerini birkaç kez yakıp söndürün")
 }
 
 enum class VariableType(

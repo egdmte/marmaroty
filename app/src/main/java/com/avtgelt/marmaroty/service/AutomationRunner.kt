@@ -8,13 +8,17 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.location.Location
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.KeyEvent
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
@@ -29,6 +33,7 @@ import com.avtgelt.marmaroty.data.automation.AutomationEvaluator
 import com.avtgelt.marmaroty.data.automation.AutomationRepository
 import com.avtgelt.marmaroty.data.automation.AutomationRule
 import com.avtgelt.marmaroty.data.automation.AutomationStep
+import com.avtgelt.marmaroty.data.automation.AutomationText
 import com.avtgelt.marmaroty.data.automation.TripEvent
 import com.avtgelt.marmaroty.data.automation.TripMoment
 import com.avtgelt.marmaroty.ui.automation.AutomationBlocks
@@ -73,6 +78,9 @@ class AutomationRunner(
     // Where the phone last moved more than STILL_RADIUS_M, and when
     private var stillAnchor: Location? = null
     private var stillSince = 0L
+    private var startedAt = 0L
+    /** The route index of the last stop reached (0 = still at the start). */
+    private var reached = 0
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
@@ -86,18 +94,22 @@ class AutomationRunner(
         }
     }
 
-    /** [alreadyBoarded]: a trip resumed after the system restarted the service. */
-    fun start(route: List<Station>, alreadyBoarded: Boolean) {
+    /**
+     * [alreadyBoarded]: a trip resumed after the system restarted the service. [endsInTransfer]:
+     * this route is a leg the user's planned transfer continues; each leg runs the rules afresh.
+     */
+    fun start(route: List<Station>, alreadyBoarded: Boolean, endsInTransfer: Boolean = false) {
         stop()
         this.route = route
         val routeIds = route.map { it.id }
+        val transferIds = route.filter { it.transferLines.isNotEmpty() }.map { it.id }.toSet()
         rules = AutomationRepository.getInstance(app).rules.value
             .filter { it.isEnabled }
             .mapNotNull { rule -> rule.steps?.let { rule to it } }
             .filter { (_, steps) ->
                 AutomationChain.isComplete(steps) &&
                     steps.none { AutomationBlocks.isMissingSetting(it) } &&
-                    AutomationEvaluator.canFireOn(steps, routeIds)
+                    AutomationEvaluator.canFireOn(steps, routeIds, transferIds, endsInTransfer)
             }
             .map { RuleState(it.first) }
         boarded = alreadyBoarded
@@ -105,6 +117,8 @@ class AutomationRunner(
         lastFix = null
         previousFix = null
         stillAnchor = null
+        startedAt = SystemClock.elapsedRealtime()
+        reached = 0
         running = rules.isNotEmpty()
         debug("trip with ${rules.size} automation(s): ${rules.joinToString { it.rule.name }}")
         if (running) handler.postDelayed(tick, TICK_MS)
@@ -143,7 +157,8 @@ class AutomationRunner(
         evaluate(TripEvent.None)
     }
 
-    fun onArrival(station: Station, isFinal: Boolean) {
+    /** [isFinal]: the journey's last stop; [plannedTransfer]: the end of a leg the next one continues. */
+    fun onArrival(station: Station, isFinal: Boolean, plannedTransfer: Boolean = false) {
         if (!running) return
         val index = route.indexOfFirst { it.id == station.id }
         if (index <= 0) return
@@ -152,8 +167,9 @@ class AutomationRunner(
             boarded = true
             evaluate(TripEvent.Boarded)
         }
+        reached = index
         val cityChanged = AutomationEvaluator.provinceOf(station.id) != AutomationEvaluator.provinceOf(route[index - 1].id)
-        evaluate(TripEvent.Arrived(station.id, index, isFinal, cityChanged))
+        evaluate(TripEvent.Arrived(station.id, index, isFinal, cityChanged, route.size - 1 - index, station.transferLines.isNotEmpty(), plannedTransfer))
     }
 
     fun onWrongDirection() {
@@ -200,7 +216,8 @@ class AutomationRunner(
             distanceToFinalMeters = if (fix != null && final != null) distance(fix, final) else null,
             speedKmh = speed,
             stillForSeconds = fix?.let { (now - stillSince) / 1000 },
-            clock = SimpleDateFormat("HH:mm", Locale.US).format(Date())
+            clock = SimpleDateFormat("HH:mm", Locale.US).format(Date()),
+            noFixForSeconds = (now - (if (lastFix != null) lastFixAt else startedAt)) / 1000
         )
     }
 
@@ -213,23 +230,71 @@ class AutomationRunner(
                 ActionType.EARLY_ALARM_STOP -> alarmNow(true)
                 ActionType.EXTRA_ALARM_CONTINUE -> alarmNow(false)
                 ActionType.HTTP_WEBHOOK -> sendRequest(
-                    p[AutomationBlocks.PARAM_URL].orEmpty(), p[AutomationBlocks.PARAM_METHOD].orEmpty(), p[AutomationBlocks.PARAM_BODY].orEmpty()
+                    p[AutomationBlocks.PARAM_URL].orEmpty(), p[AutomationBlocks.PARAM_METHOD].orEmpty(), fill(p[AutomationBlocks.PARAM_BODY].orEmpty())
                 )
                 ActionType.START_STOPWATCH -> stopwatch(rule)
                 ActionType.START_TIMER -> p[AutomationBlocks.PARAM_VALUE]?.toIntOrNull()?.takeIf { it > 0 }?.let { timer(rule, it) }
                 ActionType.CALL_NUMBER -> call(rule, p[AutomationBlocks.PARAM_PHONE].orEmpty(), p[AutomationBlocks.PARAM_NAME].orEmpty())
                 ActionType.TTS_SPEAK -> when (p[AutomationBlocks.PARAM_MODE]) {
-                    AutomationBlocks.MODE_TEXT -> speak(p[AutomationBlocks.PARAM_TEXT].orEmpty())
+                    AutomationBlocks.MODE_TEXT -> speak(fill(p[AutomationBlocks.PARAM_TEXT].orEmpty()))
                     AutomationBlocks.MODE_LAST_STATION ->
                         route.lastOrNull()?.let { speak(app.getString(R.string.automa_run_last_station, it.name)) }
                     // Weather needs a forecast source the app doesn't have yet
                     else -> debug("skip: read-aloud mode ${p[AutomationBlocks.PARAM_MODE]} not supported yet")
                 }
+                ActionType.SHOW_NOTIFICATION -> showNotification(rule, fill(p[AutomationBlocks.PARAM_TEXT].orEmpty()))
+                ActionType.PAUSE_MEDIA -> pauseMedia()
+                ActionType.FLASHLIGHT -> blinkTorch()
                 // Needs the calendar permission and a calendar to write to: not built yet
                 ActionType.EDIT_CALENDAR, ActionType.MANAGE_SCREEN, null -> debug("skip: ${step.type} not supported yet")
             }
         } catch (e: Exception) {
             Log.w(TAG, "automation action ${step.type} failed", e)
+        }
+    }
+
+    /** The trip values for "{kalan_durak}", "{istasyon}", … in the user's own text. */
+    private fun fill(text: String): String {
+        if ('{' !in text || route.isEmpty()) return text
+        return AutomationText.fill(text, AutomationText.Values(
+            stopsLeft = route.size - 1 - reached,
+            station = route[reached.coerceIn(0, route.lastIndex)].name,
+            destination = route.last().name,
+            time = SimpleDateFormat("HH:mm", Locale.US).format(Date())
+        ))
+    }
+
+    private fun showNotification(rule: AutomationRule, text: String) {
+        if (text.isBlank()) return
+        notify(notificationId(rule, 0), builder()
+            .setContentTitle(rule.name)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_HIGH))
+    }
+
+    /** The "pause" media key, as headphones send it: whatever app is playing pauses (no permission). */
+    private fun pauseMedia() {
+        val audio = app.getSystemService(AudioManager::class.java)
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE))
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE))
+    }
+
+    /**
+     * The back camera's light on and off [TORCH_BLINKS] times (no permission needed for the torch).
+     * Fails quietly when the camera is in use or the phone has no flash; always ends with it off.
+     */
+    private fun blinkTorch() {
+        val cameras = app.getSystemService(CameraManager::class.java)
+        val id = cameras.cameraIdList.firstOrNull { cameraId ->
+            val c = cameras.getCameraCharacteristics(cameraId)
+            c.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true &&
+                c.get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
+        } ?: return
+        fun set(on: Boolean) = runCatching { cameras.setTorchMode(id, on) }
+        repeat(TORCH_BLINKS) { i ->
+            handler.postDelayed({ set(true) }, i * TORCH_STEP_MS * 2)
+            handler.postDelayed({ set(false) }, i * TORCH_STEP_MS * 2 + TORCH_STEP_MS)
         }
     }
 
@@ -405,6 +470,8 @@ class AutomationRunner(
         private const val STILL_RADIUS_M = 30f
         private const val BOARDED_DISTANCE_M = 300f
         private const val START_AREA_M = 500f
+        private const val TORCH_BLINKS = 5
+        private const val TORCH_STEP_MS = 300L
         private val METHODS = setOf("GET", "POST", "PUT", "PATCH", "DELETE")
         private val BODY_METHODS = setOf("POST", "PUT", "PATCH")
 
