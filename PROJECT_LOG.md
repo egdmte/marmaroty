@@ -3304,3 +3304,55 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   - Two checks sent requests with fake tokens to the real API (401s, harmless).
   - **Not tested:** against the real API (the sync endpoints aren't deployed); the CSV/JSON downloads weren't clicked (they'd save a file).
 - **Security:** dynamic text is always `esc()` / `textContent`; deletes and the cancel ask first; account deletion needs the password; the CSV formula guard; tokens stay in localStorage as before (no third-party scripts on these pages).
+
+### 2026-11-02 — Device sync, part 4: privacy policy Revizyon 3 (backend `aa57e50`)
+- **Why:** Revizyon 2's "Senkronizasyonu açarsanız" said sync backs up trips, routes and **settings** to **Google Firestore**. Both are wrong now: automations, routes and trips (not settings) are stored on our own server in Turkey.
+- **Changed in both copies** (live `marmarotay/gizlilik-politikasi.html` in the backend repo, committed `aa57e50`, goes live when the user pushes; and the redesign's `liblotchk/marmarotay/privacy-policy.html`):
+  - The sync paragraph now lists what a synced trip contains (start/end stop, start/end time, line, the device model name). It says the data stays on the Turkish server and is visible on the user's phones and Marmarotay Web, and that turning sync off (in the app or on the web) asks whether to delete or keep the account's copy; a kept copy can be deleted later in Hesap Ayarları.
+  - The HZD Teknolojileri (Türkiye) list item adds "senkronize ettiğiniz otomasyon, rota ve yolculuklarınız".
+  - Revision line: "2 Kasım 2026 … Revizyon 3".
+- **Left for the user:** Play Console → Data safety: declare the synced data (trip history = location-type / app activity: optional, user-deletable, encrypted in transit, not shared).
+
+### 2026-11-02 — HANDOFF #6 (batch end: dashboard + device sync)
+- **Commits:**
+
+  | Repo | Commit | What |
+  |---|---|---|
+  | backend | `4859ef8` | one-time purchase fix |
+  | backend | `4327561` | sync endpoints |
+  | backend | `aa57e50` | policy Revizyon 3 |
+  | app | `7a6b8ab` | CloudSync + settings row |
+  | app | `5f4681d` … `be1f28a` | log entries |
+
+  Nothing pushed. The website (liblotchk/marmarotay) is untracked: login + account pages, built Tailwind (`_build`), `session.js` + the 8 wired dashboard pages.
+- **What works where:**
+  - server sync code tested in a harness (36/36);
+  - app builds, unit tests pass;
+  - web pages tested against a stubbed API.
+  - **Nothing has run against the real server yet.**
+- **Next steps, in order:**
+  1. **User:** push the backend repo and run `setup-api.sh` on the VPS (deploys the API with the sync endpoints).
+  2. **User:** push the app repo.
+  3. **Me:** phone end-to-end test.
+     - The user signs in in the app; I turn sync on → automations/routes/trips appear in `GET /sync-data`.
+     - Pause/delete on the web reaches the phone.
+     - Off-keep / off-delete.
+     - Account switch: sync must stay off for another account.
+  4. **Me, when the site is hosted:** web against the real API (CORS origin must be added if the site isn't on avartech.net).
+- **Waiting on the user:**
+  - **web editor design** for automations and routes (full editing chosen; "Yeni otomasyon", "Yeni rota", "Düzenle" are hidden until then);
+  - **decision on the open risk:** should automations created or edited on the web with call/webhook actions start paused until confirmed on the phone?
+  - **Play Data safety** update;
+  - `SITE_URL` / `LOGIN_URL` for the new site's paths when it moves to the VPS.
+- **Still open from before:**
+  - "WHERE is the logic error";
+  - Automation Variables (design);
+  - ready-made automations;
+  - "Gün ve saat aralığı";
+  - "Durağı kaçırdın";
+  - "Ailene haber ver";
+  - `LOGIN_URL` → www;
+  - F-Droid flavour (CloudSync has no Google dependency, so it can stay in that build);
+  - İETT;
+  - free route limit 5 (user);
+  - untested trip paths (next leg with the alarm off, restart between legs, Otomatik bul + transfers, PAUSE_MEDIA).
