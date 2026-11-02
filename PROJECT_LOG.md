@@ -3415,3 +3415,7 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   2. **TR history line:** `history_details_format` is `%1$s durak` in values-tr (and `%1$s stops` in values), but the adapter passes date, minutes and fare (EN: `%1$s • %2$d min • %3$s₺`), so Turkish shows "02 Kas 23:31 durak".
 - **Not tested:** a second account (sync must stay off for it); web against the real API (site not hosted).
 - **Phone left:** sync ON (new epoch), on Seyahat Geçmişim; the test automation "Sync testi" and the test trip stay (also on the server).
+
+### 2026-11-02 — Decision: the two trip bugs wait; next stage is hosting the new site
+- **User:** "Record and go to the next stage." The two bugs from phone sync test 2 are **open, not fixed**: (1) the trip screen stays open after the trip ends (`JourneyTrackingActivity.onResume` doesn't check for an ended trip); (2) the TR/default `history_details_format` takes one argument while the adapter passes date, minutes and fare.
+- **Next:** HANDOFF #7 step 2: host the new website (`Downloads\Projects\liblotchk\marmarotay`) on the VPS, then test it against the real API.
