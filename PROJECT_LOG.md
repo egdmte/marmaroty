@@ -3025,3 +3025,52 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **User:** the phone's Marmarotay has a throwaway avartech.net account (not a real mailbox, not their main password), with the password saved.
 - **Decision:** I still don't sign in myself. avartech.net is the production server, and my safety rules only let me sign in on a local or staging host. The user taps through sign-in when a test needs it. I keep the session alive by not wiping Marmarotay's data while signed-in tests are pending, and I say so first when a wipe is needed.
 - **Option for later:** a staging host (e.g. `staging.avartech.net` pointing at a test copy of the API) would let me sign in with test accounts myself.
+
+### 2026-11-02 — New website: login page (`giris.html`) built from the Projtak login
+- **User:** start the website work with the login page. It's the only thing that works in Marmarotay Web today, and the new design has none. Use the user's Projtak login (`Downloads\Projects\projtak\login.html`) as the template, in Marmarotay style (UI kit).
+- **File:** `C:\Users\Nitro\Downloads\Projects\liblotchk\marmarotay\giris.html` (new; untracked in liblotchk like the rest of the site; nothing deployed).
+- **Design:**
+  - **From Projtak:** a centred card with an icon tile, title + subtitle, two fields, primary + secondary button and an "account?" line, over the moving WebGL colour field (domain-warped noise).
+  - **Marmarotay style:**
+    - black ground with `bg-glow`;
+    - the shader recoloured to blue/violet/pink on black, with a dark centre;
+    - a `rounded-3xl` card with a blur;
+    - `.field` inputs;
+    - the white pill as the only primary button, an outlined pill as the secondary;
+    - a mono eyebrow "Sıradaki istasyon: profiliniz" (from the live page's title);
+    - a blue icon tile like the amber one on `dashboard_login.html`;
+    - header and footer as on `dashboard_login.html`.
+  - **States:**
+    - login;
+    - register (adds display name + username; hides "Şifremi unuttum" and the Google button);
+    - 2FA code (lock icon, mono 6-digit field, "Geri dön");
+    - a rose error box;
+    - a spinner in the busy button.
+- **Logic ported from the live `panel/giris.html`:**
+  - the `?mobile=1` app WebView hands the tokens to `AndroidAuth.onLoginSuccess` (never a URL) and hides the header/footer links;
+  - the `?next=` allowlist (only `aile-davet` / `acil-durum-davet` with a token);
+  - an existing session skips to the dashboard (a 401 clears the stored token);
+  - register without `age_group`;
+  - 2FA via `/auth/2fa/login-verify`.
+  - After login the web goes to `dashmain.html` (live: `panel/index.html`).
+- **Changed on purpose:**
+  - **Error messages:** the API's English messages are now Turkish by status (401/400 → wrong e-mail/password, 429 → too many tries). Raw server text is never shown (a 500 returns `err.message`). Register errors stay generic (no "e-mail taken", which would reveal accounts).
+  - **Display:** errors are set with `textContent` only (the live page used `innerHTML` for its mode switch). The live page's ASCII Turkish ("Kullanici adi") is fixed. `<meta name="referrer" content="no-referrer">`, since `?next=` carries invite tokens. `noindex`. The 2FA field keeps digits only, max 6.
+- **Tested in the browser pane** (served at `localhost:5173`, an origin the API's CORS allows; API calls stubbed, nothing sent to the live server):
+  - 401 → Turkish error, button restored;
+  - register validation (short username) and a 409 → generic error;
+  - an `<img onerror>` display name stays text;
+  - 2FA: wrong code error, a `12a3456789` paste → `123456`;
+  - right code in app mode → bridge called with the tokens, nothing in localStorage, no navigation, footer hidden;
+  - web mode with `?next=https://evil.test/x` → `dashmain.html`;
+  - `?next=aile-davet.html?token=abc123` → that page;
+  - no horizontal scroll at 375 px.
+  - Test tokens were cleared from localStorage afterwards.
+- **Security notes:**
+  1. Tokens stay in localStorage as on the live site, so any script on the page could read them. The Tailwind Play CDN script runs with full page access: build the CSS file before this page goes live.
+  2. **Backend (not changed):** the login/register 500 handlers return `err.message` to the client.
+- **Still needed before it can replace the live login:**
+  1. pages it links to that the new site doesn't have yet: `sifremi-unuttum.html`, `google-baglama.html`, `aile-davet.html`, `acil-durum-davet.html` (and `sifre-sifirla.html` behind the reset e-mail);
+  2. hosting on the VPS;
+  3. the app's `LOGIN_URL` (`WebLoginActivity`) pointing at the new address;
+  4. a check on the phone's WebView.
