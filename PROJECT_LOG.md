@@ -3141,3 +3141,26 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   2. hosting on the VPS, with the API's `SITE_URL` e-mail links and the app's `LOGIN_URL` pointed at the new paths. The e-mails now link to `/marmarotay/panel/…`, the new pages sit at the site root;
   3. the pages after login (`dashmain` etc.) actually using the session;
   4. a phone WebView check.
+
+### 2026-11-02 — New website: Tailwind built locally (v3.4.19), Play CDN removed
+- **User:** "Build CSS, drop CDN". Chose Tailwind **3.4.19**, which matches what the Play CDN ran (v3), over migrating to the v4 that liblotchk has. Build setup in **`marmarotay/_build`**.
+- **`_build/` (not deployed):**
+  - `package.json` with `tailwindcss` 3.4.19 as a devDependency: 72 packages / 10.8 MB, mostly from the local npm cache, approved by the user;
+  - `tailwind.config.js` (the theme moved from `marmarotay.tailwind.js`, identical: Inter/JetBrains Mono, `mori` → Inter, `brand`, `surface`; content `../*.html` + `../*.js`, minus `dashboard.html`);
+  - `input.css`;
+  - `.gitignore` (`node_modules/`).
+  - Run `npm run build` (or `npm run watch`) in `_build` after adding classes. It writes `../tailwind.css` (34 KB minified).
+- **Pages:**
+  - 23 pages: the two script lines (`cdn.tailwindcss.com` + `marmarotay.tailwind.js`) replaced by `<link rel="stylesheet" href="tailwind.css">` right after `marmarotay.css`. That keeps the CDN's order, since it injected its styles last. Done by a script (scratchpad `drop_cdn.py`); line endings kept.
+  - `marmarotay.tailwind.js` deleted.
+  - Comments in `marmarotay.css` / `pp-mori.css` now point at `_build/tailwind.config.js`.
+  - The UI kit's "Kurulum" text and page skeleton now describe the build.
+  - **Left on the CDN on purpose:** `dashboard.html`, the Oct 16 draft with its own inline config, not for deploy.
+- **Verified:** every page loaded from a CDN snapshot (scratchpad `compare/cdn`) and from the built version, side by side. I compared 59 computed style properties for every element, at 1280 px (all 23 pages) and at 375 px (8 main pages). Results:
+  - 0 differences on most pages; the UI kit 0 of 1,616 elements;
+  - the only differences: reds 1/255 apart (`rgba(252,165,165)` vs `(252,166,166)`, on 1–3 elements per page), `0%` vs `0px` in one gradient (same thing), and a reported `auto` margin (0 vs 59 px) where the element sits at the same x in both. Not visible.
+  - `dashmain.html` now loads only from its own host: no `tailwind` global, no outside request.
+- **Security:** no third-party script runs on the site's pages any more. Removes the earlier note that the CDN script could read the session on the login page. The Google page still loads Firebase from gstatic, only on click.
+- **Deploy notes:**
+  - don't upload `_build/` (node_modules), `dashboard.html`, the drafts, or `fonts/PPMori-*.otf`;
+  - give `tailwind.css` / `marmarotay.css` / `auth-page.js` a cache rule or a version query, since browsers held a stale `marmarotay.css` for hours during testing.
