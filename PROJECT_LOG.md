@@ -3403,3 +3403,15 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   2. Host the new site on the VPS (Caddy). Then the web against the real API: add its origin to `CORS_ALLOWED_ORIGINS` if it isn't avartech.net; point `SITE_URL` e-mail links and the app's `LOGIN_URL` at the new paths.
   3. Waiting on the user: the web editor design; a decision on web-created call/webhook automations starting paused; the Play Data safety update.
 - Earlier open items: HANDOFF #6.
+
+### 2026-11-02 — Phone sync test 2: automation, finished trip, "Hesapta sakla" (HANDOFF #7 step 1)
+- **How I tested (USB, focus-gated taps, no code changes):** made an automation "Sync testi" (İnerken → Kronometre kur) in the app; started Halkalı → Mustafa Kemal from "Seyahat başlat" and finished it with `ACTION_TEST_ARRIVE`, then DURDUR on the alarm; read `shared_prefs/cloud_sync.xml` after each step. Android asked for Marmarotay's notification permission again when the trip started (granted). Note: tapping the saved-route card on the home screen starts that trip at once (Darıca → Yeşilyurt started by accident; I stopped it, a user stop isn't saved to history).
+- **Results:**
+  - **Automation:** pushed within the 3 s debounce; `automation:<uuid>` in `sent_hashes`, cursor moved to a new server record. **Pass.**
+  - **Finished trip:** `trip:t-<start>-<end>` in `sent_hashes`, cursor moved again. The automation fired on arrival (its stopwatch notification). **Pass.**
+  - **Off → "Hesapta sakla":** row shows Kapalı, prefs cleared (enabled false, epoch 0). On again: new epoch, but the cursor came back as the **same** record (`…6ae8f31f…`) and the three hashes were identical, so the server kept the copy and nothing was re-created. History still shows one trip (no duplicate from the pull). **Pass.**
+- **Bugs found (older, not sync):**
+  1. **Trip screen stays open after the trip ends:** after the final arrival and DURDUR, `JourneyTrackingActivity` still shows "MUSTAFA KEMAL, 55,3 km, 2 durak var" though the service stopped and `journey_state` is empty. The screen gets no updates while the alarm covers it, and `onResume` only checks for a new leg, not for an ended trip.
+  2. **TR history line:** `history_details_format` is `%1$s durak` in values-tr (and `%1$s stops` in values), but the adapter passes date, minutes and fare (EN: `%1$s • %2$d min • %3$s₺`), so Turkish shows "02 Kas 23:31 durak".
+- **Not tested:** a second account (sync must stay off for it); web against the real API (site not hosted).
+- **Phone left:** sync ON (new epoch), on Seyahat Geçmişim; the test automation "Sync testi" and the test trip stay (also on the server).
