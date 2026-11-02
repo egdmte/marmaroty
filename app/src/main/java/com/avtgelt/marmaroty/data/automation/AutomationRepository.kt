@@ -1,6 +1,7 @@
 package com.avtgelt.marmaroty.data.automation
 
 import android.content.Context
+import com.avtgelt.marmaroty.data.sync.CloudSync
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,7 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class AutomationRepository private constructor(context: Context) {
 
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val gson = Gson()
 
     private val _rules = MutableStateFlow<List<AutomationRule>>(emptyList())
@@ -37,6 +39,7 @@ class AutomationRepository private constructor(context: Context) {
     private fun saveRules(list: List<AutomationRule>) {
         _rules.value = list
         prefs.edit().putString(KEY_RULES, gson.toJson(list)).apply()
+        CloudSync.requestSync(appContext)
     }
 
     fun addOrUpdateRule(rule: AutomationRule) {

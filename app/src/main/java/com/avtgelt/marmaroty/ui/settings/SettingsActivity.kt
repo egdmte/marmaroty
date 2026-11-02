@@ -37,7 +37,11 @@ import com.avtgelt.marmaroty.ui.alarm.ArrivalAlarmSound
 import com.avtgelt.marmaroty.ui.auth.LoginActivity
 import com.avtgelt.marmaroty.ui.history.SavedJourneysActivity
 import com.avtgelt.marmaroty.ui.main.MainActivity
+import com.avtgelt.marmaroty.ui.main.DsDialog
 import com.avtgelt.marmaroty.ui.main.Motion
+import com.avtgelt.marmaroty.data.sync.CloudSync
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 /**
  * Settings (user's design, 2026-10-29). Rows show "Açık"/"Kapalı" and toggle on tap; the keys are
@@ -145,6 +149,7 @@ class SettingsActivity : BaseActivity() {
         linkRow(binding.cardLinks, R.string.stg_history, enabled = loggedIn) {
             startActivity(Intent(this, SavedJourneysActivity::class.java))
         }
+        syncRow(binding.cardLinks, enabled = loggedIn)
         linkRow(binding.cardLinks, R.string.stg_web, enabled = loggedIn) {
             Toast.makeText(this, R.string.stg_web_soon, Toast.LENGTH_SHORT).show()
         }
@@ -207,6 +212,50 @@ class SettingsActivity : BaseActivity() {
             }
         }
         toggleRows += value to read
+    }
+
+    /**
+     * "Cihazlar arası senkronizasyon   Açık/Kapalı" (CloudSync; user, 2026-11-02: a settings row,
+     * no new design). Turning it on first says what gets backed up; turning it off asks what
+     * happens to the copy in the account. Dimmed and inert without an account, like the links.
+     */
+    private fun syncRow(card: LinearLayout, enabled: Boolean) {
+        lateinit var value: TextView
+        val color = if (enabled) R.color.ds_settings_row else R.color.ds_text_quaternary
+        row(card, R.string.stg_sync, 40, color) {
+            value = addValue("", if (enabled) R.color.ds_text_primary else R.color.ds_text_quaternary)
+        }.apply {
+            isEnabled = enabled
+            if (enabled) setOnClickListener { if (CloudSync.isEnabled(context)) confirmSyncOff() else confirmSyncOn() }
+        }
+        toggleRows += value to { CloudSync.isEnabled(this) }
+    }
+
+    private fun confirmSyncOn() {
+        DsDialog(this)
+            .title(R.string.stg_sync_on_title)
+            .body(R.string.stg_sync_on_body)
+            .button(R.string.cancel)
+            .button(R.string.stg_sync_on_confirm, DsDialog.Style.PRIMARY) { changeSync(on = true) }
+            .show()
+    }
+
+    private fun confirmSyncOff() {
+        DsDialog(this)
+            .title(R.string.stg_sync_off_title)
+            .body(R.string.stg_sync_off_body)
+            .button(R.string.cancel)
+            .button(R.string.stg_sync_off_delete, DsDialog.Style.DANGER) { changeSync(on = false, deleteServerCopy = true) }
+            .button(R.string.stg_sync_off_keep, DsDialog.Style.PRIMARY) { changeSync(on = false) }
+            .show()
+    }
+
+    private fun changeSync(on: Boolean, deleteServerCopy: Boolean = false) {
+        lifecycleScope.launch {
+            val ok = CloudSync.setEnabled(this@SettingsActivity, on, deleteServerCopy)
+            renderValues()
+            if (!ok) DsDialog.notice(this@SettingsActivity, R.string.stg_sync_failed, warning = true)
+        }
     }
 
     private fun valueRow(card: LinearLayout, @StringRes label: Int, @ColorRes valueColor: Int, onClick: () -> Unit): TextView {

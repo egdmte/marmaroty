@@ -2,11 +2,14 @@ package com.avtgelt.marmaroty.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.avtgelt.marmaroty.data.sync.CloudSync
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.util.UUID
 
 class JourneyRepository(context: Context) {
+
+    private val appContext = context.applicationContext
 
     private val prefs: SharedPreferences = context.getSharedPreferences("saved_journeys", Context.MODE_PRIVATE)
     private val gson = Gson()
@@ -131,6 +134,16 @@ class JourneyRepository(context: Context) {
     private fun saveList(list: List<SavedJourney>) {
         val json = gson.toJson(list)
         prefs.edit().putString("journeys_json", json).apply()
+        CloudSync.requestSync(appContext)
+    }
+
+    /**
+     * A route from another device or the web (CloudSync): replaces the one with the same id or
+     * adds it, newest first. Not subject to the free limit: it's the user's own route elsewhere.
+     */
+    fun upsertFromSync(journey: SavedJourney) {
+        val list = getJourneys().filterNot { it.id == journey.id } + journey
+        saveList(list.sortedByDescending { it.timestamp })
     }
 
     fun mergeJourneys(remoteList: List<SavedJourney>) {

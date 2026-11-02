@@ -35,6 +35,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.avtgelt.marmaroty.ui.alarm.AlarmActivity
+import com.avtgelt.marmaroty.data.sync.CloudSync
 
 class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -731,6 +732,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         cityId = AppData.getCityIdByLineId(currentLineId)
                     )
                 )
+                CloudSync.requestSync(applicationContext)
             } catch (e: Exception) { e.printStackTrace() }
         }
     }

@@ -3216,3 +3216,30 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
     - corrupt JSON.
   - **Not deployed:** the user runs `setup-api.sh` on the VPS. Not tested against real Mongo.
 - **Next:** part 2 the app (two-way sync + the settings switch); part 3 the web dashboard; part 4 the privacy policy line + Play Data safety (user).
+
+### 2026-11-02 — Device sync, part 2: the app
+- **New `data/sync/CloudSync.kt`:**
+  - **Opt-in per account:** stored with the Avar user id that turned it on. Under another account it counts as off, so one person's data never lands in another's account.
+  - **Push:** each item's JSON is fingerprinted (SHA-256, first 12 bytes) when sent or received. A changed fingerprint = edited here; a remembered item that's gone = deleted here (tombstone). No repository has to track edits.
+  - **Pull:** pages after a stored cursor, applied locally.
+  - **Order:** normally push, then pull (the newer edit wins on the server). **A fresh start (just turned on, or a new epoch) pulls first.** Otherwise an old phone joining would date all its items "now" and overwrite newer edits from elsewhere (found while re-reading the code).
+  - **Server status:** checked on every sync. Off/erased elsewhere → off here too; a new epoch → resend everything.
+  - **Items:**
+    - automations = the `AutomationRule` JSON (id = rule id);
+    - routes = `SavedJourney` (id = its id);
+    - trips = completed `JourneyLog` rows without the local Room id (id = `t-<startTime>-<endTime>`).
+    - Remote items are checked (id matches, name/stations present) before they're stored.
+  - **Triggers** (debounced 3 s, serialised by a mutex): app opens (`MainActivity.onResume`), automations saved (`AutomationRepository.saveRules`), routes saved (`JourneyRepository.saveList`), trip finished (`JourneyService`). Writes made while applying remote changes don't trigger another sync.
+- **Other changes:**
+  - `JourneyDao`: `countAt` / `deleteAt` by start+end time. Queries only, no schema change.
+  - `JourneyRepository.upsertFromSync`: synced routes don't count against the free limit (they're the user's own).
+- **Settings:** a new row in the links card, "Cihazlar arası senkronizasyon   Açık/Kapalı" (dimmed without an account), using the existing row component (user: "reuse a settings row").
+  - **On:** a dialog says what gets backed up (automations, routes, trip history; visible on the user's phones and Marmarotay Web; can be turned off) → "Aç".
+  - **Off:** "Bu telefondaki verileriniz yerinde kalır. Avar hesabınızdaki kopya ne olsun?" → "Hesaptan sil" (danger) / "Hesapta sakla" (primary) / İptal.
+  - A failure shows a notice. Strings in TR/EN/default.
+- **Found:** the Bash tool's heredocs collapse `\`, so the first string script wrote bare apostrophes and the build failed. Fixed (`fix_apos.py`, written with the file tool). Write scripts that need backslashes with the Write tool, not heredocs.
+- **Verified:** `assembleDebug` + unit tests pass. **Not tested on the phone yet:** the server part isn't deployed (needs the user's `setup-api.sh`).
+- **Security notes:**
+  1. Only the signed-in account's own session can read or write its sync data.
+  2. **Open risk:** with web editing (part 3), anyone who gets the user's web session (or an XSS on the site) could plant an automation that runs on the phone, e.g. a call or webhook action. Proposal for the user: automations arriving from the web with call/webhook actions start paused until confirmed on the phone.
+  3. Trip history is movement data: the privacy policy and Play Data safety need updating before release (part 4).

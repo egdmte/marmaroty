@@ -1078,4 +1078,13 @@
     <string name="automa_t_planned_transfer_d">Arriving at the transfer you planned</string>
     <string name="automa_logic_error_title">Logic error</string>
     <string name="automa_logic_error_body">Your automation has a logic error and it may break this automation. Are you sure you want to save?</string>
+    <string name="stg_sync">Sync across devices</string>
+    <string name="stg_sync_on_title">Turn on sync</string>
+    <string name="stg_sync_on_body">Your automations, saved routes and trip history are backed up to your Avar account and appear on phones signed in to it and on Marmarotay Web. You can turn it off any time.</string>
+    <string name="stg_sync_on_confirm">Turn on</string>
+    <string name="stg_sync_off_title">Turn off sync</string>
+    <string name="stg_sync_off_body">The data on this phone stays. What should happen to the copy in your Avar account?</string>
+    <string name="stg_sync_off_keep">Keep in account</string>
+    <string name="stg_sync_off_delete">Delete from account</string>
+    <string name="stg_sync_failed">Couldn\'t change the sync setting. Check your connection and try again.</string>
 </resources>

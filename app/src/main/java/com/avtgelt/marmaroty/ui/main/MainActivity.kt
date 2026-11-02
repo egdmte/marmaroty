@@ -24,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import com.avtgelt.marmaroty.data.BillingRepository
 import com.avtgelt.marmaroty.data.automation.AutomationRepository
 import com.avtgelt.marmaroty.data.OnboardingStore
+import com.avtgelt.marmaroty.data.sync.CloudSync
 import com.avtgelt.marmaroty.ui.onboarding.IntroActivity
 import kotlinx.coroutines.launch
 
@@ -142,6 +143,7 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         refreshSubscriptionStatus()
+        CloudSync.requestSync(this)
     }
 
     private fun refreshSubscriptionStatus() {
