@@ -3442,3 +3442,7 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   2. **The header cloud icon is always "unsynced"** (`ic_cloud_unsynced`, static), even with sync on; a "synced" icon was already noted as missing (log line ~465). Reicon may have one.
   3. Web Otomasyonlar: after a pause, the card's "Son değişiklik" line updates only after a reload (minor).
 - **Next: the switch** (user): Cloudflare `avartech.net` (now two A records to Vercel), `www` and `chat` (CNAMEs to Vercel) → A 93.180.133.170, DNS only; then `sudo bash ~/avar-setup/setup-web.sh` again. Before it: the user's F-Droid SSS line. After it (me): API e-mail paths, the app's `LOGIN_URL`, the phone WebView check via the old login address, the privacy policy (no Vercel).
+
+### 2026-11-03 — Pushed both repos
+- **User:** "Push our changes while I wait for the dns."
+- **App** `redesign`: `025a6aa..d2d4711` (sync account-id fix `bbb6bd0` and the log entries up to the staging test). **Backend** `vps-migration`: `aa57e50..6033bf2` (setup-web.sh, pack-web.py, CORS for web-vps). The user's September website edits stay uncommitted. This entry itself is committed after the push.
