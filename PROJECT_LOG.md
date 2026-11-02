@@ -3164,3 +3164,55 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Deploy notes:**
   - don't upload `_build/` (node_modules), `dashboard.html`, the drafts, or `fonts/PPMori-*.otf`;
   - give `tailwind.css` / `marmarotay.css` / `auth-page.js` a cache rule or a version query, since browsers held a stale `marmarotay.css` for hours during testing.
+
+### 2026-11-02 — Device sync, part 1: server (backend `4327561`); one-time purchase fix committed (`4859ef8`)
+- **User (wiring the dashboard):**
+  - **Build sync now** (automations, saved routes, trips live only on the phone).
+  - **Web: full editing.** Needs the user's web editor design; asked for. Until then the web views, pauses and deletes.
+  - **Trips too**, opt-in.
+  - **Turning sync off asks** whether to delete or keep the server copy.
+  - **App:** one switch row on the existing settings screen.
+  - Other answers: **cancel the membership via the API** (confirm dialog); **family invite by e-mail field**; **hide controls without a backend** (İMDAT sensitivity/message, "Senkronize verileri sil" becomes real now).
+- **Found:** the intro already promises device sync ("verilerinizi başka bir telefona geçirebilir ya da iki farklı cihazdaki verileri eşleyebilirsiniz"), so the sync is two-way. The old Firestore `SyncManager` is dead code: nothing calls it.
+- **Backend commit `4859ef8`:** the one-time purchase fix (verified 2026-11-01, 22/22), committed on its own under the new auto-commit rule. The user's September site edits stay uncommitted.
+- **Backend commit `4327561` (`api/index.js`, +238):**
+  - `User.marmarotay_sync_enabled` (default **false**) and `marmarotay_sync_epoch`. The epoch changes when sync is turned on or erased, telling devices to resend everything.
+  - New collection `MarmarotaySyncItem`:
+    - one doc per user + kind (`automation` / `route` / `trip`) + `item_id`;
+    - `data_json` stored as text, so keys never act as Mongo operators;
+    - `deleted` tombstones;
+    - `updated_at` (client ms; the newest wins) and `changed_at` (server time, for paging);
+    - `device` label.
+  - **Endpoints under `/api/integrations/marmarotay/sync-data`:**
+
+    | Method | What it does |
+    |---|---|
+    | `GET /status` | on/off, epoch, live counts |
+    | `PATCH /status` | `{enabled, delete_server_copy}`: off keeps the copy (frozen, still readable) unless asked to erase |
+    | `DELETE` | erases + turns off |
+    | `GET` | paged with a `changed_at_id` cursor; no cursor = everything live; `kind` filter; 1000 per page |
+    | `POST` | batch ≤ 500; only while on (409 `sync_disabled`); atomic last-write-wins; equal or older → `stale` |
+  - **POST limits and rejections:**
+    - per kind: automation 200 × 32 KB, route 200 × 8 KB, trip 5000 × 4 KB;
+    - rejected with a reason: invalid id/kind, a time more than 1 day ahead, non-object data, too large, limit reached (also for a deleted item coming back);
+    - rate limit 300 / 10 min.
+  - Both account-deletion routes delete the synced items; `GET /users/me/export` includes them (`marmarotay_synced`).
+  - Scopes: `marmarotay:read` / `marmarotay:write`, which password and Google logins already get. CORS already allows PATCH/DELETE.
+- **Verified:**
+  - `node --check`.
+  - Scratchpad `sync_harness.cjs` runs the real sync block from `index.js` in a vm with an in-memory fake of the Mongo calls: **36/36 PASS**. Covered:
+    - default off;
+    - writes refused while off;
+    - epoch on enable;
+    - last-write-wins (older/equal stale, newer wins);
+    - tombstones (hidden from full reads, delivered by cursor);
+    - every rejection reason;
+    - `$where` keys stored as text;
+    - batch/empty limits, 429;
+    - limits incl. reviving a tombstone;
+    - cursor paging with identical timestamps;
+    - per-user isolation;
+    - off-keep (readable, frozen), off-delete, DELETE;
+    - corrupt JSON.
+  - **Not deployed:** the user runs `setup-api.sh` on the VPS. Not tested against real Mongo.
+- **Next:** part 2 the app (two-way sync + the settings switch); part 3 the web dashboard; part 4 the privacy policy line + Play Data safety (user).
