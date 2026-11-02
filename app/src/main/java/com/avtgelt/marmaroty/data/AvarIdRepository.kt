@@ -21,7 +21,7 @@ import java.net.URL
  *
  * Login itself no longer happens here at all — it happens inside
  * WebLoginActivity, which loads the real Marmarotay web login page
- * (the same one avartech.net/marmarotay/panel/giris.html uses) in a
+ * (the same one avartech.net/marmarotay/giris.html uses) in a
  * WebView. That page authenticates directly against /api/auth/login,
  * then hands the resulting token/user data back to the app via a
  * marmarotay://auth-success redirect that WebLoginActivity intercepts.

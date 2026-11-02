@@ -63,7 +63,7 @@ class WebLoginActivity : AppCompatActivity() {
     private val avarIdRepo by lazy { AvarIdRepository(applicationContext) }
 
     companion object {
-        private const val LOGIN_URL = "https://avartech.net/marmarotay/panel/giris.html?mobile=1"
+        private const val LOGIN_URL = "https://avartech.net/marmarotay/giris.html?mobile=1"
         /**
          * Speficy which linkt to allow to launch Webview instead of Chrome.
          * Launching Chrome disconnects Marmarotay, we want the login page
