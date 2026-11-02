@@ -3243,3 +3243,64 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   1. Only the signed-in account's own session can read or write its sync data.
   2. **Open risk:** with web editing (part 3), anyone who gets the user's web session (or an XSS on the site) could plant an automation that runs on the phone, e.g. a call or webhook action. Proposal for the user: automations arriving from the web with call/webhook actions start paused until confirmed on the phone.
   3. Trip history is movement data: the privacy policy and Play Data safety need updating before release (part 4).
+
+### 2026-11-02 — Device sync, part 3: the web dashboard wired (liblotchk/marmarotay, not deployed)
+- **New `session.js`, loaded by the 8 dashboard pages after `layout.js`:**
+  - **No session:** go to `giris.html?next=<page>`; the login's allowlist now also accepts the 8 dashboard page names.
+  - **A 401:** one refresh with the stored refresh token (serialised), then a retry; still 401 → login. `ownAuthErrors` exempts calls that use 401 for something else (account deletion's wrong password).
+  - Main content stays hidden (`html[data-auth=pending]`, in `marmarotay.css`) until the session is confirmed.
+  - Header avatar shows initials (letters only); the sidebar gets "Çıkış yap" (`POST /auth/logout`).
+  - **Helpers:**
+    - `syncItems(kind)` (paged), `syncStatus()`, `writeItems()` (device "Marmarotay Web");
+    - Turkish block labels from the app's strings, `describeAutomation()`, `when()`, `tripView()`;
+    - `ask()` / `notice()`: a dialog in the site's `dialog.dialog` style. Buttons resolve directly, because the hidden test browser never fires dialog `close` events.
+- **`layout.js`:** sidebar "Ana Sayfa" → `dashmain.html` (was the marketing `index.html`); `PLAY_URL` = the real Play listing (was `#`).
+- **Pages:**
+  - **dashmain:** newest 3 trips and 3 automations from sync; a phone that has synced shows as the installed device (its version isn't reported); the checklist uses that; `?demo` preview kept.
+  - **otomasyonlar:**
+    - list with filters;
+    - trigger/action chips from the app's labels;
+    - "Son değişiklik … · device";
+    - the switch writes back the whole rule with only `isEnabled` changed;
+    - Sil → confirm → tombstone;
+    - empty and sync-off states.
+    - "Yeni otomasyon" hidden: its old form doesn't match the app's block model, and full editing waits for the user's design.
+  - **yolculuklar:**
+    - stats: this month, total time, most common destination, all-time count ("Tetiklenen otomasyon" isn't recorded, so replaced);
+    - list grouped Bugün / Dün / Bu hafta / month;
+    - "Dışa aktar" = CSV with BOM, `;`-separated; cells starting `= + - @` get a `'` against formula injection.
+  - **kayitli-rotalar:**
+    - cards: stations (the full path only with extra stops), average time from synced trips on the same route, extra stops, line;
+    - Sil.
+    - "Yeni rota", "Düzenle" and "Telefona gönder" hidden (design / no backend).
+  - **aile-grubu:**
+    - real members (name, role, @handle; the station chip only when a member shares it);
+    - the owner can invite by **e-mail** (user's choice) and remove members; "Gruptan ayrıl" / "Grubu dağıt";
+    - "Aile grubu kur" when there's no group (403 → needs Plus);
+    - the Plus note only when live tracking is off.
+    - The İMDAT sensitivity/message/switch are hidden (no backend); the description and the 112 note stay.
+  - **bilgilerim:**
+    - profile from `/users/me`; plan from billing status;
+    - the "Google hesabı" row hidden (not reported by the API);
+    - the sync switch: on = an explanation dialog; off = "Hesaptan sil / Hesapta sakla / Vazgeç" (`PATCH /sync-data/status`); counts shown, incl. a kept copy;
+    - devices = active sessions (`/users/me/sessions`; device from the user agent: Android model, app vs browser), "bu cihaz" from the JWT `sid`, "Oturumu kapat".
+  - **uygulama-bilgisi:**
+    - latest v4.0 (`Session.APP_LATEST`, update per release); the synced device;
+    - live status of `/api/health` and the sync endpoint.
+    - The station DB version and the sample release notes are replaced by a Play link.
+  - **hesap-ayarlari** (the design's own dialogs):
+    - **Plan:** free / aylık / yıllık (next billing date, or "iptal edildi") / tek seferlik / Edu.
+    - **Cancel:** via `POST billing/cancel` (user's choice), with the design's refund warning and the real date.
+    - **Verilerimi indir:** `/users/me/export`, which now includes synced data.
+    - **Senkronize verileri sil:** `DELETE /sync-data` (also turns sync off; the dialog says so).
+    - **Hesabı sil:** "SİL" + a **password field added** (the API requires the password of password accounts; blank for Google-only); wrong password → "Şifre hatalı.", still signed in; success → tokens cleared → `index.html`.
+- **Tested in the browser pane** (localhost:3000, API stubbed from page load via a script on :3002; scratchpad `stub_api.js`):
+  - no session → login with `next`;
+  - all 8 pages with data;
+  - every write: pause, delete + cancel, the save-failed notice, route delete, invite ok/409, member remove, sync off-keep/on, session revoke, plan cancel, sync erase, account delete with a wrong/right password;
+  - names containing `<script>`, `<b>`, `<img onerror>` stay text everywhere;
+  - expired-token renewal;
+  - login back to `bilgilerim.html`; `bilgilerim.html.evil.test` → dashboard.
+  - Two checks sent requests with fake tokens to the real API (401s, harmless).
+  - **Not tested:** against the real API (the sync endpoints aren't deployed); the CSV/JSON downloads weren't clicked (they'd save a file).
+- **Security:** dynamic text is always `esc()` / `textContent`; deletes and the cancel ask first; account deletion needs the password; the CSV formula guard; tokens stay in localStorage as before (no third-party scripts on these pages).
