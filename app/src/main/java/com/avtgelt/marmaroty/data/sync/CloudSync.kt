@@ -2,6 +2,7 @@ package com.avtgelt.marmaroty.data.sync
 
 import android.content.Context
 import android.os.Build
+import android.util.Base64
 import android.util.Log
 import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.data.JourneyRepository
@@ -70,7 +71,21 @@ object CloudSync {
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun currentUserId(context: Context) = AvarIdRepository(context.applicationContext).getSavedUser()?.userId
+    /**
+     * The signed-in account's id, from the access token's "id" claim: the saved user JSON doesn't
+     * reliably carry "user_id" (found on the phone, 2026-11-02: it was empty, which would make
+     * every account look like the one that turned sync on). No id → sync counts as off.
+     */
+    private fun currentUserId(context: Context): String? {
+        val user = AvarIdRepository(context.applicationContext).getSavedUser() ?: return null
+        val fromToken = try {
+            val payload = user.accessToken.split(".")[1]
+            JSONObject(String(Base64.decode(payload, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP))).optString("id")
+        } catch (e: Exception) {
+            ""
+        }
+        return fromToken.ifBlank { user.userId }.takeIf { it.isNotBlank() }
+    }
 
     /** On for this phone and for the account signed in now. */
     fun isEnabled(context: Context): Boolean {

@@ -3372,3 +3372,34 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Cause (mine):** `setup-api.sh` installs from `~/avar-setup/api/` on the server, and I never copied the new `api/index.js` there before asking the user to run it. Pushing to GitHub doesn't reach the VPS.
 - My scp upload was refused by the auto-mode permission check, so the user uploads it: `scp C:\Users\Nitro\Desktop\backendisinside\api\index.js startech-vps:avar-setup/api/index.js`, then `sudo bash ~/avar-setup/setup-api.sh`. Expect a 401 from the URL above afterwards.
 - **"New interface doesn't show":** expected. The redesigned website (liblotchk/marmarotay) isn't hosted anywhere yet; avartech.net still serves the old site from the backend repo. Hosting it on the VPS is its own step. The app's sync row needs a new build installed on the phone.
+
+### 2026-11-02 — Device sync tested on the phone against the real API; account-id bug fixed
+- **API:** the user uploaded `api/index.js` and re-ran `setup-api.sh`; `GET /sync-data/status` without a token → 401 (live).
+- **Phone** (USB, debug build): the user signed in to the test account. I opened Marmarotay (announced), then Ayarlar → "Cihazlar arası senkronizasyon" (focus/package-gated taps).
+  - **On:**
+    - the "Senkronizasyonu aç" dialog → Aç;
+    - `cloud_sync` prefs got the server epoch and a cursor;
+    - the saved route was in `sent_hashes` (pushed, and pulled back with a server cursor).
+  - **Bug found:** the stored `user_id` was **empty**. `AvarIdRepository.getSavedUser().userId` reads `user_id` from the saved login JSON, which doesn't carry it. With both sides empty, every account would have matched, defeating the account-switch protection. **Fix:** `CloudSync.currentUserId` reads the access token's JWT `id` claim (falls back to the saved id; none → off). Rebuilt and reinstalled: the row correctly showed "Kapalı" (the old empty id no longer matches); on again → `user_id` = the real account id.
+  - **Off:** the dialog shows İptal / Hesaptan sil / Hesapta sakla. "Hesaptan sil" → `enabled=false`, state cleared, row "Kapalı".
+  - **On again:** a new epoch and a **new server record id** for the route (`6ae8cb53…` vs `6ae8caa7…`), which proves the erase happened and the upload was fresh.
+  - Left **on**, on the settings screen.
+- **Not tested yet:**
+  - automations and trips on the phone (the phone has one saved route, no automations);
+  - web → phone changes (the new site isn't hosted);
+  - "Hesapta sakla";
+  - signing in with a second account.
+- `assembleDebug` passes; committed, not pushed.
+
+### 2026-11-02 — HANDOFF #7: read this first after the compaction
+- **State:**
+  - The sync API is live on the VPS.
+  - The app's two-way sync works on the phone (on, off-delete, on).
+  - The web dashboard is wired but only local (`Downloads\Projects\liblotchk\marmarotay`, not hosted).
+  - Everything up to HANDOFF #6 is pushed; this fix + log are committed, not pushed.
+- **Deploy lesson:** an API change reaches the VPS only after copying `api/index.js` to `startech-vps:avar-setup/api/` (scp, compare sha256) **and then** `sudo bash ~/avar-setup/setup-api.sh`. Pushing to GitHub doesn't deploy the API. My scp was refused by the auto-mode check this time, so the user ran it.
+- **Next:**
+  1. Phone: one automation + one finished trip → check they sync; "Hesapta sakla".
+  2. Host the new site on the VPS (Caddy). Then the web against the real API: add its origin to `CORS_ALLOWED_ORIGINS` if it isn't avartech.net; point `SITE_URL` e-mail links and the app's `LOGIN_URL` at the new paths.
+  3. Waiting on the user: the web editor design; a decision on web-created call/webhook automations starting paused; the Play Data safety update.
+- Earlier open items: HANDOFF #6.
