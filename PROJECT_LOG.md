@@ -3366,3 +3366,9 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   - the four `res/raw/*.mp4` in the range are deletions (dead screens);
   - nothing over 2 MB added.
 - **Next:** the user runs `setup-api.sh`; then the phone end-to-end sync test (HANDOFF #6, step 3).
+
+### 2026-11-02 — setup-api.sh ran with the old code (my miss); the new site isn't hosted yet
+- **Check from outside:** `GET /api/integrations/marmarotay/sync-data/status` without a token → **404**. The new code would answer 401, so the VPS still runs the old API.
+- **Cause (mine):** `setup-api.sh` installs from `~/avar-setup/api/` on the server, and I never copied the new `api/index.js` there before asking the user to run it. Pushing to GitHub doesn't reach the VPS.
+- My scp upload was refused by the auto-mode permission check, so the user uploads it: `scp C:\Users\Nitro\Desktop\backendisinside\api\index.js startech-vps:avar-setup/api/index.js`, then `sudo bash ~/avar-setup/setup-api.sh`. Expect a 401 from the URL above afterwards.
+- **"New interface doesn't show":** expected. The redesigned website (liblotchk/marmarotay) isn't hosted anywhere yet; avartech.net still serves the old site from the backend repo. Hosting it on the VPS is its own step. The app's sync row needs a new build installed on the phone.
