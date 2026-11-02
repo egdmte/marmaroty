@@ -3356,3 +3356,13 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   - İETT;
   - free route limit 5 (user);
   - untested trip paths (next leg with the alarm off, restart between legs, Otomatik bul + transfers, PAUSE_MEDIA).
+
+### 2026-11-02 — Pushed both repos (user: "Push for me and I'll run setup_api")
+- **Backend:** `vps-migration` `c270cbb..aa57e50` (one-time purchase fix, sync endpoints, policy Revizyon 3). Vercel builds the website from GitHub, so the Revizyon 3 policy goes live there. The API itself runs on the VPS and is updated by the user's `setup-api.sh`. The user's September site edits stay uncommitted (not pushed).
+- **App:** `redesign` `67f2753..3f68a49`: 19 commits, the user's earlier unpushed ones from Oct 29 onward included.
+- **Checked before pushing:**
+  - no keys, keystores, `.env`, service-account or `local.properties` files;
+  - the `storePassword` / `keyPassword` lines only read `keystore.properties`;
+  - the four `res/raw/*.mp4` in the range are deletions (dead screens);
+  - nothing over 2 MB added.
+- **Next:** the user runs `setup-api.sh`; then the phone end-to-end sync test (HANDOFF #6, step 3).
