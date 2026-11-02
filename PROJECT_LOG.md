@@ -3020,3 +3020,8 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   10. Website redesign: semi-designed, ask for it.
   11. Untested on the phone: next leg when the alarm is off, a restart between legs, Otomatik bul + transfers, PAUSE_MEDIA.
   12. Earlier: the user runs `setup-api.sh` for the one-time purchase fix; commit backend `api/index.js` (now auto-commit); check the Data safety form.
+
+### 2026-11-02 — Sign-in on the phone stays the user's (adds to the entry above)
+- **User:** the phone's Marmarotay has a throwaway avartech.net account (not a real mailbox, not their main password), with the password saved.
+- **Decision:** I still don't sign in myself. avartech.net is the production server, and my safety rules only let me sign in on a local or staging host. The user taps through sign-in when a test needs it. I keep the session alive by not wiping Marmarotay's data while signed-in tests are pending, and I say so first when a wipe is needed.
+- **Option for later:** a staging host (e.g. `staging.avartech.net` pointing at a test copy of the API) would let me sign in with test accounts myself.
