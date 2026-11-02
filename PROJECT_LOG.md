@@ -3469,3 +3469,6 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   3. Web: "Son değişiklik" updates only on reload; editor design for "Yeni otomasyon / Yeni rota / Düzenle"; decision on web-created call/webhook automations starting paused.
   4. Server: `lot.avartech.net` backend missing (502); no CSP on the site yet.
   5. Earlier items: HANDOFF #6.
+
+### 2026-11-03 — Deployed: e-mail links and policy Revizyon 4 live
+- User ran `setup-api.sh` (API up, new e-mail links) and `setup-web.sh` (all four hostnames 200/301 as expected, web-vps back). From outside: both policy copies show Revizyon 4, no "Vercel" left; `/api/health` ok.
