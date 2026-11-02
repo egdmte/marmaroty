@@ -3074,3 +3074,70 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   2. hosting on the VPS;
   3. the app's `LOGIN_URL` (`WebLoginActivity`) pointing at the new address;
   4. a check on the phone's WebView.
+
+### 2026-11-02 — New website: the five pages the login links to, plus shared `auth-page.js`
+- **User:** "Yes, same style" (build the pages the new login links to, in the login's design).
+- **Where:** `C:\Users\Nitro\Downloads\Projects\liblotchk\marmarotay\` (untracked in liblotchk; nothing deployed).
+- **New shared script `auth-page.js`:**
+  - the colour-field shader, moved out of `giris.html`;
+  - the icon tile with tones (blue / emerald / amber / rose, as in the UI kit);
+  - heading and panel switching;
+  - the error box (text only), busy buttons and `api()`;
+  - Turkish spellings for the API's ASCII Turkish messages ("Davet bulunamadi" → "Davet bulunamadı"); unknown server text is never shown;
+  - `completeLogin` (app bridge or web session);
+  - the shared 2FA step `codeStep`.
+  - `marmarotay.css` got `.spinner` and the `.is-app [data-web-only]` rule.
+- **`giris.html`:** refactored onto it (same behaviour, re-tested).
+- **New pages** (logic ported from the live `panel/` versions):
+  - `sifremi-unuttum.html`:
+    - e-mail → `/auth/forgot-password`;
+    - the same "check your e-mail" answer whether or not the account exists;
+    - 429 handled.
+  - `sifre-sifirla.html` (the reset e-mail's link):
+    - min 8 characters + match check → `/auth/reset-password`;
+    - missing/expired link → "Bağlantı geçersiz" with "Yeni bağlantı iste";
+    - success → "Şifreniz güncellendi", then to login after 2.5 s;
+    - **new:** the token is taken off the address bar on load (`history.replaceState`), so it doesn't stay in history or screenshots.
+  - `google-baglama.html`:
+    - the user's September wording ("Google hesabınızla giriş yapın" + their text);
+    - Google's sign-in popup via the Firebase SDK (loaded from gstatic only on click, as before) → `/auth/google/check`, with 2FA;
+    - a blocked popup gets its own message; closing the popup isn't an error.
+  - `aile-davet.html`:
+    - invite preview, then accept (signed in) or "Giriş yap ve devam et" (→ `giris.html?next=…`, which comes back);
+    - "Reddet";
+    - an expired session on accept → back to login with the invite;
+    - joined → "Aile grubuma git" (`aile-grubu.html`).
+  - `acil-durum-davet.html`:
+    - in amber (the UI kit's alarm colour);
+    - the inviter's name/handle in the text, with the same accept / login / expired-session flow;
+    - "Vazgeç" (the API has no decline);
+    - accepted → "Uygulamayı indir".
+- **Fixed on the way (also a live-site bug):** in the app's login WebView (`?mobile=1`), "Şifremi unuttum" and "Google ile…" dropped `?mobile=1`. Coming back to the login then saved a web session inside the WebView instead of calling the app bridge. Links between these pages now keep `?mobile=1` (`data-keep-app`).
+- **Tested in the browser pane** on `localhost:3000`. That's a no-cache server (scratchpad `nocache_server.py`), because the browser kept a stale `marmarotay.css` on `:5173`; `:3000` is in the API's CORS list. API answers were stubbed (also from page load), except one real read-only invite lookup with a made-up token.
+  - **Login:** wrong password; 2FA; back; app bridge; links keep `?mobile=1`.
+  - **Forgot password:** empty field, 429, sent state, app mode hides the header/footer links.
+  - **Reset:**
+    - no token, short password, mismatch, server min-8, expired link, success + redirect;
+    - token gone from the address bar.
+  - **Family invite:**
+    - real API "not found" → "Davet bulunamadı.";
+    - no token;
+    - signed out → login link with `next`;
+    - a handle `<img onerror>` stays text;
+    - signed in: 409 "Bu aile grubu dolu.", then joined (request carries the Bearer token + invite token);
+    - decline with the network down still confirms.
+  - **Emergency invite:**
+    - a name with `<b>` stays text;
+    - "Kendinizi…" message mapped;
+    - accepted;
+    - 401 → token cleared, back to `giris.html?next=acil-durum-davet.html?token=…`.
+  - **Google:** client-config failure → error, button restored, app mode.
+  - **Layout:** 375 px without horizontal scroll.
+  - Test tokens were removed from localStorage.
+- **Security sweep:** the only `innerHTML` is the static icon paths. Outside hosts: `api.avartech.net`, `cdn.tailwindcss.com` (to replace with a built CSS before going live), `www.gstatic.com` (Firebase, Google page only, on click), and the Play link (`noopener`). Every page has `noindex` and `no-referrer`.
+- **Not tested:** the real Google popup, and real accounts (no sign-in by me). Google's popup may not work inside the app's WebView; that was already true of the live page.
+- **Still before go-live:**
+  1. built CSS instead of the Tailwind CDN;
+  2. hosting on the VPS, with the API's `SITE_URL` e-mail links and the app's `LOGIN_URL` pointed at the new paths. The e-mails now link to `/marmarotay/panel/…`, the new pages sit at the site root;
+  3. the pages after login (`dashmain` etc.) actually using the session;
+  4. a phone WebView check.
