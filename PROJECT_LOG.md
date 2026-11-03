@@ -3529,3 +3529,10 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **User:** "Can you remove these please, it makes the design sloppy… Since it repeats the main heading a second time." (screenshot: "HESAP BAĞLAMA" above "Google hesabınızla giriş yapın").
 - **Change (liblotchk, untracked):** the `#eyebrow` label removed from all six account pages (giris, sifremi-unuttum, sifre-sifirla, google-baglama, aile-davet, acil-durum-davet) and from `auth-page.js` (tone colour, `setHeading`, the 2FA step's "İki adımlı doğrulama") and the two page scripts that set it. The heading block is a flex column, so the heading simply moves up under the icon tile; nothing to re-space. Note: on the login page the label was "Sıradaki istasyon: profiliniz" (not a repeat); removed for consistency, can come back.
 - **Checked:** packed (obfuscated) and served under the policy locally: Google page and login page clean, no console errors. Archives uploaded (sha256 `73e7447…` / `c426638…` match). **Deploy waits for the user's OK** (`avar-setup-web`).
+
+### 2026-11-03 — Label removal deployed; F-Droid build decisions
+- **Deploy (user: "Yes, deploy"):** `sudo -n /usr/local/sbin/avar-setup-web`; live `giris`, `google-baglama`, `sifremi-unuttum`, `aile-davet`: no `#eyebrow`, policy header present.
+- **F-Droid ("foss") build, user's answers:**
+  1. **Marmarotay+:** no buying in the app (paywall hidden); a plan already on the Avar account (bought on Play, or Edu) keeps its Plus features; everyone else gets the free features.
+  2. **Station reports and feedback:** hidden in the F-Droid build for now; later both move to our own API for both builds ("Move them later").
+  3. **Package name:** separate, `com.avtgelt.marmaroty.foss` (both can be installed side by side; separate data).
