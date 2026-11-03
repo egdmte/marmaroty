@@ -3558,3 +3558,16 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 
 ### 2026-11-03 — Pushed both repos
 - User: "Yes, push". App `redesign` `d2d4711..e725bcb` (16 commits: trip/history/cloud fixes, logic-error marking, R8 obfuscation, play/fdroid flavours, logs up to HANDOFF #9). Backend `vps-migration` `6033bf2..71498b7` (5 commits: apex certificate fix script, setup-web.sh DNS-cache fix, e-mail links + policy Revizyon 4, deploy-access installer, CSP + obfuscation). The user's September website edits stay uncommitted. This entry is committed after the push.
+
+### 2026-11-03 — Phone test: F-Droid build and the obfuscated Play release
+- **Setup:** the phone had the **Play Store** copy (installer `com.android.vending`, Google's signing key), so my Play release couldn't update it. The F-Droid debug build (`…marmaroty.foss`) was installed next to it; later, with the user's OK ("Yes, uninstall it"), the Play Store copy was uninstalled and my obfuscated Play release (`app-play-release.apk`, upload key) installed. `phone.ps1` now takes `$PKG` (the build under test) and matches the exact package in focus and nodes.
+- **F-Droid debug (all pass):**
+  - **Trip panel closes at the trip's end:** full-screen alarm on → after DURDUR the home screen, not the stale panel; alarm off → the panel closed by itself within a second of the (test) arrival. `pref_alarm_mode` restored to on.
+  - **Logic error:** "Şu istasyonda Halkalı Ve Şu istasyonda Florya → Kronometre kur" → Kaydet: dialog with the new sentence; both station steps red, "Ve" and the action not; changing Florya to Halkalı cleared the red and Kaydet saved without a warning.
+  - **Settings:** no "Verileriniz" section; "Sürüm 4.0-foss"; "F-Droid versiyonu (sanitize)".
+  - **Location without Google:** the trip showed a real distance ("55,3 km") from Android's own providers; "Otomatik bul" found a start station (~15 s).
+  - **After the user signed in (web login bridge works in this build):** sync on → cursor advanced; history line "03 Kas 20:10 • 0 dk • 15,00 TL" (the 02 Kas trip came from the account); header cloud = closed "synced" icon; Aile Takibi → "Marmarotay+'ı Gör" → the F-Droid notice, Tamam returns.
+- **Obfuscated Play release (R8):** intro, login bridge (greeting "Ege"), sync on → all 3 trips, 3 automations ("Mantik testi" made in the F-Droid app included) and the saved route Darıca → Yeşilyurt came back (Gson field names intact); automation "J" opens in the editor with its settings; the paywall loads Play Billing products ("1 ay ücretsiz, ardından TRY 41.99/ay", "TRY 539.99/yıl"; nothing bought). Crash buffer empty for the whole run.
+- **Found:** the station-report sheet is unreachable in the current app (`JourneyAdapter`, its only opener, isn't used since the trip panel redesign), so reports couldn't be tested; dead UI, not new.
+- **Not tested:** a trip's end in the release build (the test arrival is debug-only; shared code tested on F-Droid debug); the obfuscated F-Droid release.
+- **Phone left:** Play release (side-loaded, upload key) signed in, sync on, on Aile Takibi; F-Droid debug app installed next to it, signed in, sync on. To go back to the Play Store copy the side-loaded one must be uninstalled first (different signature).
