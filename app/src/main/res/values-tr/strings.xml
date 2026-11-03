@@ -362,7 +362,7 @@ Bindiğin durağı otomatik tanı</string>
     <string name="greeting_evening">İyi akşamlar!</string>
     <string name="greeting_morning">Günaydın!</string>
     <string name="greeting_night">İyi geceler!</string>
-    <string name="history_details_format">%1$s durak</string>
+    <string name="history_details_format">%1$s • %2$d dk • %3$s TL</string>
     <string name="history_route_format">%1$s - %2$s</string>
     <string name="icon_brain">🧠</string>
     <string name="icon_daily">📅</string>

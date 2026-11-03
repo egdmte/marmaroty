@@ -3472,3 +3472,14 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 
 ### 2026-11-03 — Deployed: e-mail links and policy Revizyon 4 live
 - User ran `setup-api.sh` (API up, new e-mail links) and `setup-web.sh` (all four hostnames 200/301 as expected, web-vps back). From outside: both policy copies show Revizyon 4, no "Vercel" left; `/api/health` ok.
+
+### 2026-11-03 — Three app fixes: trip screen closes when the trip ends, TR history line, sync cloud icon
+- **User:** "Yes please. My phone will be unavailable so do it in the app" (group 1 of the open items).
+- **Trip screen stayed open after the trip ended** (`JourneyTrackingActivity`, `JourneyService`, `JourneyWidget`):
+  - `finishTrip()` sends `ACTION_JOURNEY_UPDATE` with the new `EXTRA_TRIP_ENDED` (package-only); the trip panel closes (same close animation as "Seyahati durdur") when it is in front (full-screen alarm off).
+  - When the arrival alarm covered the panel (no updates while paused), `onResume` closes it if the service's saved state is gone. Skipped on the first resume after opening, when a fresh trip's service may not have saved its state yet.
+  - The home-screen widget, which also receives the update, goes back to its idle look instead of the finished trip's last station.
+- **TR history line:** `history_details_format` was `%1$s durak` (TR) / `%1$s stops` (default) since July, though the adapter passes date, minutes and fare: now `%1$s • %2$d dk • %3$s TL` (TR writes prices as "TL") and the default matches EN (`%1$s • %2$d min • %3$s₺`). values-tr CRLF kept.
+- **Header cloud:** new `ic_cloud_synced` = the user's `ic_cloud_unsynced` (Figma 515:314) without the slash, the two cut arcs closed on their own circles; same 14dp, stroke 1, #7D7D7D (previewed enlarged and at size in the in-app browser). `bindHomeHeader` sets it from `CloudSync.isEnabled()` on every resume (Settings can change sync while the tab waits underneath).
+- **Verification:** `assembleDebug` passes; unit tests 15/15. **Not tested on a device:** the phone is unavailable and no emulator exists (`emulator -list-avds` empty). To check later: a test trip ended with `ACTION_TEST_ARRIVE` with alarm mode on and off (panel closes, widget idle), the history line in TR, the cloud after turning sync on/off in Settings.
+- **Security:** the new update is package-only; the trip panel's receiver isn't exported. The widget receiver is exported as before: another app could at most reset the widget (it could already fill it with fake text).

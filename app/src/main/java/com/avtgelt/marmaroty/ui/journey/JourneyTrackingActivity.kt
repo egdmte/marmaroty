@@ -60,10 +60,15 @@ class JourneyTrackingActivity : BaseActivity() {
     private var nextIndex = 1
     private var wrongDirection = false
     private var stopping = false
+    private var resumedBefore = false
 
     private val updateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action != JourneyService.ACTION_JOURNEY_UPDATE) return
+            if (intent.getBooleanExtra(JourneyService.EXTRA_TRIP_ENDED, false)) {
+                finish()
+                return
+            }
             if (intent.getBooleanExtra(JourneyService.EXTRA_LEG_CHANGED, false)) {
                 showNewLeg()
                 return
@@ -134,6 +139,13 @@ class JourneyTrackingActivity : BaseActivity() {
         // The next leg may have started while the alarm covered this screen (no updates then)
         val state = getSharedPreferences("journey_state", Context.MODE_PRIVATE)
         val savedStart = state.getString("start_station", null)
+        // Or the trip ended then: the service clears its saved state. Not on the first resume,
+        // when a fresh trip's service may not have saved it yet.
+        if (resumedBefore && savedStart == null) {
+            finish()
+            return
+        }
+        resumedBefore = true
         if (route.isNotEmpty() && savedStart != null && !savedStart.equals(route.first().name, ignoreCase = true)) showNewLeg()
     }
 

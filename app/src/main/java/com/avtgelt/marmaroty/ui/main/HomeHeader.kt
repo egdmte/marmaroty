@@ -3,12 +3,16 @@ package com.avtgelt.marmaroty.ui.main
 import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.fragment.findNavController
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.sync.CloudSync
 import com.avtgelt.marmaroty.ui.settings.SettingsActivity
 
 /**
@@ -33,4 +37,15 @@ fun Fragment.bindHomeHeader(root: View, header: View) {
     header.findViewById<View>(R.id.btnSettings).setOnClickListener {
         startActivity(Intent(requireContext(), SettingsActivity::class.java))
     }
+
+    // The cloud shows whether device sync is on. Settings can turn it on or off while this
+    // screen waits underneath, so it is read again on every resume.
+    val syncIcon = header.findViewById<ImageView>(R.id.ivHeaderSync)
+    viewLifecycleOwner.lifecycle.addObserver(LifecycleEventObserver { _, event ->
+        if (event == Lifecycle.Event.ON_RESUME) {
+            syncIcon.setImageResource(
+                if (CloudSync.isEnabled(requireContext())) R.drawable.ic_cloud_synced else R.drawable.ic_cloud_unsynced
+            )
+        }
+    })
 }

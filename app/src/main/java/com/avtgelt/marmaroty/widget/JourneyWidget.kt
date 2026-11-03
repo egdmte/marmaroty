@@ -25,6 +25,13 @@ class JourneyWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
 
         if (intent.action == JourneyService.ACTION_JOURNEY_UPDATE) {
+            if (intent.getBooleanExtra(JourneyService.EXTRA_TRIP_ENDED, false)) {
+                // Back to the idle widget instead of the last station of a finished trip
+                val manager = AppWidgetManager.getInstance(context)
+                manager.getAppWidgetIds(ComponentName(context, JourneyWidget::class.java))
+                    .forEach { updateAppWidget(context, manager, it) }
+                return
+            }
             val currentStation = intent.getStringExtra(JourneyService.EXTRA_CURRENT_STATION) ?: "-"
             val nextStation = intent.getStringExtra(JourneyService.EXTRA_NEXT_STATION) ?: "-"
             val distance = intent.getFloatExtra(JourneyService.EXTRA_REMAINING_DISTANCE, 0f)

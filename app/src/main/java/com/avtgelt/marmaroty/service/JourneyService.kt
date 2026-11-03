@@ -79,6 +79,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         const val ACTION_NEXT_LEG = "com.avtgelt.marmaroty.ACTION_NEXT_LEG"
         /** On ACTION_JOURNEY_UPDATE: a new leg started; the trip panel reloads the route. */
         const val EXTRA_LEG_CHANGED = "extra_leg_changed"
+        /** On ACTION_JOURNEY_UPDATE: the trip is over; the trip panel closes. */
+        const val EXTRA_TRIP_ENDED = "extra_trip_ended"
         /** The stop / arrival alert (the alarm one is ongoing): AlarmActivity clears it when dismissed. */
         const val STOP_ALERT_NOTIFICATION_ID = 2
         private const val KEY_NEXT_LEGS = "next_legs"
@@ -570,6 +572,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         geofencingClient.removeGeofences(geofencePendingIntent)
         tripEnded = true
         clearState()
+        sendBroadcast(Intent(ACTION_JOURNEY_UPDATE).putExtra(EXTRA_TRIP_ENDED, true).setPackage(packageName))
         stopLocationUpdates()
         if (playEndChime) voiceManager.playTripEnd()
         // Stopping right away released the queue, cutting the final announcement after a
