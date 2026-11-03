@@ -968,7 +968,9 @@
     <string name="automa_t_planned_transfer">When I transfer</string>
     <string name="automa_t_planned_transfer_d">Arriving at the transfer you planned</string>
     <string name="automa_logic_error_title">Logic error</string>
-    <string name="automa_logic_error_body">Your automation has a logic error and it may break this automation. Are you sure you want to save?</string>
+    <string name="automa_logic_error_body">Your automation has a logic error and it may break this automation. %1$s Are you sure you want to save?</string>
+    <string name="automa_logic_error_where">The steps shown in red can never happen together.</string>
+    <string name="automa_logic_error_where_one">The step shown in red can never happen together with the other steps.</string>
     <string name="stg_sync">Sync across devices</string>
     <string name="stg_sync_on_title">Turn on sync</string>
     <string name="stg_sync_on_body">Your automations, saved routes and trip history are backed up to your Avar account and appear on phones signed in to it and on Marmarotay Web. You can turn it off any time.</string>

@@ -1050,7 +1050,9 @@ Bindiğin durağı otomatik tanı</string>
     <string name="automa_t_planned_transfer">Aktarma yaptığımda</string>
     <string name="automa_t_planned_transfer_d">Planladığınız aktarma istasyonuna varınca</string>
     <string name="automa_logic_error_title">Mantık hatası</string>
-    <string name="automa_logic_error_body">Otomasyonunuzda bir mantık hatası var ve bu, otomasyonu bozabilir. Kaydetmek istediğinize emin misiniz?</string>
+    <string name="automa_logic_error_body">Otomasyonunuzda bir mantık hatası var ve bu, otomasyonu bozabilir. %1$s Kaydetmek istediğinize emin misiniz?</string>
+    <string name="automa_logic_error_where">Kırmızıyla gösterilen adımlar birlikte hiçbir zaman gerçekleşemez.</string>
+    <string name="automa_logic_error_where_one">Kırmızıyla gösterilen adım, diğer adımlarla birlikte hiçbir zaman gerçekleşemez.</string>
     <string name="stg_sync">Cihazlar arası senkronizasyon</string>
     <string name="stg_sync_on_title">Senkronizasyonu aç</string>
     <string name="stg_sync_on_body">Otomasyonlarınız, kayıtlı rotalarınız ve yolculuk geçmişiniz Avar hesabınıza yedeklenir; bu hesapla giriş yaptığınız telefonlarda ve Marmarotay Web\'de görünür. İstediğiniz zaman kapatabilirsiniz.</string>

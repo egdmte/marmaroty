@@ -179,6 +179,25 @@ class AutomationEvaluatorTest {
         assertTrue(ok(trigger("PLANNED_TRANSFER"), logic("AND"), trigger("STOPS_LEFT", "value" to "0")))
     }
 
+    @Test fun whereTheLogicErrorIs() {
+        val atYenikapi = trigger("AT_STATION", "stopId" to "TR_IST_MRM_YKP")
+        fun where(vararg steps: AutomationStep) = AutomationEvaluator.conflictingTriggers(steps.toList() + alarm)
+        // No error: nothing marked
+        assertEquals(emptyList<Int>(), where(atSirkeci, logic("OR"), atYenikapi))
+        // A clash: both sides
+        assertEquals(listOf(0, 2), where(atSirkeci, logic("AND"), atYenikapi))
+        // The clash among fine triggers: only its two sides, not the moving-train one
+        assertEquals(listOf(2, 4), where(trigger("SPEED_ABOVE", "value" to "40"), logic("AND"), trigger("ON_BOARDING"),
+            logic("AND"), trigger("ON_EXIT")))
+        // Three stations joined by Ve: no single removal helps; it breaks at the second
+        assertEquals(listOf(2), where(atSirkeci, logic("AND"), atYenikapi, logic("AND"),
+            trigger("AT_STATION", "stopId" to "TR_IST_MRM_USK")))
+        // "X Değilse X": either side alone is fine, so both are marked
+        assertEquals(listOf(0, 2), where(atSirkeci, logic("NOT"), atSirkeci))
+        // Actions after the triggers don't count
+        assertEquals(listOf(0, 2), where(atSirkeci, logic("AND"), atYenikapi, logic("AND"), action("STOPWATCH")))
+    }
+
     @Test fun placeholdersInText() {
         val values = AutomationText.Values(stopsLeft = 3, station = "Yenikapı", destination = "Gebze", time = "08:15")
         assertEquals("3 durak kaldı, şu an Yenikapı", AutomationText.fill("{kalan_durak} durak kaldı, şu an {istasyon}", values))

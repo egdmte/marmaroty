@@ -149,6 +149,31 @@ object AutomationEvaluator {
         return false
     }
 
+    /**
+     * Where a logic error is ([canEverHold] false), as indices into [steps], for the editor to mark
+     * (user, 2026-11-01: "there might be 50 items in an automation"). First the triggers whose
+     * removal alone makes the rest possible: usually both sides of a clash, like two stations
+     * joined by Ve. When no single one does, the trigger from which every longer start of the
+     * chain stays impossible (connectors read left to right). Empty when there is no error.
+     */
+    fun conflictingTriggers(steps: List<AutomationStep>): List<Int> {
+        val chain = steps.takeWhile { it.kind != StepKind.ACTION }
+        if (canEverHold(chain)) return emptyList()
+        val triggers = chain.indices.filter { chain[it].kind == StepKind.TRIGGER }
+
+        // A trigger leaves with the connector that joins it (the one before it, or after the first)
+        fun without(i: Int): List<AutomationStep> {
+            val joint = if (chain.getOrNull(i - 1)?.kind == StepKind.LOGIC) i - 1
+            else if (chain.getOrNull(i + 1)?.kind == StepKind.LOGIC) i + 1 else null
+            return chain.filterIndexed { j, _ -> j != i && j != joint }
+        }
+        val single = triggers.filter { canEverHold(without(it)) }
+        if (single.isNotEmpty()) return single
+
+        val possible = triggers.map { canEverHold(chain.subList(0, it + 1)) }
+        return listOfNotNull(triggers.getOrNull(possible.lastIndexOf(true) + 1))
+    }
+
     private const val OTHER_STOP = "__other__"
     private const val UNCOUNTED = 99
 

@@ -20,6 +20,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.core.widget.ImageViewCompat
+import androidx.lifecycle.lifecycleScope
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.automation.AutomationChain
@@ -39,6 +40,9 @@ import androidx.core.animation.doOnEnd
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Automation editor (user's screenshots "Otomasyon düzenleniyor"). Works like "Nereye?":
@@ -72,6 +76,10 @@ class AutomationEditorActivity : BaseActivity() {
     private var existing: AutomationRule? = null
     private var steps: List<AutomationStep> = emptyList()
     private var saving = false
+    private var checking = false
+    // Where the logic error found on Kaydet is: those triggers show red until the steps change
+    private var conflicts: Set<Int> = emptySet()
+    private var conflictsFor: List<AutomationStep>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -160,6 +168,7 @@ class AutomationEditorActivity : BaseActivity() {
     // ---------------------------------------------------------------- rendering
 
     private fun render() {
+        if (steps != conflictsFor) conflicts = emptySet()
         val container = binding.stepsContainer
         container.removeAllViews()
         container.isVisible = steps.isNotEmpty()
@@ -181,12 +190,15 @@ class AutomationEditorActivity : BaseActivity() {
             }
         )
         setSaveEnabled(AutomationChain.isComplete(steps) && steps.none { AutomationBlocks.isMissingSetting(it) })
-        shownMissing = steps.map { AutomationBlocks.isMissingSetting(it) }
+        shownAlert = steps.mapIndexed { i, step -> isAlert(i, step) }
     }
 
     // What the screen showed last, so only changes animate (render() rebuilds every row)
     private var shownSaveEnabled: Boolean? = null
-    private var shownMissing: List<Boolean>? = null
+    private var shownAlert: List<Boolean>? = null
+
+    /** Red: a setting is missing, or the step is part of the logic error found on Kaydet. */
+    private fun isAlert(index: Int, step: AutomationStep) = AutomationBlocks.isMissingSetting(step) || index in conflicts
 
     /** Kaydet's colours blend between disabled and enabled on the selection curve (user spec 2026-10-29). */
     private fun setSaveEnabled(enabled: Boolean) {
@@ -227,8 +239,8 @@ class AutomationEditorActivity : BaseActivity() {
             info.setting == BlockSetting.NONE -> getString(info.description)
             else -> settingText(info.setting, step)
         }
-        // Red while a setting is missing. A step that turns red or back (same place as before)
-        // blends its colours on the selection curve (user spec 2026-10-29)
+        // Red while a setting is missing or the step is part of a logic error. A step that turns
+        // red or back (same place as before) blends its colours on the selection curve (user spec 2026-10-29)
         val circle = intArrayOf(color(R.color.ds_circle), color(R.color.ds_alert_circle))
         val title = intArrayOf(color(R.color.ds_text_body), color(R.color.ds_alert_text))
         val subtitle = intArrayOf(color(R.color.ds_text_hint), color(R.color.ds_alert_text_sub))
@@ -239,8 +251,8 @@ class AutomationEditorActivity : BaseActivity() {
             row.tvSubtitle.setTextColor(Motion.lerpColor(subtitle[from], subtitle[to], f))
             ImageViewCompat.setImageTintList(row.ivArrow, ColorStateList.valueOf(Motion.lerpColor(arrow[from], arrow[to], f)))
         }
-        val now = if (missing) 1 else 0
-        val was = shownMissing?.getOrNull(index)?.let { if (it) 1 else 0 }
+        val now = if (isAlert(index, step)) 1 else 0
+        val was = shownAlert?.getOrNull(index)?.let { if (it) 1 else 0 }
         if (was != null && was != now) {
             paint(was, was, 1f)
             Motion.animator(row.root, R.interpolator.ds_selection, R.integer.ds_motion_selection) { paint(was, now, it) }.start()
@@ -276,7 +288,7 @@ class AutomationEditorActivity : BaseActivity() {
             val newSteps = kept.map { steps[it] }
             ListMotion.removeRows(rows, steps.indices.toSet() - kept.toSet(), listOf(binding.btnAdd), boxShift) {
                 steps = newSteps
-                shownMissing = null // the rows moved: nothing to blend from
+                shownAlert = null // the rows moved: nothing to blend from
                 render()
             }
             Toast.makeText(this, R.string.automa_step_removed, Toast.LENGTH_SHORT).show()
@@ -358,19 +370,31 @@ class AutomationEditorActivity : BaseActivity() {
     }
 
     private fun save() {
-        if (saving || !binding.btnSave.isEnabled) return
+        if (saving || checking || !binding.btnSave.isEnabled) return
         // Triggers that can never be true together (e.g. two stations joined by Ve): saving stays
-        // allowed, after a warning (user, 2026-11-01)
-        if (!AutomationEvaluator.canEverHold(steps)) {
-            DsDialog(this)
+        // allowed, after a warning (user, 2026-11-01) that marks where the error is in red. The
+        // search runs the check once per trigger, so it runs off the main thread.
+        val checked = steps
+        checking = true
+        lifecycleScope.launch {
+            val where = withContext(Dispatchers.Default) { AutomationEvaluator.conflictingTriggers(checked) }
+            checking = false
+            if (steps != checked) return@launch // edited meanwhile: Kaydet checks again
+            if (where.isEmpty()) {
+                store()
+                return@launch
+            }
+            conflicts = where.toSet()
+            conflictsFor = checked
+            render()
+            val place = getString(if (where.size == 1) R.string.automa_logic_error_where_one else R.string.automa_logic_error_where)
+            DsDialog(this@AutomationEditorActivity)
                 .title(R.string.automa_logic_error_title)
-                .body(R.string.automa_logic_error_body)
+                .body(getString(R.string.automa_logic_error_body, place))
                 .button(R.string.cancel)
                 .button(R.string.automa_save, DsDialog.Style.PRIMARY) { store() }
                 .show()
-            return
         }
-        store()
     }
 
     private fun store() {
