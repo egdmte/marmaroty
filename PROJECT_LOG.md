@@ -3593,3 +3593,6 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   2. **Marmarotay's Google page still sends new users to Chat:** `page-google-baglama.js` "Bu Google hesabına bağlı bir Avar hesabı bulunamadı. Önce Avar Chat üzerinden hesabınızı tamamlayın." → a closed service; new Google users currently have no way to finish an account.
   3. Minor: the notice says "Hesabınız sekmesi"; the web page is "Hesap Ayarları" ("Verilerimi indir").
 - Not fixed yet (user is regulating usage).
+
+### 2026-11-03 — DECISION: Chat export gap dropped
+- **User:** "Forget it, Chat doesn't have users… there is no data to give users in the first place." Gaps 1 (Chat data in the export) and 3 (notice wording) dropped. **Gap 2 stays open:** Marmarotay's Google page tells new Google users to finish their account in the closed Avar Chat, which blocks Google sign-ups.
