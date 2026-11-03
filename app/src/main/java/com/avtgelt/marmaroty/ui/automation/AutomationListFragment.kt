@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.avtgelt.marmaroty.BuildConfig
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.BillingRepository
 import com.avtgelt.marmaroty.data.automation.AutomationRepository
@@ -77,7 +78,8 @@ class AutomationListFragment : Fragment() {
                     val plus = BillingRepository(requireContext()).getLocalPlan() != "free"
                     binding.tvBackupLeft.isVisible = !plus && left > 0
                     binding.tvBackupLeft.text = resources.getQuantityString(R.plurals.automa_backup_left, left, left)
-                    binding.btnUpsell.isVisible = !plus && left == 0
+                    // No buying in the F-Droid build, so no upsell there
+                    binding.btnUpsell.isVisible = BuildConfig.DISTRIBUTION == "play" && !plus && left == 0
                 }
             }
         }

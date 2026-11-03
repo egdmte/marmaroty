@@ -15,7 +15,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.EmergencyContactRepository
 import com.avtgelt.marmaroty.databinding.FragmentEmergencyNotificationSettingsBinding
-import com.google.firebase.messaging.FirebaseMessaging
+import com.avtgelt.marmaroty.platform.Push
 import kotlinx.coroutines.launch
 import com.avtgelt.marmaroty.ui.main.DsDialog
 
@@ -82,9 +82,7 @@ class EmergencyNotificationSettingsFragment : Fragment() {
         // feature existed - onNewToken() (MyFirebaseMessagingService) only
         // fires on a genuinely new/rotated token, so an existing token would
         // otherwise never get registered with the emergency-contacts backend.
-        FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
-            lifecycleScope.launch { repository.registerPushToken(token) }
-        }
+        lifecycleScope.launch { Push.token()?.let { repository.registerPushToken(it) } }
 
         binding.pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {

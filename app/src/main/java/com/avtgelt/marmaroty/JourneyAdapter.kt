@@ -9,6 +9,7 @@ import android.widget.TextView
 import android.widget.LinearLayout
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
+import com.avtgelt.marmaroty.data.ReportRepository
 import com.avtgelt.marmaroty.data.Station
 import com.avtgelt.marmaroty.ui.station_status.StationStatusBottomSheet
 import androidx.appcompat.app.AppCompatActivity
@@ -69,7 +70,8 @@ class JourneyAdapter(private var stations: List<Station>, private var targetStat
         val station = stations[position]
         holder.itemView.setOnClickListener {
             val context = holder.itemView.context
-            if (context is AppCompatActivity) {
+            // Station reports (the sheet's content) aren't in the F-Droid build yet
+            if (ReportRepository.AVAILABLE && context is AppCompatActivity) {
                 StationStatusBottomSheet.newInstance(station.id, station.name)
                     .show(context.supportFragmentManager, "station_status")
             }

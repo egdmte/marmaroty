@@ -1,9 +1,7 @@
 package com.avtgelt.marmaroty.data
 
 import android.content.Context
-import com.google.firebase.analytics.FirebaseAnalytics
-import com.google.firebase.crashlytics.FirebaseCrashlytics
-import com.google.firebase.perf.FirebasePerformance
+import com.avtgelt.marmaroty.platform.Telemetry
 
 /**
  * The user's data-sharing choices (Settings "Verileriniz"; the first-run consent screen was
@@ -44,10 +42,7 @@ object DataSharing {
 
     /** Applies the saved choices to Firebase (each launch and on every change). */
     fun apply(context: Context) {
-        val diagnostics = diagnostics(context)
-        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(diagnostics)
-        FirebasePerformance.getInstance().isPerformanceCollectionEnabled = diagnostics
-        FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(analytics(context))
+        Telemetry.apply(context, diagnostics(context), analytics(context))
     }
 
     /**
@@ -56,7 +51,6 @@ object DataSharing {
      */
     fun exemptDevice(context: Context) {
         setBoth(context, false)
-        FirebaseAnalytics.getInstance(context).resetAnalyticsData()
-        FirebaseCrashlytics.getInstance().deleteUnsentReports()
+        Telemetry.forgetDevice(context)
     }
 }

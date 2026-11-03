@@ -31,6 +31,8 @@ import com.avtgelt.marmaroty.BuildConfig
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.data.DataSharing
+import com.avtgelt.marmaroty.platform.Telemetry
+import androidx.core.view.isVisible
 import com.avtgelt.marmaroty.databinding.ActivitySettingsBinding
 import com.avtgelt.marmaroty.ui.alarm.ArrivalAlarmPlayer
 import com.avtgelt.marmaroty.ui.alarm.ArrivalAlarmSound
@@ -45,7 +47,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Settings (user's design, 2026-10-29). Rows show "Açık"/"Kapalı" and toggle on tap; the keys are
- * the ones the rest of the app reads (JourneyService, AlarmActivity, VoiceManager, SyncManager).
+ * the ones the rest of the app reads (JourneyService, AlarmActivity, VoiceManager).
  * Changes from the old page (user decisions):
  * - "Ekranı Açık Tut" is gone: trips always keep the screen on. "Sallayarak Raporla" is gone:
  *   shake feedback is off.
@@ -166,16 +168,22 @@ class SettingsActivity : BaseActivity() {
             showChoice(R.string.stg_alarm_flavor, ArrivalAlarmSound.PREF_KEY, alarmSounds(), currentAlarmSound().prefValue, preview = true)
         }
 
-        toggleRow(binding.cardData, R.string.stg_diagnostics, read = { DataSharing.diagnostics(this) }) {
-            DataSharing.setDiagnostics(this, it)
-        }
-        toggleRow(binding.cardData, R.string.stg_analytics, read = { DataSharing.analytics(this) }) {
-            DataSharing.setAnalytics(this, it)
-        }
-        actionRow(binding.cardData, R.string.stg_exempt) {
-            DataSharing.exemptDevice(this)
-            renderValues()
-            Toast.makeText(this, R.string.stg_exempt_done, Toast.LENGTH_SHORT).show()
+        // The F-Droid build collects no diagnostics or usage data: nothing to choose
+        if (Telemetry.AVAILABLE) {
+            toggleRow(binding.cardData, R.string.stg_diagnostics, read = { DataSharing.diagnostics(this) }) {
+                DataSharing.setDiagnostics(this, it)
+            }
+            toggleRow(binding.cardData, R.string.stg_analytics, read = { DataSharing.analytics(this) }) {
+                DataSharing.setAnalytics(this, it)
+            }
+            actionRow(binding.cardData, R.string.stg_exempt) {
+                DataSharing.exemptDevice(this)
+                renderValues()
+                Toast.makeText(this, R.string.stg_exempt_done, Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            binding.tvDataHeader.isVisible = false
+            binding.cardData.isVisible = false
         }
 
         languageValue = valueRow(binding.cardGeneral, R.string.stg_language, R.color.ds_text_primary) {

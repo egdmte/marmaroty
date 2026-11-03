@@ -12,7 +12,7 @@ import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.ReportRepository
 import com.avtgelt.marmaroty.data.ReportType
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.firebase.auth.FirebaseAuth
+import com.avtgelt.marmaroty.platform.GoogleUser
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -89,8 +89,7 @@ class StationStatusBottomSheet : BottomSheetDialogFragment() {
 
     private fun setupReportButton(view: View, btnId: Int, type: ReportType) {
         view.findViewById<Button>(btnId).setOnClickListener {
-            val user = FirebaseAuth.getInstance().currentUser
-            val userId = user?.uid ?: "anonymous"
+            val userId = GoogleUser.uid ?: "anonymous"
 
             val host = activity ?: return@setOnClickListener
             Toast.makeText(host, R.string.msg_sending_notif, Toast.LENGTH_SHORT).show()

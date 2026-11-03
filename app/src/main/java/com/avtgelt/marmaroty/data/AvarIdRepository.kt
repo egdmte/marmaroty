@@ -6,11 +6,10 @@ import android.os.Looper
 import android.util.Base64
 import android.util.Log
 import com.avtgelt.marmaroty.util.SessionCipher
-import com.google.firebase.messaging.FirebaseMessaging
+import com.avtgelt.marmaroty.platform.Push
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 import org.json.JSONObject
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
@@ -207,7 +206,7 @@ class AvarIdRepository(private val context: Context? = null) {
         if (refreshToken == null) return
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val pushToken = runCatching { FirebaseMessaging.getInstance().token.await() }.getOrNull()
+                val pushToken = Push.token()
                 val conn = (URL("$API_URL/auth/logout").openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
                     setRequestProperty("Content-Type", "application/json")

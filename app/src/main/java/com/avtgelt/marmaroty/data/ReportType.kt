@@ -2,7 +2,6 @@ package com.avtgelt.marmaroty.data
 
 import android.content.Context
 import com.avtgelt.marmaroty.R
-import com.google.firebase.Timestamp
 
 enum class ReportType(val iconRes: String) {
     CROWDED("ic_report_crowded"),
@@ -25,10 +24,3 @@ enum class ReportType(val iconRes: String) {
         MUSICIAN -> context.getString(R.string.report_type_musician)
     }
 }
-
-data class StationReport(
-    val stationId: String = "",
-    val reportType: String = "",
-    val timestamp: Timestamp? = null,
-    val userId: String = ""
-)

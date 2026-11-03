@@ -30,7 +30,8 @@ import com.avtgelt.marmaroty.data.local.JourneyLog
 import com.avtgelt.marmaroty.util.VoiceManager
 import com.avtgelt.marmaroty.util.FallDetector
 import com.avtgelt.marmaroty.ui.emergency.FallAlertActivity
-import com.google.android.gms.location.*
+import com.avtgelt.marmaroty.platform.LocationUpdates
+import com.avtgelt.marmaroty.platform.StationGeofence
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -114,9 +115,9 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     // Set when the final destination is reached, so onDestroy doesn't save the finished trip again
     private var tripEnded = false
 
-    private lateinit var fusedLocationClient: FusedLocationProviderClient
-    private lateinit var geofencingClient: GeofencingClient
-    private lateinit var locationCallback: LocationCallback
+    // Google's fused location and geofences in the Play build, Android's own location in F-Droid (platform/)
+    private lateinit var locationUpdates: LocationUpdates
+    private lateinit var stationGeofence: StationGeofence
 
     // Aile Takibi station sharing - explicit opt-in, checked locally (no
     // network call in this hot path) before ever pushing a station update.
@@ -190,16 +191,6 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     private lateinit var voiceManager: VoiceManager
     private var fallDetector: FallDetector? = null
 
-    private val geofencePendingIntent: PendingIntent by lazy {
-        val intent = Intent(this, GeofenceBroadcastReceiver::class.java)
-        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-        } else {
-            PendingIntent.FLAG_UPDATE_CURRENT
-        }
-        PendingIntent.getBroadcast(this, 0, intent, flags)
-    }
-
     override fun onCreate() {
         super.onCreate()
 
@@ -217,8 +208,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         arrivalRadius = prefs.getInt("pref_alarm_distance", 200).toFloat()
         prefs.registerOnSharedPreferenceChangeListener(this)
 
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-        geofencingClient = LocationServices.getGeofencingClient(this)
+        locationUpdates = LocationUpdates(this)
+        stationGeofence = StationGeofence(this)
         createNotificationChannel()
 
         // Debug-only: this receiver has to be exported so `adb shell am broadcast`
@@ -238,14 +229,6 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 registerReceiver(testReceiver, filter, Manifest.permission.DUMP, null)
             }
             isTestReceiverRegistered = true
-        }
-
-        locationCallback = object : LocationCallback() {
-            override fun onLocationResult(locationResult: LocationResult) {
-                locationResult.lastLocation?.let { location ->
-                    processLocation(location)
-                }
-            }
         }
     }
 
@@ -379,21 +362,8 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     private fun setGeofenceForStation(station: Station) {
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
 
-        geofencingClient.removeGeofences(geofencePendingIntent).addOnCompleteListener {
-            val geofenceRadius = if (station.isUnderground) (if (arrivalRadius < 400f) 500f else arrivalRadius * 2f) else arrivalRadius
-            val geofence = Geofence.Builder()
-                .setRequestId(station.id)
-                .setCircularRegion(station.lat, station.lon, geofenceRadius)
-                .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)
-                .build()
-
-            val geofencingRequest = GeofencingRequest.Builder()
-                .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER)
-                .addGeofence(geofence).build()
-
-            geofencingClient.addGeofences(geofencingRequest, geofencePendingIntent)
-        }
+        val geofenceRadius = if (station.isUnderground) (if (arrivalRadius < 400f) 500f else arrivalRadius * 2f) else arrivalRadius
+        stationGeofence.watch(station.id, station.lat, station.lon, geofenceRadius)
     }
 
     private fun processLocation(location: Location) {
@@ -569,7 +539,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (tripEnded) return
         automations.stop()
         saveJourneyToHistory(System.currentTimeMillis())
-        geofencingClient.removeGeofences(geofencePendingIntent)
+        stationGeofence.clear()
         tripEnded = true
         clearState()
         sendBroadcast(Intent(ACTION_JOURNEY_UPDATE).putExtra(EXTRA_TRIP_ENDED, true).setPackage(packageName))
@@ -597,7 +567,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     private fun endLeg(alarmMode: Boolean) {
         automations.stop()
         saveJourneyToHistory(System.currentTimeMillis())
-        geofencingClient.removeGeofences(geofencePendingIntent)
+        stationGeofence.clear()
         stopLocationUpdates()
         betweenLegs = true
         saveState()
@@ -764,11 +734,10 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     private fun startLocationUpdates() {
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
-        val req = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 3000).setMinUpdateIntervalMillis(2000).build()
-        fusedLocationClient.requestLocationUpdates(req, locationCallback, Looper.getMainLooper())
+        locationUpdates.start(intervalMs = 3000, minIntervalMs = 2000) { processLocation(it) }
     }
 
-    private fun stopLocationUpdates() { fusedLocationClient.removeLocationUpdates(locationCallback) }
+    private fun stopLocationUpdates() { locationUpdates.stop() }
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -854,7 +823,7 @@ class JourneyService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (tripEnded || stoppedByUser) {
             // Finished or stopped on purpose: nothing may resume it
             clearState()
-            geofencingClient.removeGeofences(geofencePendingIntent)
+            stationGeofence.clear()
         } else {
             // Killed by the system mid-trip: keep the state so the restart can resume
             saveState()

@@ -114,6 +114,7 @@
             style="@style/Widget.Marmaroty.SettingsCard" />
 
         <TextView
+            android:id="@+id/tvDataHeader"
             style="@style/Widget.Marmaroty.SettingsSection"
             android:layout_marginTop="23dp"
             android:text="@string/stg_data" />

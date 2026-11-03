@@ -7,7 +7,12 @@ import com.google.firebase.firestore.Query
 import kotlinx.coroutines.tasks.await
 import java.util.Date
 
+/** Station reports. Play build: Firestore ("station_reports" collection). */
 class ReportRepository(private val context: Context) {
+
+    companion object {
+        const val AVAILABLE = true
+    }
 
     private val db = FirebaseFirestore.getInstance()
     private val reportsCollection = db.collection("station_reports")

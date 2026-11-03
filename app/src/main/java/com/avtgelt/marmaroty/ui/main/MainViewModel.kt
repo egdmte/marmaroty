@@ -12,7 +12,7 @@ import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.data.JourneyRepository
 import com.avtgelt.marmaroty.data.SavedJourney
-import com.google.firebase.auth.FirebaseAuth
+import com.avtgelt.marmaroty.platform.GoogleUser
 import com.avtgelt.marmaroty.data.DataSharing
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -47,10 +47,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // only a fallback for old sessions; reading it alone made a logged-in user
         // see "Misafir".
         val avarUser = AvarIdRepository(getApplication()).getSavedUser()
-        val firebaseUser = FirebaseAuth.getInstance().currentUser
         val rawName = avarUser?.displayName?.takeIf { it.isNotBlank() }
-            ?: firebaseUser?.displayName
-            ?: firebaseUser?.email?.substringBefore("@")
+            ?: GoogleUser.displayName
+            ?: GoogleUser.email?.substringBefore("@")
 
         val c = Calendar.getInstance()
         val hour = c.get(Calendar.HOUR_OF_DAY)

@@ -46,10 +46,7 @@ import com.avtgelt.marmaroty.ui.main.ListMotion
 import com.avtgelt.marmaroty.ui.main.Motion
 import com.avtgelt.marmaroty.ui.main.bindHomeHeader
 import com.avtgelt.marmaroty.ui.onboarding.RequestPermissionActivity
-import com.google.android.gms.location.CurrentLocationRequest
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
-import com.google.android.gms.tasks.CancellationTokenSource
+import com.avtgelt.marmaroty.platform.CurrentLocation
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.CircularProgressIndicatorSpec
 import com.google.android.material.progressindicator.IndeterminateDrawable
@@ -94,7 +91,8 @@ class JourneyPlanFragment : Fragment() {
     /** Extra stops on screen (-1 before the first render: no motion then). */
     private var shownExtras = -1
     private var shownTransfers = -1
-    private var locationRequest: CancellationTokenSource? = null
+    /** Cancels the "Otomatik bul" position request still running. */
+    private var locationRequest: (() -> Unit)? = null
     private var pendingPop = false
     private var detecting = false
 
@@ -221,7 +219,7 @@ class JourneyPlanFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        locationRequest?.cancel()
+        locationRequest?.invoke()
         locationRequest = null
         shownExtras = -1
         shownTransfers = -1
@@ -835,30 +833,22 @@ class JourneyPlanFragment : Fragment() {
      * One position for "Otomatik bul". It used to wait for a fresh high-accuracy fix with no time
      * limit, so indoors or underground the start button could hang for good. Now a fix up to a
      * minute old is used at once, a new one is waited for at most [LOCATION_TIMEOUT_MS], and a
-     * local timer makes sure [onResult] runs (null: "Konumunuz alınamadı") even if Play services
-     * never answers.
+     * local timer makes sure [onResult] runs (null: "Konumunuz alınamadı") even if the location
+     * provider never answers.
      */
     @SuppressLint("MissingPermission") // only called after hasLocationPermission()
     private fun findLocation(onResult: (Location?) -> Unit) {
-        val client = LocationServices.getFusedLocationProviderClient(requireActivity())
-        val cancel = CancellationTokenSource().also { locationRequest = it }
         var answered = false
         fun answer(location: Location?) {
             if (answered) return
             answered = true
             if (_binding != null) onResult(location)
         }
-        val request = CurrentLocationRequest.Builder()
-            .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
-            .setDurationMillis(LOCATION_TIMEOUT_MS)
-            .setMaxUpdateAgeMillis(LOCATION_MAX_AGE_MS)
-            .build()
-        client.getCurrentLocation(request, cancel.token)
-            .addOnSuccessListener { answer(it) }
-            .addOnFailureListener { answer(null) }
+        val cancel = CurrentLocation.find(requireActivity(), LOCATION_TIMEOUT_MS, LOCATION_MAX_AGE_MS) { answer(it) }
+        locationRequest = cancel
         view?.postDelayed({
             if (!answered) {
-                cancel.cancel()
+                cancel()
                 answer(null)
             }
         }, LOCATION_TIMEOUT_MS + 1_000L)

@@ -12,10 +12,8 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.avtgelt.marmaroty.platform.Feedback
 import com.avtgelt.marmaroty.util.ShakeDetector
-import com.google.firebase.FirebaseApp
-import com.google.firebase.firestore.ktx.firestore
-import com.google.firebase.ktx.Firebase
 import java.util.Locale
 import com.avtgelt.marmaroty.ui.main.DsDialog
 
@@ -64,8 +62,8 @@ open class BaseActivity : AppCompatActivity() {
         // Re-enable if preference allows
         val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
         // Off unless turned on: Settings no longer has "Sallayarak Raporla" (user, 2026-10-29), and
-        // reports need the Firebase login the app doesn't create
-        isShakeEnabled = prefs.getBoolean("shake_feedback_enabled", false)
+        // reports need the Firebase login the app doesn't create. The F-Droid build has no Firestore.
+        isShakeEnabled = Feedback.AVAILABLE && prefs.getBoolean("shake_feedback_enabled", false)
         if (isShakeEnabled) {
             shakeDetector?.start {
                 if (isShakeEnabled) {
@@ -151,18 +149,10 @@ open class BaseActivity : AppCompatActivity() {
         )
 
         try {
-            if (FirebaseApp.getApps(this).isEmpty()) {
-                DsDialog.notice(this, R.string.msg_data_send_error)
-                return
+            Feedback.send(this, feedback) { sent ->
+                if (sent) Toast.makeText(this, getString(R.string.feedback_thanks), Toast.LENGTH_SHORT).show()
+                else DsDialog.notice(this, R.string.msg_feedback_fail)
             }
-            Firebase.firestore.collection("feedback")
-                .add(feedback)
-                .addOnSuccessListener {
-                    Toast.makeText(this, getString(R.string.feedback_thanks), Toast.LENGTH_SHORT).show()
-                }
-                .addOnFailureListener {
-                    DsDialog.notice(this, R.string.msg_feedback_fail)
-                }
         } catch (e: Exception) {
             e.printStackTrace()
         }

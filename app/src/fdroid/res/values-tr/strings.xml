@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F-Droid build only -->
+<resources>
+    <string name="plus_fdroid_title">Marmarotay+</string>
+    <string name="plus_fdroid_body">Bu sürümde satın alma yapılamıyor. Avar hesabınızda Google Play üzerinden alınmış bir Marmarotay+ veya Edu üyeliği varsa burada da geçerlidir.</string>
+</resources>
