@@ -3585,3 +3585,11 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 ### 2026-11-03 — DECISION (user): Avar Chat should be discontinued
 - **User:** Chat "should be discontinued" (after my note that it pulls attention from Marmarotay; one focused product). Not started; plan it in a later session.
 - **Dependencies to solve first:** Google sign-up for new users goes through Chat (`page-google-baglama.js`: "Önce Avar Chat üzerinden hesabınızı tamamlayın") → move account completion to the Marmarotay pages; check where the login page's "Hesap oluştur" leads; then notice + export/deletion for existing Chat users, remove the API's Chat routes (and the `/chat/authorize.html` `SITE_URL` link), the `chat.avartech.net` Caddy site and DNS, and the `/chat` files on avartech.net.
+
+### 2026-11-03 — CORRECTION to "DECISION: Avar Chat should be discontinued": it is already closed
+- **User:** `chat.avartech.net` already shows a shutdown notice: Avar Chat is closed, its features are gone, "verilerinizi hala indirebilirsiniz" by signing in to Marmarotay Web and requesting the data from the account tab. So the entry above described a plan; the shutdown itself is done (by the user).
+- **Gaps found:**
+  1. **The promised download has no Chat data:** `GET /api/users/me/export` returns the user, Marmarotay links, notifications and synced items, but not Chat's `Message` / `DirectMessage` collections. The notice (and KVKK data portability) needs them in the export (only the user's own messages and DMs they're part of; no other users' private data beyond what they already saw).
+  2. **Marmarotay's Google page still sends new users to Chat:** `page-google-baglama.js` "Bu Google hesabına bağlı bir Avar hesabı bulunamadı. Önce Avar Chat üzerinden hesabınızı tamamlayın." → a closed service; new Google users currently have no way to finish an account.
+  3. Minor: the notice says "Hesabınız sekmesi"; the web page is "Hesap Ayarları" ("Verilerimi indir").
+- Not fixed yet (user is regulating usage).
