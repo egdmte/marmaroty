@@ -3596,3 +3596,10 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 
 ### 2026-11-03 — DECISION: Chat export gap dropped
 - **User:** "Forget it, Chat doesn't have users… there is no data to give users in the first place." Gaps 1 (Chat data in the export) and 3 (notice wording) dropped. **Gap 2 stays open:** Marmarotay's Google page tells new Google users to finish their account in the closed Avar Chat, which blocks Google sign-ups.
+
+### 2026-11-04 — DECISION: audience before features; a short-video series to start
+- **User asked:** more features or an audience? Agreed: audience first (about 80/20), with the Google sign-up gap (2026-11-03) fixed before anything links to the app.
+- **Format (user's idea):** a faceless build-in-public series, "every N followers I add a station" and "I add the top comment's feature". Rules suggested: per 10 followers (not 1), pick among the top comments (joke ones get a joke video), features small enough for about a week, filmed on real trains.
+- **First line proposed: Metrobüs, not a metro line.** Every Istanbul metro line (M4, M5…) is underground, and the app has no time-based estimate underground yet (it only catches up when GPS returns), so metro alarms would be unreliable. Metrobüs runs above ground, meets Marmaray at Söğütlüçeşme and has a huge commuter base. Metro lines come after the tunnel estimate.
+- **Found:** the app has no map screen (stations are a picker list per line chip); Ankaray data exists but has no picker chip (left out on purpose, line 481).
+- Episode 1 script written in chat. Nothing built yet.
