@@ -3603,3 +3603,9 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **First line proposed: Metrobüs, not a metro line.** Every Istanbul metro line (M4, M5…) is underground, and the app has no time-based estimate underground yet (it only catches up when GPS returns), so metro alarms would be unreliable. Metrobüs runs above ground, meets Marmaray at Söğütlüçeşme and has a huge commuter base. Metro lines come after the tunnel estimate.
 - **Found:** the app has no map screen (stations are a picker list per line chip); Ankaray data exists but has no picker chip (left out on purpose, line 481).
 - Episode 1 script written in chat. Nothing built yet.
+
+### 2026-11-04 — DECISION: the video series is "top comment becomes an alarm"
+- **User's idea:** each episode, the top comment's idea becomes a new alarm sound (composed by the user in MuseScore/FL), alternating with small features such as automation mechanics.
+- **Why it fits:** the user's own music skill, all filmed at the desk (no train footage needed), and human-made sound answers the old "vibecoded" criticism.
+- **Rules suggested:** original sounds only (no copyrighted songs; a request for one gets an original "in that mood" and a joke about it); features small enough for about a week.
+- **Constraint:** each new sound needs an app release; batch them, or later load sounds from our own server.
