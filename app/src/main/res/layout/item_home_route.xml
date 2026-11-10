@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Saved route row on Home (2026-11-10 build): start dot and destination ring joined by
-    a line, both station names at full width, line name and stop count under them, and the
-    white arrow circle. Replaces the 176dp cards that scrolled sideways (item_saved_journey,
+    a line, both station names at full width, and the white arrow circle (the line name and
+    stop count under them were removed, user 2026-11-10). Replaces the 176dp cards that scrolled sideways (item_saved_journey,
     still used by Seyahat Geçmişi).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -64,17 +64,6 @@
             android:textColor="@color/ds_text_primary"
             android:textSize="15sp" />
 
-        <TextView
-            android:id="@+id/tvRouteDetails"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:ellipsize="end"
-            android:fontFamily="@font/haskoy_regular"
-            app:fontFamily="@font/haskoy_regular"
-            android:maxLines="1"
-            android:textColor="@color/ds_text_label"
-            android:textSize="13sp" />
     </LinearLayout>
 
     <ImageView

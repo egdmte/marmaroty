@@ -267,7 +267,7 @@ class JourneyPlanFragment : Fragment() {
     private fun renderSummary(state: JourneyPlanViewModel.State) {
         val to = state.to?.option
         if (to == null) {
-            binding.tvPlanSummary.visibility = View.GONE
+            binding.tvPlanSummary.visibility = View.INVISIBLE
             return
         }
         val lineName = getString(to.pickerLine.chipLabel)

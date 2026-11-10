@@ -3673,3 +3673,15 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Found, not changed (trip logic, older than this build):** after the app's process was killed (a reinstall), the saved trip state stayed, Home showed "Seyahat sürüyor" and the trip panel opened with "Konumunuz bekleniyor…", but JourneyService was not running, so nothing updated until the trip was stopped and started again. The panel opened from saved state never starts the service. Home now makes this visible; whether the panel should restart the service is the user's decision.
 - **Phone left:** the test app on Home with one saved route (Halkalı → Küçükçekmece), no trip running; location and notification permissions granted to the test app with `pm grant`. No phone setting was changed.
 - **Security:** nothing new since the "BUILT" entry; the fixes are layout and text only.
+
+### 2026-11-11 — Five corrections from the user's marked screenshots
+- **User's list:** (1) "Nereye?": put the selection info in the middle of the two rows, same margins; (2) saved route row: remove the extra detail; (3) Home trip card: no dots, no station count, smaller station name; (4) trip panel: make the top circle a down indicator or include the past station; (5) header pill: more margin between its elements.
+- **Change:**
+  1. `fragment_journey_plan.xml`: the gap between the From and To circles is a 30dp row with the rail and, beside it and vertically centred, `tvPlanSummary` (one line, 13sp). Text shortened to "3 durak · alarm: Florya" (`plan_summary` in `values-tr`) so it fits one line. It is invisible (not gone) until a destination is chosen, so the rows don't move.
+  2. `item_home_route.xml`, `SavedJourneyAdapter.kt`: the "line · N durak" line is gone; a row is the two names and the arrow.
+  3. `fragment_main.xml`, `MainFragment.kt`, `RailViews.kt`: the progress line with its dots is removed (`TripProgressView` deleted), the stop count is removed, the station name is 28sp (was 44). Under the name only "durağına 1,2km var." shows, and nothing until a distance is known. The live dot next to "Seyahat sürüyor" stays (my reading: the marks were on the progress line).
+  4. `activity_journey_tracking.xml`, `JourneyTrackingActivity.kt`, `RailViews.kt` (`Kind.PASSED`): the rail's fixed head is now the station just passed (dim, grey dot) and under it the train marker, so the train reads as between two stations. The passed name swaps with the other texts when a station passes.
+  5. `view_home_header.xml`: picture → cloud 16dp (was 10), cloud → word 12dp (was 8).
+- **Verification:** `assembleFdroidDebug` and `assemblePlayDebug` pass. Seen on the phone: 3, 4 and 5. **Not seen:** 1 and 2, because the user had started their own trip (Mustafa Kemal → Bakırköy) in the test app and Home shows the trip card instead of the routes; I did not stop it.
+- **Caused by me:** my reinstalls killed the test app's process while that trip was running, so its tracking service is not running (the panel shows "Konumunuz bekleniyor…", see the gap noted in the previous entry). The trip has to be stopped and started again to track.
+- **Security:** layout and text only.

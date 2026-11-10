@@ -131,8 +131,9 @@ class JourneyTrackingActivity : BaseActivity() {
         binding.btnSos.pressScale()
         binding.btnStop.pressScale()
         binding.card.background = cardShape
-        binding.trainMarker.lineAbove = false
         binding.trainMarker.kind = RailDotView.Kind.TRAIN
+        binding.passedDot.lineAbove = false
+        binding.passedDot.kind = RailDotView.Kind.PASSED
         render(distance = -1f, arrived = false)
     }
 
@@ -244,6 +245,8 @@ class JourneyTrackingActivity : BaseActivity() {
         val stopsLeft = route.size - nextIndex + 1
         val stopsText = resources.getQuantityString(R.plurals.trip_stops_left, stopsLeft, stopsLeft)
         val nameText = next.name
+        // The station just passed (or the start), shown dim above the train marker
+        val passedText = route[nextIndex - 1].name
         binding.tvNextLabel.setText(if (nextIndex >= route.lastIndex) R.string.trip_last_label else R.string.trip_next_label)
         val distanceText = when {
             arrived -> getString(R.string.trip_arrived)
@@ -264,16 +267,18 @@ class JourneyTrackingActivity : BaseActivity() {
                 binding.tvStopsLeft to stopsText,
                 binding.tvStationName to nameText,
                 binding.tvDistance to distanceText,
-                binding.tvThen to thenText
+                binding.tvThen to thenText,
+                binding.tvPassed to passedText
             ).forEachIndexed { i, (view, text) ->
                 Motion.slideSwap(view, text, R.interpolator.ds_digit_change, R.integer.ds_motion_digit, rise, i * step)
             }
-            animateStationsPassed(passed, delay = 4 * step, step = step)
+            animateStationsPassed(passed, delay = 5 * step, step = step)
         } else {
             binding.tvStopsLeft.text = stopsText
             binding.tvStationName.text = nameText
             binding.tvDistance.text = distanceText
             binding.tvThen.text = thenText
+            binding.tvPassed.text = passedText
             // First show, or a jump back (a resync to an earlier station)
             if (shownIndex != nextIndex) renderStations()
         }

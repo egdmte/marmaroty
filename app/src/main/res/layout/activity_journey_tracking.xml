@@ -208,16 +208,54 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- The train on the rail: it stays here while the station rows move up under it -->
-    <com.avtgelt.marmaroty.ui.main.RailDotView
-        android:id="@+id/trainMarker"
-        android:layout_width="24dp"
-        android:layout_height="30dp"
+    <!-- The head of the rail, which stays put: the station just passed (dim), then the train,
+         so it reads as "between these two" (user 2026-11-10: the lone circle said nothing).
+         The station rows move up under it. -->
+    <LinearLayout
+        android:id="@+id/railHead"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
-        android:layout_marginTop="12dp"
-        android:importantForAccessibility="no"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="20dp"
+        android:orientation="vertical"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/card" />
+        app:layout_constraintTop_toBottomOf="@id/card">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.avtgelt.marmaroty.ui.main.RailDotView
+                android:id="@+id/passedDot"
+                android:layout_width="24dp"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/tvPassed"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/haskoy_regular"
+                app:fontFamily="@font/haskoy_regular"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/ds_rail_ahead"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <com.avtgelt.marmaroty.ui.main.RailDotView
+            android:id="@+id/trainMarker"
+            android:layout_width="24dp"
+            android:layout_height="28dp"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
 
     <!-- Stations left: 44dp rows with their rail cell, the next one white and larger, alarm
          stations tagged "Alarm burada" (built in code) -->
@@ -233,7 +271,7 @@
         app:layout_constraintBottom_toTopOf="@id/btnSos"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/trainMarker">
+        app:layout_constraintTop_toBottomOf="@id/railHead">
 
         <LinearLayout
             android:id="@+id/stationsContainer"

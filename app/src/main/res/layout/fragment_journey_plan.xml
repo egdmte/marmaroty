@@ -95,29 +95,40 @@
                     android:id="@+id/rowFrom"
                     layout="@layout/item_station_row" />
 
-                <com.avtgelt.marmaroty.ui.main.RailLinkView
-                    android:id="@+id/railFromTo"
-                    android:layout_width="2dp"
-                    android:layout_height="24dp"
-                    android:layout_marginStart="25dp"
-                    android:importantForAccessibility="no" />
+                <!-- The gap between the two circles: the rail, and beside it (centred, so the space
+                     above and below is the same) "3 durak · alarm: Florya" once both ends are known -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="30dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.avtgelt.marmaroty.ui.main.RailLinkView
+                        android:id="@+id/railFromTo"
+                        android:layout_width="2dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="25dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/tvPlanSummary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="40dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/haskoy_regular"
+                        app:fontFamily="@font/haskoy_regular"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:textColor="@color/ds_text_label"
+                        android:textSize="13sp"
+                        android:visibility="invisible" />
+                </LinearLayout>
 
                 <include
                     android:id="@+id/rowTo"
                     layout="@layout/item_station_row" />
-
-                <!-- "Halkalı - Gebze · 9 durak · alarm Yenikapı durağında", once both ends are known -->
-                <TextView
-                    android:id="@+id/tvPlanSummary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="67dp"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="@font/haskoy_regular"
-                    app:fontFamily="@font/haskoy_regular"
-                    android:textColor="@color/ds_text_label"
-                    android:textSize="13sp"
-                    android:visibility="gone" />
 
                 <LinearLayout
                     android:id="@+id/extrasContainer"

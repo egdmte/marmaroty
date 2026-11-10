@@ -1082,7 +1082,7 @@ Bindiğin durağı otomatik tanı</string>
     <string name="plan_desc_short">Biniş ve iniş durağınızı seçin. Alarm iniş durağında çalar.</string>
     <string name="plan_add_stop_short">Durak veya aktarma ekle</string>
     <string name="plan_station_short">%1$s · %2$s</string>
-    <string name="plan_summary">%1$s · alarm %2$s durağında</string>
+    <string name="plan_summary">%1$s · alarm: %2$s</string>
     <string name="trip_dir_ok_chip">Doğru yön</string>
     <string name="trip_dir_wrong_chip">Ters yön</string>
     <string name="trip_next_label">Sıradaki durak</string>

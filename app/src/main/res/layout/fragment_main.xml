@@ -200,15 +200,15 @@
             <TextView
                 android:id="@+id/tvTripStation"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="40dp"
                 android:fontFamily="@font/haskoy_bold"
                 app:fontFamily="@font/haskoy_bold"
                 android:gravity="center_vertical"
                 android:maxLines="1"
                 android:textColor="@color/ds_text_primary"
-                android:textSize="44sp"
-                app:autoSizeMaxTextSize="44sp"
-                app:autoSizeMinTextSize="22sp"
+                android:textSize="28sp"
+                app:autoSizeMaxTextSize="28sp"
+                app:autoSizeMinTextSize="18sp"
                 app:autoSizeTextType="uniform" />
 
             <TextView
@@ -220,12 +220,6 @@
                 android:textColor="@color/ds_text_secondary"
                 android:textSize="15sp" />
 
-            <com.avtgelt.marmaroty.ui.main.TripProgressView
-                android:id="@+id/tripProgress"
-                android:layout_width="match_parent"
-                android:layout_height="24dp"
-                android:layout_marginTop="20dp"
-                android:importantForAccessibility="no" />
         </LinearLayout>
 
         <!-- ================= CALL TO ACTION ================= -->

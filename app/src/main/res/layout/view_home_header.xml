@@ -36,7 +36,7 @@
             android:id="@+id/ivHeaderSync"
             android:layout_width="18dp"
             android:layout_height="18dp"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="16dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_cloud_unsynced"
             app:tint="@color/ds_text_secondary" />
@@ -45,7 +45,7 @@
             android:id="@+id/tvHeaderSync"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="12dp"
             android:fontFamily="@font/haskoy_medium"
             app:fontFamily="@font/haskoy_medium"
             android:importantForAccessibility="no"

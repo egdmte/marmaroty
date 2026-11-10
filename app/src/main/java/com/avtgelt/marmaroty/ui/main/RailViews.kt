@@ -20,7 +20,7 @@ import com.avtgelt.marmaroty.R
 /*
  * The "rail" pieces of the 2026-11-10 build: one line that joins two stations, used on
  * "Nereye?" (RailLinkView), the trip panel's station list (RailDotView), the home trip card
- * (TripProgressView, LiveDotView). All drawn in code so they follow the user's curves.
+ * (LiveDotView). All drawn in code so they follow the user's curves.
  */
 
 /** True unless the phone has "Remove animations" on: looping pieces then show a still frame. */
@@ -104,7 +104,7 @@ class RailLinkView @JvmOverloads constructor(context: Context, attrs: AttributeS
 /** One cell of the trip panel's rail: the line through it and the mark of its station. */
 class RailDotView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
-    enum class Kind { TRAIN, NEXT, AHEAD, ALARM }
+    enum class Kind { PASSED, TRAIN, NEXT, AHEAD, ALARM }
 
     var kind = Kind.AHEAD
         set(value) {
@@ -145,6 +145,10 @@ class RailDotView @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 fill.color = white
                 canvas.drawCircle(cx, cy, 6 * density, fill)
             }
+            Kind.PASSED -> {
+                fill.color = ahead
+                canvas.drawCircle(cx, cy, 5 * density, fill)
+            }
             Kind.AHEAD, Kind.ALARM -> {
                 fill.color = background
                 canvas.drawCircle(cx, cy, 5 * density, fill)
@@ -152,68 +156,6 @@ class RailDotView @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 canvas.drawCircle(cx, cy, 4 * density, ring)
             }
         }
-    }
-}
-
-/** Home trip card: how far along the route the train is, with the destination ring at the end. */
-class TripProgressView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
-
-    private val density = resources.displayMetrics.density
-    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.ds_rail_track)
-        strokeWidth = 2 * density
-    }
-    private val done = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.ds_text_primary)
-        strokeWidth = 2 * density
-    }
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.ds_text_primary)
-        style = Paint.Style.STROKE
-        strokeWidth = 2 * density
-    }
-    private val white = ContextCompat.getColor(context, R.color.ds_text_primary)
-    private val card = ContextCompat.getColor(context, R.color.ds_card)
-    private var shown = 0f
-    private var animator: ValueAnimator? = null
-
-    /** 0 = at the start station, 1 = at the destination. Changes glide on the page-slide curve. */
-    fun setFraction(value: Float, animate: Boolean) {
-        val target = value.coerceIn(0f, 1f)
-        animator?.cancel()
-        if (!animate || !isLaidOut || target == shown) {
-            shown = target
-            invalidate()
-            return
-        }
-        val from = shown
-        animator = Motion.animator(this, R.interpolator.ds_page_slide, R.integer.ds_motion_page) {
-            shown = from + (target - from) * it
-            invalidate()
-        }.also { it.start() }
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        val cy = height / 2f
-        val start = 12 * density
-        val end = width - 5 * density
-        val x = start + (end - start) * shown.coerceIn(0f, 1f)
-        canvas.drawLine(start, cy, end, cy, track)
-        canvas.drawLine(start, cy, x, cy, done)
-        fill.color = card
-        canvas.drawCircle(end, cy, 5 * density, fill)
-        canvas.drawCircle(end, cy, 4 * density, ring)
-        fill.color = white
-        fill.alpha = 36
-        canvas.drawCircle(x, cy, 12 * density, fill)
-        fill.alpha = 255
-        canvas.drawCircle(x, cy, 7 * density, fill)
-    }
-
-    override fun onDetachedFromWindow() {
-        animator?.cancel()
-        super.onDetachedFromWindow()
     }
 }
 

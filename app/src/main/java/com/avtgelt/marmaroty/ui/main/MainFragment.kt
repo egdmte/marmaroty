@@ -31,7 +31,7 @@ import com.google.android.material.button.MaterialButton
 
 /**
  * Home tab. Three states since the 2026-11-10 build: saved routes as rows, the empty state,
- * and a live card while a trip runs (next station, distance, how far along), fed by the same
+ * and a live card while a trip runs (next station and the distance to it), fed by the same
  * ACTION_JOURNEY_UPDATE broadcasts as the trip panel.
  */
 class MainFragment : Fragment() {
@@ -226,17 +226,17 @@ class MainFragment : Fragment() {
             getString(R.string.trip_route, tripRoute.first().name, tripRoute.last().name)
         root.findViewById<TextView>(R.id.tvTripLabel)?.setText(if (last) R.string.trip_last_label else R.string.trip_next_label)
 
-        // Counted like the trip panel: the station you're at plus every one still ahead
-        val stopsLeft = tripRoute.size - tripNextIndex + 1
-        val stopsText = resources.getQuantityString(R.plurals.trip_stops_left, stopsLeft, stopsLeft)
-        val progressText = if (distance >= 0f) {
-            val distanceText = if (distance >= 1000f) getString(R.string.trip_distance_km, distance / 1000f)
-            else getString(R.string.trip_distance_m, distance.toInt())
-            getString(R.string.home_trip_progress, distanceText, stopsText)
-        } else stopsText
+        // Only the distance under the name (the stop count and the progress line were removed, user 2026-11-10)
+        val progressText = when {
+            distance >= 1000f -> getString(R.string.trip_distance_to, getString(R.string.trip_distance_km, distance / 1000f))
+            distance >= 0f -> getString(R.string.trip_distance_to, getString(R.string.trip_distance_m, distance.toInt()))
+            else -> ""
+        }
 
         val station = root.findViewById<TextView>(R.id.tvTripStation) ?: return
         val progress = root.findViewById<TextView>(R.id.tvTripProgress) ?: return
+        // No distance yet: no empty line under the name
+        progress.visibility = if (progressText.isEmpty()) View.GONE else View.VISIBLE
         val stationChanged = tripShown && station.text.toString() != next.name
         if (animate && stationChanged) {
             // A station passed: the departure-board swap, 0.1 s apart (as on the trip panel)
@@ -248,9 +248,6 @@ class MainFragment : Fragment() {
             station.text = next.name
             progress.text = progressText
         }
-        // The marker sits at the last station passed
-        val fraction = (tripNextIndex - 1).toFloat() / (tripRoute.size - 1).coerceAtLeast(1)
-        root.findViewById<TripProgressView>(R.id.tripProgress)?.setFraction(fraction, animate && tripShown)
         tripShown = true
     }
 
