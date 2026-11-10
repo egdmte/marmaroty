@@ -25,6 +25,7 @@ import androidx.core.animation.doOnEnd
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -45,6 +46,7 @@ import com.avtgelt.marmaroty.ui.main.DsDialog
 import com.avtgelt.marmaroty.ui.main.ListMotion
 import com.avtgelt.marmaroty.ui.main.Motion
 import com.avtgelt.marmaroty.ui.main.bindHomeHeader
+import com.avtgelt.marmaroty.ui.main.pressScale
 import com.avtgelt.marmaroty.ui.onboarding.RequestPermissionActivity
 import com.avtgelt.marmaroty.platform.CurrentLocation
 import com.google.android.material.button.MaterialButton
@@ -173,6 +175,7 @@ class JourneyPlanFragment : Fragment() {
         }
         binding.btnStartTrip.setOnClickListener { onStartClicked() }
         binding.btnSaveRoute.setOnClickListener { saveRoute() }
+        binding.btnStartTrip.pressScale()
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
 
         childFragmentManager.setFragmentResultListener(StationPickerSheet.REQUEST_KEY, viewLifecycleOwner) { _, result ->
@@ -237,12 +240,64 @@ class JourneyPlanFragment : Fragment() {
     private fun setupRow(row: ItemStationRowBinding, icon: Int, title: Int) {
         row.ivIcon.setImageResource(icon)
         row.tvTitle.setText(title)
-        row.tvSubtitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.ds_text_hint))
+        // 2026-11-10 build: on this screen the row's first line is a small label and the second
+        // the value, so the sizes flip (the shared row is 15sp Medium over 13sp Regular)
+        val context = requireContext()
+        row.tvTitle.textSize = 14f
+        row.tvTitle.typeface = ResourcesCompat.getFont(context, R.font.haskoy_regular)
+        row.tvTitle.setTextColor(ContextCompat.getColor(context, R.color.ds_text_label))
+        row.tvSubtitle.textSize = 17f
+        row.tvSubtitle.typeface = ResourcesCompat.getFont(context, R.font.haskoy_medium)
+        row.tvSubtitle.maxLines = 1
+        row.tvSubtitle.setTextColor(ContextCompat.getColor(context, R.color.ds_text_hint))
+    }
+
+    /** A chosen station is white ("Bostancı · Marmaray"); the placeholder stays the hint grey. */
+    private fun bindValue(row: ItemStationRowBinding, choice: StationChoice?, placeholder: Int) {
+        val option = choice?.option
+        row.tvSubtitle.text = if (option != null) {
+            getString(R.string.plan_station_short, option.stop.name, getString(option.pickerLine.chipLabel))
+        } else getString(placeholder)
+        row.tvSubtitle.setTextColor(
+            ContextCompat.getColor(requireContext(), if (option != null) R.color.ds_text_primary else R.color.ds_text_hint)
+        )
+    }
+
+    /** "Marmaray · 9 durak · alarm Yenikapı durağında" under the two rows, once a destination is chosen. */
+    private fun renderSummary(state: JourneyPlanViewModel.State) {
+        val to = state.to?.option
+        if (to == null) {
+            binding.tvPlanSummary.visibility = View.GONE
+            return
+        }
+        val lineName = getString(to.pickerLine.chipLabel)
+        val from = state.from?.option
+        val stops = if (from != null && from.line.id == to.line.id) {
+            val a = to.line.stops.indexOfFirst { it.id == from.stop.id }
+            val b = to.line.stops.indexOfFirst { it.id == to.stop.id }
+            if (a >= 0 && b >= 0 && a != b) kotlin.math.abs(a - b) else 0
+        } else 0
+        val first = if (stops > 0) {
+            getString(R.string.home_route_meta, lineName, resources.getQuantityString(R.plurals.route_stops, stops, stops))
+        } else lineName
+        val text = getString(R.string.plan_summary, first, to.stop.name)
+        val summary = binding.tvPlanSummary
+        if (summary.visibility != View.VISIBLE) {
+            summary.text = text
+            summary.visibility = View.VISIBLE
+            summary.alpha = 0f
+            Motion.animator(summary, R.interpolator.ds_selection, R.integer.ds_motion_selection) { summary.alpha = it.coerceIn(0f, 1f) }.start()
+        } else {
+            Motion.slideSwap(summary, text, R.interpolator.ds_digit_change, R.integer.ds_motion_digit, dp(12).toFloat())
+        }
     }
 
     private fun render(state: JourneyPlanViewModel.State) {
-        binding.rowFrom.tvSubtitle.text = state.from?.let { describe(it) } ?: getString(R.string.plan_from_auto)
-        binding.rowTo.tvSubtitle.text = state.to?.let { describe(it) } ?: getString(R.string.plan_to_pick)
+        bindValue(binding.rowFrom, state.from, R.string.plan_from_auto)
+        bindValue(binding.rowTo, state.to, R.string.plan_to_pick)
+        // The rail between the two circles is drawn once a destination is chosen (not on the first show)
+        binding.railFromTo.setLinked(state.to?.option != null, animate = shownExtras >= 0)
+        renderSummary(state)
 
         // An added stop comes in with the user's "add new item" curve (removal: see tvAction)
         val oldCount = shownExtras
@@ -253,6 +308,7 @@ class JourneyPlanFragment : Fragment() {
             val row = ItemStationRowBinding.inflate(layoutInflater, binding.extrasContainer, false)
             setupRow(row, R.drawable.ic_station_destination, R.string.plan_extra_title)
             row.tvSubtitle.text = describe(choice)
+            row.tvSubtitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.ds_text_primary))
             row.tvAction.visibility = View.VISIBLE
             row.tvAction.setText(R.string.plan_remove_stop)
             row.tvAction.setOnClickListener {
@@ -291,6 +347,7 @@ class JourneyPlanFragment : Fragment() {
             val row = ItemStationRowBinding.inflate(layoutInflater, binding.transfersContainer, false)
             setupRow(row, R.drawable.ic_transfer_leg, R.string.plan_transfer_title)
             row.tvSubtitle.text = describe(choice)
+            row.tvSubtitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.ds_text_primary))
             row.tvAction.visibility = View.VISIBLE
             row.tvAction.setText(R.string.plan_remove_stop)
             row.tvAction.setOnClickListener {
@@ -715,7 +772,7 @@ class JourneyPlanFragment : Fragment() {
     private fun playSaveStart() {
         val label = binding.tvSaveLabel
         val spinner = binding.ivSaveSpinner
-        spinner.setImageDrawable(detectionSpinner(R.color.ds_on_button_primary))
+        spinner.setImageDrawable(detectionSpinner(R.color.ds_on_button_quiet))
         spinner.visibility = View.VISIBLE
         // Measured on the frames: when the label is 19dp right of centre the spinner is 102dp left
         val labelTravel = dp(40).toFloat()
@@ -759,7 +816,7 @@ class JourneyPlanFragment : Fragment() {
         val pill = binding.btnSaveRoute
         val context = requireContext()
         val rise = dp(20).toFloat()
-        check.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ds_on_button_primary))
+        check.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.ds_on_button_quiet))
         check.visibility = View.VISIBLE
         val swap = Motion.animator(check, R.interpolator.ds_digit_change, R.integer.ds_motion_digit) { f ->
             spinner.translationY = -rise * f
@@ -770,9 +827,10 @@ class JourneyPlanFragment : Fragment() {
         swap.doOnEnd {
             if (_binding == null) return@doOnEnd
             spinner.visibility = View.INVISIBLE
-            val white = ContextCompat.getColor(context, R.color.ds_button_primary)
+            // Named for the old white pill; since 2026-11-10 it starts quiet (#1F1F1F) with light content
+            val white = ContextCompat.getColor(context, R.color.ds_button_quiet)
             val grey = ContextCompat.getColor(context, R.color.ds_route_saved_bg)
-            val black = ContextCompat.getColor(context, R.color.ds_on_button_primary)
+            val black = ContextCompat.getColor(context, R.color.ds_on_button_quiet)
             val sunk = ContextCompat.getColor(context, R.color.ds_on_route_saved)
             box.postDelayed({
                 if (_binding == null) return@postDelayed
@@ -799,11 +857,11 @@ class JourneyPlanFragment : Fragment() {
         swap.start()
     }
 
-    /** Back to the plain white pill with its label (before it shows again). */
+    /** Back to the plain pill with its label (before it shows again). */
     private fun resetSaveBox() {
         val b = _binding ?: return
         b.saveRouteBox.alpha = 1f
-        b.btnSaveRoute.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ds_button_primary))
+        b.btnSaveRoute.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ds_button_quiet))
         b.tvSaveLabel.translationX = 0f
         b.tvSaveLabel.alpha = 1f
         b.ivSaveSpinner.visibility = View.INVISIBLE
@@ -874,7 +932,7 @@ class JourneyPlanFragment : Fragment() {
         detecting = value
         val button = _binding?.btnStartTrip ?: return
         if (value) {
-            button.icon = detectionSpinner(R.color.ds_on_button_secondary)
+            button.icon = detectionSpinner(R.color.ds_on_button_primary)
             button.iconTint = null
             button.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
             button.iconPadding = dp(8)

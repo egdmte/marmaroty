@@ -8,11 +8,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -37,11 +38,14 @@ import com.avtgelt.marmaroty.service.JourneyService
 import com.avtgelt.marmaroty.ui.emergency.FallAlertActivity
 import com.avtgelt.marmaroty.ui.main.ListMotion
 import com.avtgelt.marmaroty.ui.main.Motion
+import com.avtgelt.marmaroty.ui.main.RailDotView
+import com.avtgelt.marmaroty.ui.main.pressScale
 import com.avtgelt.marmaroty.util.VoiceManager
 import java.util.Locale
 
 /**
- * Trip panel (Figma 523:1405, wrong-direction state 523:1465). Shows the next station,
+ * Trip panel (Figma 523:1405, wrong-direction state 523:1465; laid out anew in the 2026-11-10
+ * build: direction chip, rounded card, the stations as a rail). Shows the next station,
  * the distance to it, the direction state and the stations left, from JourneyService's
  * ACTION_JOURNEY_UPDATE broadcasts.
  *
@@ -124,6 +128,11 @@ class JourneyTrackingActivity : BaseActivity() {
         binding.tvRoute.text = getString(R.string.trip_route, route.first().name, route.last().name)
         binding.btnSos.setOnClickListener { startSos() }
         binding.btnStop.setOnClickListener { stopJourney() }
+        binding.btnSos.pressScale()
+        binding.btnStop.pressScale()
+        binding.card.background = cardShape
+        binding.trainMarker.lineAbove = false
+        binding.trainMarker.kind = RailDotView.Kind.TRAIN
         render(distance = -1f, arrived = false)
     }
 
@@ -219,7 +228,9 @@ class JourneyTrackingActivity : BaseActivity() {
     private var shownIndex = -1
     private var shownWrong: Boolean? = null
     private var listMoving = false
-    private var directionMotion: Animator? = null
+    /** The card: 28dp corners, its colour animated by [setCardColor] (#0F0F0F, or the alert red). */
+    private val cardShape by lazy { GradientDrawable().apply { cornerRadius = 28 * resources.displayMetrics.density } }
+    private var shownCardColor = 0
     private var pulse: Animator? = null
     private val handler = Handler(Looper.getMainLooper())
     private val pulseBeat = Runnable { beat() }
@@ -232,8 +243,8 @@ class JourneyTrackingActivity : BaseActivity() {
         // Osmangazi → Pendik at the start, while the list shows the 9 ahead)
         val stopsLeft = route.size - nextIndex + 1
         val stopsText = resources.getQuantityString(R.plurals.trip_stops_left, stopsLeft, stopsLeft)
-        // Station names are Turkish: uppercase with Turkish rules (ı → I, i → İ)
-        val nameText = next.name.uppercase(Locale("tr"))
+        val nameText = next.name
+        binding.tvNextLabel.setText(if (nextIndex >= route.lastIndex) R.string.trip_last_label else R.string.trip_next_label)
         val distanceText = when {
             arrived -> getString(R.string.trip_arrived)
             distance < 0f -> getString(R.string.trip_waiting_location)
@@ -255,7 +266,7 @@ class JourneyTrackingActivity : BaseActivity() {
                 binding.tvDistance to distanceText,
                 binding.tvThen to thenText
             ).forEachIndexed { i, (view, text) ->
-                Motion.slideSwap(view, text, R.interpolator.ds_page_slide, R.integer.ds_motion_page, rise, i * step)
+                Motion.slideSwap(view, text, R.interpolator.ds_digit_change, R.integer.ds_motion_digit, rise, i * step)
             }
             animateStationsPassed(passed, delay = 4 * step, step = step)
         } else {
@@ -286,10 +297,11 @@ class JourneyTrackingActivity : BaseActivity() {
         container.postDelayed({
             if (isFinishing || isDestroyed) return@postDelayed
             // The station now next turns white while the rows move up
-            (rows[passed] as? TextView)?.let { row ->
+            rows[passed].findViewWithTag<TextView>(TAG_STATION_NAME)?.let { row ->
                 Motion.animateColor(row, row.currentTextColor, color(R.color.ds_text_primary),
                     R.interpolator.ds_list_realign, R.integer.ds_motion_list_realign) { row.setTextColor(it) }
             }
+            (rows[passed].findViewWithTag<View>(TAG_STATION_DOT) as? RailDotView)?.kind = RailDotView.Kind.NEXT
             ListMotion.removeRows(rows, (0 until passed).toSet(), emptyList(), stagger = step, staggerCap = onScreen) {
                 listMoving = false
                 renderStations()
@@ -298,9 +310,10 @@ class JourneyTrackingActivity : BaseActivity() {
     }
 
     /**
-     * Figma 523:1465: wrong direction turns the card red, swaps its text and moves the direction
-     * block and card 14dp down (the list stays put). Going wrong uses the attention curve and then
-     * pulses the red; going back to normal uses the calmer selection curve (user spec 2026-10-29).
+     * Wrong direction (Figma 523:1465, relaid 2026-11-10): the chip turns white and says "Ters yön",
+     * the card turns red and its content becomes "Araç ters yönde gidiyor." with what to do. Going
+     * wrong uses the attention curve and then pulses the red; going back to normal uses the calmer
+     * selection curve (user spec 2026-10-29).
      */
     private fun renderDirection() {
         val wrong = wrongDirection
@@ -309,20 +322,21 @@ class JourneyTrackingActivity : BaseActivity() {
         if (before == wrong) return
 
         val density = resources.displayMetrics.density
-        val directionTop = ((if (wrong) 111 else 97) * density).toInt()
-        val listTop = ((if (wrong) 20 else 34) * density).toInt()
         val cardColor = color(if (wrong) R.color.ds_card_alert else R.color.ds_card)
-        val directionText = getString(if (wrong) R.string.trip_direction_wrong else R.string.trip_direction_ok)
-        val hintText = getString(if (wrong) R.string.trip_direction_wrong_hint else R.string.trip_direction_ok_hint)
-        val show = if (wrong) binding.tvWrongDirection else binding.cardNormal
-        val hide = if (wrong) binding.cardNormal else binding.tvWrongDirection
+        val chipText = getString(if (wrong) R.string.trip_dir_wrong_chip else R.string.trip_dir_ok_chip)
+        val show = if (wrong) binding.cardWrong else binding.cardNormal
+        val hide = if (wrong) binding.cardNormal else binding.cardWrong
+
+        binding.chipDirection.setBackgroundResource(if (wrong) R.drawable.bg_ds_status_chip_alert else R.drawable.bg_ds_status_chip)
+        binding.ivDirection.setImageResource(if (wrong) R.drawable.ic_ds_alert_small else R.drawable.ic_ds_check_small)
+        binding.tvDirection.setTextColor(color(if (wrong) R.color.ds_alert_chip_text else R.color.ds_text_secondary))
+        // The chip is two words; a screen reader gets the whole sentence
+        binding.chipDirection.contentDescription = getString(if (wrong) R.string.trip_direction_wrong else R.string.trip_direction_ok) +
+            " " + getString(if (wrong) R.string.trip_direction_wrong_hint else R.string.trip_direction_ok_hint)
 
         if (before == null) { // first show: no motion
-            binding.tvDirection.text = directionText
-            binding.tvDirectionHint.text = hintText
-            binding.tvDirection.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = directionTop }
-            binding.stationsScroll.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = listTop }
-            binding.card.setBackgroundColor(cardColor)
+            binding.tvDirection.text = chipText
+            setCardColor(cardColor)
             show.visibility = View.VISIBLE
             hide.visibility = View.GONE
             if (wrong) startPulse()
@@ -332,24 +346,8 @@ class JourneyTrackingActivity : BaseActivity() {
         stopPulse()
         val curve = if (wrong) R.interpolator.ds_attention else R.interpolator.ds_selection
         val length = if (wrong) R.integer.ds_motion_attention else R.integer.ds_motion_selection
-        val currentColor = (binding.card.background as? ColorDrawable)?.color ?: cardColor
-        Motion.animateColor(binding.card, currentColor, cardColor, curve, length) { binding.card.setBackgroundColor(it) }
-
-        directionMotion?.cancel()
-        val fromDirection = (binding.tvDirection.layoutParams as ViewGroup.MarginLayoutParams).topMargin
-        val fromList = (binding.stationsScroll.layoutParams as ViewGroup.MarginLayoutParams).topMargin
-        directionMotion = Motion.animator(binding.card, curve, length) { f ->
-            binding.tvDirection.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = (fromDirection + (directionTop - fromDirection) * f).toInt()
-            }
-            binding.stationsScroll.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = (fromList + (listTop - fromList) * f).toInt()
-            }
-        }.also { it.start() }
-
-        val swap = 12 * density
-        Motion.slideSwap(binding.tvDirection, directionText, curve, length, swap)
-        Motion.slideSwap(binding.tvDirectionHint, hintText, curve, length, swap)
+        Motion.animateColor(binding.card, shownCardColor, cardColor, curve, length) { setCardColor(it) }
+        Motion.slideSwap(binding.tvDirection, chipText, curve, length, 12 * density)
 
         // The card's content cross-fades
         val interpolator = AnimationUtils.loadInterpolator(this, curve)
@@ -367,6 +365,14 @@ class JourneyTrackingActivity : BaseActivity() {
         if (wrong) startPulse()
     }
 
+    /** The card's fill; its hairline border shows only in the normal state. */
+    private fun setCardColor(value: Int) {
+        shownCardColor = value
+        val normal = color(R.color.ds_card)
+        cardShape.setColor(value)
+        cardShape.setStroke(resources.displayMetrics.density.toInt().coerceAtLeast(1), if (value == normal) color(R.color.ds_border_soft) else value)
+    }
+
     /** The red pulse starts 1s after the card has turned red, and rests 1s between beats. */
     private fun startPulse() {
         handler.removeCallbacks(pulseBeat)
@@ -380,7 +386,7 @@ class JourneyTrackingActivity : BaseActivity() {
             pulse?.cancel()
             pulse = null
             // Not left half way through a beat
-            if (shownWrong == true) binding.card.setBackgroundColor(color(R.color.ds_card_alert))
+            if (shownWrong == true) setCardColor(color(R.color.ds_card_alert))
         }
     }
 
@@ -390,10 +396,10 @@ class JourneyTrackingActivity : BaseActivity() {
         val base = color(R.color.ds_card_alert)
         val bright = color(R.color.ds_card_alert_pulse)
         val up = Motion.animator(binding.card, R.interpolator.ds_attention, R.integer.ds_motion_attention) {
-            binding.card.setBackgroundColor(Motion.lerpColor(base, bright, it))
+            setCardColor(Motion.lerpColor(base, bright, it))
         }
         val down = Motion.animator(binding.card, R.interpolator.ds_attention, R.integer.ds_motion_attention) {
-            binding.card.setBackgroundColor(Motion.lerpColor(bright, base, it))
+            setCardColor(Motion.lerpColor(bright, base, it))
         }
         pulse = AnimatorSet().apply {
             playSequentially(up, down)
@@ -415,26 +421,74 @@ class JourneyTrackingActivity : BaseActivity() {
 
     private fun color(res: Int) = ContextCompat.getColor(this, res)
 
+    /**
+     * The stations left as a rail (2026-11-10 build): 44dp rows, each with its cell of the line.
+     * The next station is white, SemiBold and larger; the ones after it are #C8C8C8 with a grey
+     * ring; every station that rings the alarm (added stops and the destination) has a white ring
+     * and the "Alarm burada" tag.
+     */
     private fun renderStations() {
         val container = binding.stationsContainer
         container.removeAllViews()
         val semibold = ResourcesCompat.getFont(this, R.font.haskoy_semibold)
         val regular = ResourcesCompat.getFont(this, R.font.haskoy_regular)
+        val medium = ResourcesCompat.getFont(this, R.font.haskoy_medium)
         val density = resources.displayMetrics.density
-        route.drop(nextIndex).forEachIndexed { i, stop ->
-            container.addView(TextView(this).apply {
+        fun dp(value: Int) = (value * density).toInt()
+        val ahead = route.drop(nextIndex)
+        ahead.forEachIndexed { i, stop ->
+            val alarm = targetNames.any { it.equals(stop.name, ignoreCase = true) } || i == ahead.lastIndex
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(44))
+            }
+            row.addView(RailDotView(this).apply {
+                tag = TAG_STATION_DOT
+                kind = when {
+                    i == 0 -> RailDotView.Kind.NEXT
+                    alarm -> RailDotView.Kind.ALARM
+                    else -> RailDotView.Kind.AHEAD
+                }
+                lineBelow = i != ahead.lastIndex
+                layoutParams = LinearLayout.LayoutParams(dp(24), LinearLayout.LayoutParams.MATCH_PARENT)
+            })
+            row.addView(TextView(this).apply {
+                tag = TAG_STATION_NAME
                 text = stop.name
-                textSize = 15f
-                // Without this Android pads each line and the rows end up ~32dp apart
+                textSize = if (i == 0) 20f else 17f
                 includeFontPadding = false
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
                 typeface = if (i == 0) semibold else regular
-                setTextColor(ContextCompat.getColor(context, if (i == 0) R.color.ds_text_primary else R.color.ds_text_muted))
-                // Figma rows are ~30dp apart with 19dp-tall text
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                    if (i > 0) topMargin = (11 * density).toInt()
+                setTextColor(ContextCompat.getColor(context, if (i == 0) R.color.ds_text_primary else R.color.ds_text_body))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = dp(16)
+                    marginEnd = dp(8)
                 }
             })
+            if (alarm) {
+                row.addView(TextView(this).apply {
+                    setText(R.string.trip_alarm_here)
+                    textSize = 13f
+                    includeFontPadding = false
+                    typeface = medium
+                    gravity = Gravity.CENTER_VERTICAL
+                    setTextColor(ContextCompat.getColor(context, R.color.ds_text_secondary))
+                    setBackgroundResource(R.drawable.bg_ds_status_chip)
+                    setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_ds_bell_small, 0, 0, 0)
+                    compoundDrawablePadding = dp(6)
+                    setPaddingRelative(dp(10), 0, dp(10), 0)
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(28))
+                })
+            }
+            container.addView(row)
         }
+    }
+
+    private companion object {
+        const val TAG_STATION_NAME = "station_name"
+        const val TAG_STATION_DOT = "station_dot"
     }
 
     private fun formatDistance(meters: Float): String =

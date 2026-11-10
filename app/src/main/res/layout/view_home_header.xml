@@ -3,51 +3,68 @@
     Header of the home tab screens (main 485:71, journey plan 523:1243): profile/sync
     chip on the left, settings chip on the right, 24dp side margins. Bound by
     bindHomeHeader() (ui/main/HomeHeader.kt), which also sets the top margin.
+    2026-11-10 build: the chips grew from 33dp to 44dp drawn inside a 48dp touch box
+    (bg_ds_chip_tall), and the sync state is a word next to the cloud (user decision).
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="33dp"
-    android:paddingHorizontal="24dp">
+    android:layout_height="48dp"
+    android:paddingHorizontal="20dp">
 
-    <!-- Figma 515:307: 60x33 chip with the avatar (18dp at 7,6) and sync icon (13dp at 35,9) -->
-    <FrameLayout
+    <LinearLayout
         android:id="@+id/pillProfileStatus"
-        android:layout_width="60dp"
-        android:layout_height="33dp"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
         android:layout_gravity="start"
-        android:background="@drawable/bg_ds_chip"
+        android:background="@drawable/bg_ds_chip_tall"
         android:contentDescription="@string/main_cd_profile"
-        android:foreground="?attr/selectableItemBackgroundBorderless">
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="9dp"
+        android:paddingEnd="16dp">
 
         <ImageView
             android:id="@+id/ivHeaderProfile"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_marginStart="7dp"
-            android:layout_marginTop="6dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
             android:importantForAccessibility="no"
             android:src="@drawable/pic_account_noprofilepicture" />
 
-        <!-- 14dp drawable = the 13dp icon plus its stroke, so it starts 0.5dp earlier -->
         <ImageView
             android:id="@+id/ivHeaderSync"
-            android:layout_width="14dp"
-            android:layout_height="14dp"
-            android:layout_marginStart="34.5dp"
-            android:layout_marginTop="8.5dp"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="10dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_cloud_unsynced" />
-    </FrameLayout>
+            android:src="@drawable/ic_cloud_unsynced"
+            app:tint="@color/ds_text_secondary" />
 
-    <!-- Figma 515:315: 34x33 chip with the 12dp gear centred -->
+        <TextView
+            android:id="@+id/tvHeaderSync"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFamily="@font/haskoy_medium"
+            app:fontFamily="@font/haskoy_medium"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="@string/header_sync_off"
+            android:textColor="@color/ds_text_secondary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
     <ImageView
         android:id="@+id/btnSettings"
-        android:layout_width="34dp"
-        android:layout_height="33dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_gravity="end"
-        android:background="@drawable/bg_ds_chip"
+        android:background="@drawable/bg_ds_chip_tall"
         android:contentDescription="@string/main_cd_settings"
         android:foreground="?attr/selectableItemBackgroundBorderless"
-        android:scaleType="center"
+        android:paddingHorizontal="15dp"
+        android:paddingVertical="15dp"
+        android:scaleType="fitCenter"
         android:src="@drawable/ic_settings_icon" />
 </FrameLayout>

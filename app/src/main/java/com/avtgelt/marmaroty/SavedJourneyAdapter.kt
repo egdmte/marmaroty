@@ -7,14 +7,18 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.avtgelt.marmaroty.data.AppData
 import com.avtgelt.marmaroty.data.SavedJourney
-import com.avtgelt.marmaroty.databinding.ItemSavedJourneyBinding
+import com.avtgelt.marmaroty.databinding.ItemHomeRouteBinding
+import com.avtgelt.marmaroty.ui.main.pressScale
+import kotlin.math.abs
 
+/** Saved routes on Home: full-width rows (item_home_route) since the 2026-11-10 build. */
 class SavedJourneyAdapter(
     private val onItemClick: (SavedJourney) -> Unit
 ) : ListAdapter<SavedJourney, SavedJourneyAdapter.ViewHolder>(DiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val binding = ItemSavedJourneyBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        val binding = ItemHomeRouteBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        binding.root.pressScale()
         return ViewHolder(binding)
     }
 
@@ -24,7 +28,7 @@ class SavedJourneyAdapter(
         holder.itemView.setOnClickListener { onItemClick(journey) }
     }
 
-    inner class ViewHolder(private val binding: ItemSavedJourneyBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class ViewHolder(private val binding: ItemHomeRouteBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(journey: SavedJourney) {
             binding.tvStartStation.text = journey.startStation
 
@@ -35,9 +39,21 @@ class SavedJourneyAdapter(
             }
             binding.tvEndStation.text = allEnds
 
-            // Previously always blank - show which line this route runs on
-            // (e.g. "Marmaray") instead of leaving an empty line on the card.
-            binding.tvRouteDetails.text = AppData.getLineById(journey.lineId)?.name ?: ""
+            // "Halkalı - Gebze · 9 durak": the line, and how many stops the ride is (when both
+            // stations are found on it)
+            val context = binding.root.context
+            val line = AppData.getLineById(journey.lineId)
+            val from = line?.stops?.indexOfFirst { it.name.equals(journey.startStation, ignoreCase = true) } ?: -1
+            val to = line?.stops?.indexOfFirst { it.name.equals(journey.endStation, ignoreCase = true) } ?: -1
+            val stops = if (from >= 0 && to >= 0 && from != to) abs(to - from) else 0
+            val stopsText = if (stops > 0) context.resources.getQuantityString(R.plurals.route_stops, stops, stops) else null
+            binding.tvRouteDetails.text = when {
+                line != null && stopsText != null -> context.getString(R.string.home_route_meta, line.name, stopsText)
+                line != null -> line.name
+                else -> stopsText.orEmpty()
+            }
+            binding.tvRouteDetails.visibility = if (binding.tvRouteDetails.text.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
+            binding.root.contentDescription = context.getString(R.string.home_route_cd, journey.startStation, allEnds)
         }
     }
 

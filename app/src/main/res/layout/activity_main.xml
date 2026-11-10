@@ -40,87 +40,127 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintWidth_percent="0.9352">
 
-            <!-- Figma: icon centres 35dp below the bar top (padding 23 + 12), 38dp side
-                 padding, icons spread edge to edge. Each tab is a 48dp touch target,
-                 so the row starts 11dp down and the padding is 38 - 15 = 23dp. -->
+            <!-- 2026-11-10 build (user decision: the label shows on the selected tab only).
+                 Each tab is a third of the bar, so the whole third is its touch target. The
+                 selected tab's icon + label sit on one pill (navPill), which MainActivity
+                 slides and resizes to the tapped tab on the selection curve. Icon centres stay
+                 35dp below the bar top, as in Figma. -->
+            <View
+                android:id="@+id/navPill"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="13dp"
+                android:background="@drawable/bg_ds_nav_pill"
+                android:importantForAccessibility="no"
+                android:visibility="invisible" />
+
             <LinearLayout
                 android:id="@+id/bottomNavContainer"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="11dp"
                 android:orientation="horizontal"
-                android:paddingHorizontal="23dp">
+                android:paddingHorizontal="10dp">
 
-                <!-- Three tabs since v4 (Tools and Games dropped, user decision 2026-10-29):
-                     Automations at the left edge, Home centred, Profile at the right edge -->
                 <FrameLayout
                     android:id="@+id/tabAuto"
-                    android:layout_width="48dp"
+                    android:layout_width="0dp"
                     android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_weight="1"
                     android:clickable="true"
                     android:contentDescription="@string/nav_cd_automations"
                     android:focusable="true">
 
-                    <ImageView
-                        android:id="@+id/ivTabAuto"
+                    <LinearLayout
+                        android:id="@+id/tabAutoContent"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
                         android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_automations"
-                        app:tint="@color/ds_nav_icon" />
-                </FrameLayout>
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp">
 
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
+                        <ImageView
+                            android:id="@+id/ivTabAuto"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_automations"
+                            app:tint="@color/ds_nav_icon" />
+
+                        <TextView
+                            android:id="@+id/tvTabAuto"
+                            style="@style/Widget.Marmaroty.NavLabel"
+                            android:text="@string/nav_label_automations" />
+                    </LinearLayout>
+                </FrameLayout>
 
                 <FrameLayout
                     android:id="@+id/tabHome"
-                    android:layout_width="48dp"
+                    android:layout_width="0dp"
                     android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_weight="1"
                     android:clickable="true"
                     android:contentDescription="@string/nav_cd_home"
                     android:focusable="true">
 
-                    <ImageView
-                        android:id="@+id/ivTabHome"
+                    <LinearLayout
+                        android:id="@+id/tabHomeContent"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
                         android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_home"
-                        app:tint="@color/ds_nav_icon" />
-                </FrameLayout>
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp">
 
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
+                        <ImageView
+                            android:id="@+id/ivTabHome"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_home"
+                            app:tint="@color/ds_nav_icon" />
+
+                        <TextView
+                            android:id="@+id/tvTabHome"
+                            style="@style/Widget.Marmaroty.NavLabel"
+                            android:text="@string/nav_label_home" />
+                    </LinearLayout>
+                </FrameLayout>
 
                 <FrameLayout
                     android:id="@+id/tabProfile"
-                    android:layout_width="48dp"
+                    android:layout_width="0dp"
                     android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_weight="1"
                     android:clickable="true"
                     android:contentDescription="@string/nav_cd_profile"
                     android:focusable="true">
 
-                    <!-- The SVG's 0.61 group opacity, applied as view alpha when unselected -->
-                    <ImageView
-                        android:id="@+id/ivTabProfile"
+                    <LinearLayout
+                        android:id="@+id/tabProfileContent"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
                         android:layout_gravity="center"
-                        android:alpha="0.61"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/pic_account_navbarplaceholder" />
-                </FrameLayout>
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp">
 
+                        <!-- The SVG's 0.61 group opacity, applied as view alpha when unselected -->
+                        <ImageView
+                            android:id="@+id/ivTabProfile"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:alpha="0.61"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/pic_account_navbarplaceholder" />
+
+                        <TextView
+                            android:id="@+id/tvTabProfile"
+                            style="@style/Widget.Marmaroty.NavLabel"
+                            android:text="@string/nav_label_profile" />
+                    </LinearLayout>
+                </FrameLayout>
             </LinearLayout>
         </FrameLayout>
 

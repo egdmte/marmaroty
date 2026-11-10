@@ -19,6 +19,7 @@ import com.avtgelt.marmaroty.databinding.ActivityMainBinding
 
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import com.avtgelt.marmaroty.data.BillingRepository
@@ -124,11 +125,76 @@ class MainActivity : BaseActivity() {
         tintTab(binding.ivTabAuto, if (autoTab) selected else normal)
         val homeTab = activeDestinationId == R.id.mainFragment || activeDestinationId == R.id.journeyPlanFragment
         tintTab(binding.ivTabHome, if (homeTab) selected else normal)
-        val profileAlpha = if (activeDestinationId == R.id.profileFragment) 1f else 0.61f
+        val profileTab = activeDestinationId == R.id.profileFragment
+        val profileAlpha = if (profileTab) 1f else 0.61f
         if (binding.ivTabProfile.alpha != profileAlpha) {
             binding.ivTabProfile.animate().alpha(profileAlpha)
                 .setInterpolator(AnimationUtils.loadInterpolator(this, R.interpolator.ds_selection))
                 .setDuration(resources.getInteger(R.integer.ds_motion_selection).toLong()).start()
+        }
+        selectTab(
+            when {
+                autoTab -> 0
+                homeTab -> 1
+                profileTab -> 2
+                else -> -1 // pages outside the tabs (emergency setup): nothing selected
+            }
+        )
+    }
+
+    private var selectedTab = -2
+    private var pillMotion: android.animation.Animator? = null
+
+    /**
+     * 2026-11-10 build: the selected tab shows its label next to the icon, on one pill that
+     * slides and resizes from the old tab to the new one (ds_selection, 400 ms). The labels
+     * change the tabs' sizes, so the pill's target is read after the next layout.
+     */
+    private fun selectTab(index: Int) {
+        if (index == selectedTab) return
+        val first = selectedTab == -2
+        selectedTab = index
+        val labels = listOf(binding.tvTabAuto, binding.tvTabHome, binding.tvTabProfile)
+        val contents = listOf(binding.tabAutoContent, binding.tabHomeContent, binding.tabProfileContent)
+        labels.forEachIndexed { i, label ->
+            val show = i == index
+            if (show && label.visibility != android.view.View.VISIBLE) {
+                label.visibility = android.view.View.VISIBLE
+                label.alpha = 0f
+                label.animate().alpha(1f)
+                    .setInterpolator(AnimationUtils.loadInterpolator(this, R.interpolator.ds_selection))
+                    .setDuration(resources.getInteger(R.integer.ds_motion_selection).toLong()).start()
+            } else if (!show) {
+                label.animate().cancel()
+                label.visibility = android.view.View.GONE
+            }
+        }
+        val pill = binding.navPill
+        pillMotion?.cancel()
+        if (index < 0) {
+            pill.visibility = android.view.View.INVISIBLE
+            return
+        }
+        val target = contents[index]
+        binding.bottomNavCard.requestLayout()
+        binding.bottomNavCard.doOnPreDraw {
+            // The content's left edge inside the bar: tab (in the row) + content (in the tab)
+            val tab = target.parent as android.view.View
+            val toX = (binding.bottomNavContainer.left + tab.left + target.left).toFloat()
+            val toWidth = target.width
+            val wasHidden = pill.visibility != android.view.View.VISIBLE
+            pill.visibility = android.view.View.VISIBLE
+            if (first || wasHidden || pill.width == 0) {
+                pill.translationX = toX
+                pill.updateLayoutParams { width = toWidth }
+                return@doOnPreDraw
+            }
+            val fromX = pill.translationX
+            val fromWidth = pill.width
+            pillMotion = Motion.animator(pill, R.interpolator.ds_selection, R.integer.ds_motion_selection) { f ->
+                pill.translationX = fromX + (toX - fromX) * f
+                pill.updateLayoutParams { width = (fromWidth + (toWidth - fromWidth) * f).toInt().coerceAtLeast(1) }
+            }.also { it.start() }
         }
     }
 

@@ -14,14 +14,13 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.WindowManager
-import android.widget.Button
+import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.BuildConfig
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.service.JourneyService
-import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 
 class AlarmActivity : BaseActivity() {
 
@@ -54,12 +53,30 @@ class AlarmActivity : BaseActivity() {
         )
 
         setContentView(R.layout.activity_alarm)
-        applyTopSystemBarPadding()
+        // Status bar on top (+24dp, as applyTopSystemBarPadding did) and, since the slide control
+        // sits at the bottom, the navigation bar below: the thumb must never be under it
+        val content = findViewById<View>(android.R.id.content)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { v, windowInsets ->
+            val bars = windowInsets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top + (24 * resources.displayMetrics.density).toInt(), bars.right, bars.bottom)
+            androidx.core.view.WindowInsetsCompat.CONSUMED
+        }
 
         val stationName = intent.getStringExtra("station_name") ?: getString(R.string.default_last_station)
         findViewById<TextView>(R.id.tvStationName).text = stationName
 
-        findViewById<Button>(R.id.btnStopAlarm).setOnClickListener {
+        // "Bostancı → Yenikapı" from the running trip (the same keys JourneyService.saveState() writes)
+        val trip = getSharedPreferences("journey_state", MODE_PRIVATE)
+        val tripStart = trip.getString("start_station", null)
+        val tripEnd = trip.getString("target_stations", null)?.split(",")?.lastOrNull()?.trim()
+        findViewById<TextView>(R.id.tvAlarmRoute).apply {
+            if (tripStart.isNullOrBlank() || tripEnd.isNullOrBlank()) visibility = View.INVISIBLE
+            else text = getString(R.string.trip_route, tripStart, tripEnd)
+        }
+
+        // Slide to stop (user decision 2026-11-10): a tap, e.g. in a pocket, can't silence the alarm.
+        // TalkBack, switches and keyboards still stop it by activating the control.
+        findViewById<SlideToStopView>(R.id.slideStop).onStopped = {
             stopAlarm()
             // The alarm's notification is ongoing: nothing else clears it once the alarm is dismissed
             getSystemService(NotificationManager::class.java).cancel(JourneyService.STOP_ALERT_NOTIFICATION_ID)

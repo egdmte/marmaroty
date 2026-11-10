@@ -39,6 +39,7 @@ import com.avtgelt.marmaroty.ui.alarm.ArrivalAlarmSound
 import com.avtgelt.marmaroty.ui.auth.LoginActivity
 import com.avtgelt.marmaroty.ui.history.SavedJourneysActivity
 import com.avtgelt.marmaroty.ui.main.MainActivity
+import com.avtgelt.marmaroty.ui.main.MainFragment
 import com.avtgelt.marmaroty.ui.main.DsDialog
 import com.avtgelt.marmaroty.ui.main.Motion
 import com.avtgelt.marmaroty.data.sync.CloudSync
@@ -66,6 +67,7 @@ class SettingsActivity : BaseActivity() {
     /** Rows whose value text changes elsewhere (alarm distance page, language/font sheets). */
     private var distanceValue: TextView? = null
     private var alarmSoundValue: TextView? = null
+    private var routeTapValue: TextView? = null
     private val previewPlayer by lazy { ArrivalAlarmPlayer(this, preview = true) }
     private val handler = Handler(Looper.getMainLooper())
     private val stopPreviewLater = Runnable { previewPlayer.stop() }
@@ -166,6 +168,10 @@ class SettingsActivity : BaseActivity() {
         }
         alarmSoundValue = valueRow(binding.cardTrip, R.string.stg_alarm_flavor, R.color.ds_settings_value_dim) {
             showChoice(R.string.stg_alarm_flavor, ArrivalAlarmSound.PREF_KEY, alarmSounds(), currentAlarmSound().prefValue, preview = true)
+        }
+        // What a tap on a saved route does on Home (user decision 2026-11-10: a setting)
+        routeTapValue = valueRow(binding.cardTrip, R.string.stg_route_tap, R.color.ds_settings_value_dim) {
+            showChoice(R.string.stg_route_tap, MainFragment.PREF_ROUTE_TAP, routeTaps(), currentRouteTap())
         }
 
         // The F-Droid build collects no diagnostics or usage data: nothing to choose
@@ -344,7 +350,18 @@ class SettingsActivity : BaseActivity() {
         languageValue?.text = LANGUAGES.firstOrNull { it.first == prefs.getString("language_preference", "tr") }?.second ?: LANGUAGES.first().second
         fontValue?.text = FONTS.firstOrNull { it.first == prefs.getString("font_preference", "haskoy") }?.second ?: FONTS.first().second
         alarmSoundValue?.setText(currentAlarmSound().label)
+        routeTapValue?.text = routeTaps().first { it.first == currentRouteTap() }.second
     }
+
+    /** Home's saved routes: start the trip at once (default, as before), or open "Nereye?" filled in. */
+    private fun routeTaps() = listOf(
+        MainFragment.ROUTE_TAP_START to getString(R.string.stg_route_tap_start),
+        MainFragment.ROUTE_TAP_PLAN to getString(R.string.stg_route_tap_plan)
+    )
+
+    private fun currentRouteTap() =
+        if (prefs.getString(MainFragment.PREF_ROUTE_TAP, null) == MainFragment.ROUTE_TAP_PLAN) MainFragment.ROUTE_TAP_PLAN
+        else MainFragment.ROUTE_TAP_START
 
     private fun currentAlarmSound() = ArrivalAlarmSound.fromPref(prefs.getString(ArrivalAlarmSound.PREF_KEY, null))
 

@@ -1062,4 +1062,38 @@ Bindiğin durağı otomatik tanı</string>
     <string name="stg_sync_off_keep">Hesapta sakla</string>
     <string name="stg_sync_off_delete">Hesaptan sil</string>
     <string name="stg_sync_failed">Senkronizasyon ayarı değiştirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
+
+    <!-- 2026-11-10 UI proposal build: home, nav, plan, trip panel, alarm -->
+    <string name="home_routes_desc">Kayıtlı rotalarınızdan birini seçin ya da yeni bir seyahat başlatın.</string>
+    <string name="home_routes_title">Kayıtlı rotalar</string>
+    <string name="home_empty_desc">Henüz kayıtlı rotanız yok. İlk seyahatinizi başlatın, sonra tek dokunuşla tekrar edin.</string>
+    <string name="home_empty_hint">Kaydettiğiniz rotalar burada görünür.</string>
+    <string name="home_trip_desc">Alarmınız kurulu. Durağınıza yaklaşınca uyaracağız.</string>
+    <string name="home_trip_live">Seyahat sürüyor</string>
+    <string name="home_trip_back">Seyahate dön</string>
+    <string name="home_trip_progress">%1$s · %2$s</string>
+    <string name="home_route_meta">%1$s · %2$s</string>
+    <string name="home_route_cd">%1$s durağından %2$s durağına</string>
+    <string name="header_sync_on">Eşitleme açık</string>
+    <string name="header_sync_off">Eşitleme kapalı</string>
+    <string name="nav_label_automations">Otomasyon</string>
+    <string name="nav_label_home">Ana sayfa</string>
+    <string name="nav_label_profile">Profil</string>
+    <string name="plan_desc_short">Biniş ve iniş durağınızı seçin. Alarm iniş durağında çalar.</string>
+    <string name="plan_add_stop_short">Durak veya aktarma ekle</string>
+    <string name="plan_station_short">%1$s · %2$s</string>
+    <string name="plan_summary">%1$s · alarm %2$s durağında</string>
+    <string name="trip_dir_ok_chip">Doğru yön</string>
+    <string name="trip_dir_wrong_chip">Ters yön</string>
+    <string name="trip_next_label">Sıradaki durak</string>
+    <string name="trip_last_label">Son durağınız</string>
+    <string name="trip_alarm_here">Alarm burada</string>
+    <string name="alarm_get_ready">İnmeye hazırlanın</string>
+    <string name="alarm_approaching">Durağınıza yaklaşıyorsunuz.</string>
+    <string name="alarm_slide">Durdurmak için kaydırın</string>
+    <string name="alarm_slide_cd">Alarmı durdur</string>
+    <string name="stg_route_tap">Rotaya dokununca</string>
+    <string name="stg_route_tap_start">Hemen başlat</string>
+    <string name="stg_route_tap_plan">Önce planı aç</string>
+    <plurals name="route_stops"><item quantity="one">%d durak</item><item quantity="other">%d durak</item></plurals>
 </resources>

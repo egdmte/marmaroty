@@ -980,4 +980,38 @@
     <string name="stg_sync_off_keep">Keep in account</string>
     <string name="stg_sync_off_delete">Delete from account</string>
     <string name="stg_sync_failed">Couldn\'t change the sync setting. Check your connection and try again.</string>
+
+    <!-- 2026-11-10 UI proposal build: home, nav, plan, trip panel, alarm -->
+    <string name="home_routes_desc">Pick a saved route or start a new trip.</string>
+    <string name="home_routes_title">Saved routes</string>
+    <string name="home_empty_desc">No saved routes yet. Start your first trip, then repeat it with one tap.</string>
+    <string name="home_empty_hint">Routes you save show up here.</string>
+    <string name="home_trip_desc">Your alarm is set. We will alert you as you approach your stop.</string>
+    <string name="home_trip_live">Trip in progress</string>
+    <string name="home_trip_back">Back to trip</string>
+    <string name="home_trip_progress">%1$s · %2$s</string>
+    <string name="home_route_meta">%1$s · %2$s</string>
+    <string name="home_route_cd">From %1$s to %2$s</string>
+    <string name="header_sync_on">Sync on</string>
+    <string name="header_sync_off">Sync off</string>
+    <string name="nav_label_automations">Automations</string>
+    <string name="nav_label_home">Home</string>
+    <string name="nav_label_profile">Profile</string>
+    <string name="plan_desc_short">Pick where you get on and off. The alarm rings at your stop.</string>
+    <string name="plan_add_stop_short">Add a stop or transfer</string>
+    <string name="plan_station_short">%1$s · %2$s</string>
+    <string name="plan_summary">%1$s · alarm at %2$s</string>
+    <string name="trip_dir_ok_chip">Right way</string>
+    <string name="trip_dir_wrong_chip">Wrong way</string>
+    <string name="trip_next_label">Next stop</string>
+    <string name="trip_last_label">Your last stop</string>
+    <string name="trip_alarm_here">Alarm here</string>
+    <string name="alarm_get_ready">Get ready to get off</string>
+    <string name="alarm_approaching">You are approaching your stop.</string>
+    <string name="alarm_slide">Slide to stop</string>
+    <string name="alarm_slide_cd">Stop the alarm</string>
+    <string name="stg_route_tap">Tapping a route</string>
+    <string name="stg_route_tap_start">Start at once</string>
+    <string name="stg_route_tap_plan">Open the plan first</string>
+    <plurals name="route_stops"><item quantity="one">%d stop</item><item quantity="other">%d stops</item></plurals>
 </resources>
