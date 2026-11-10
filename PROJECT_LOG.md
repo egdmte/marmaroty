@@ -3609,3 +3609,22 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Why it fits:** the user's own music skill, all filmed at the desk (no train footage needed), and human-made sound answers the old "vibecoded" criticism.
 - **Rules suggested:** original sounds only (no copyrighted songs; a request for one gets an original "in that mood" and a joke about it); features small enough for about a week.
 - **Constraint:** each new sound needs an app release; batch them, or later load sounds from our own server.
+
+### 2026-11-10 — PROPOSAL (not built): UI and motion proposal on a design canvas
+- **Problem / goal:** the user asked for a better UI proposal that targets the current UI, plus new motion designs, presented on an artifact for later implementation. No app code changed.
+- **Where:** private design canvas "Marmarotay UI & Motion Proposal", https://claude.ai/artifact/L8GqT1xXcip9Ap9SuTKEuV (8 boards). Sources on this PC only in the session scratchpad (not kept); the canvas is the copy to work from.
+- **Boards:** Home today / proposed (states: saved routes, empty, active trip), "Nereye?" proposed, Trip panel today / proposed (+ wrong direction), Arrival alarm proposed, Motion (8 pieces with specs), Foundations (type, touch sizes, contrast, per-screen changes, open questions). The two "today" boards are rebuilt from `fragment_main.xml`, `item_saved_journey.xml` and `activity_journey_tracking.xml`, so they are approximate.
+- **Proposed (identity kept: near-black, Hasköy, white pill, 52 dp circles):**
+  - Type: screen title 20 → 30 sp, body 13 → 16, row title 15 → 18–20, labels 13 → 14, button label 14 → 17; nothing under 14 sp except 12 sp nav labels.
+  - Touch: header chips 33 → 44 dp drawn (48 dp touch), main buttons 48 → 56 dp, SOS 55x48 → 84x56, nav tabs with labels and a sliding pill.
+  - Colour: text floor `#A6A6A6` on `#060606`; replaces `ds_text_quaternary #585858` (2.9:1) and `ds_text_backup_hint #5C5C5C` (3.0:1); SOS `#F00000` → `#D80000` (white text 4.5 → 5.4:1). Ratios computed by me from the hex values, not measured on a device.
+  - Home: saved routes as full-width rows (both stations joined by a line) instead of 176 dp sideways cards; a live trip card during a trip.
+  - "Nereye?": From/To in one card joined by a rail; "Seyahati başlat" becomes the white button and "Kayıtlı rotalara ekle" the grey one (today the reverse); shorter description.
+  - Trip panel: direction as one chip, station list as a rail with the train marker, "Alarm burada" on the last stop, rounded card.
+  - Alarm: station name 56 sp, rings from the destination ring, slide to stop.
+- **Motion (no new curves; reuses `res/interpolator/ds_*`):** rail draw (ds_item_add 500), station advance (ds_page_slide 450 + slideSwap on ds_digit_change, 100 ms apart), nav pill (ds_selection 400), routes arrive (ds_item_add 500, 60 ms stagger), press 97% (ds_selection 120), live beat (ds_attention 400 + 1000 rest), arrival rings (ds_sheet_in 1400, 220 ms apart, knock on ds_attention), slide to stop (nudge every 2800 ms, finish ds_page_slide 450). New durations needed: `ds_motion_press` 120, `ds_motion_row_stagger` 60, `ds_motion_alarm_ring` 1400, `ds_motion_slide_hint` 2800. Looping pieces must check `ValueAnimator.areAnimatorsEnabled()`.
+- **Kept on purpose / avoided:** intro, Automations, Settings, paywall, dialogs, sheets and all existing curves untouched; no invented data (no times, fares or stats); CLAUDE.md's "source file first" rule was read as not applying, because the user asked me to originate the design.
+- **Open questions for the user:** slide vs one big tap for stopping the alarm; saved-route tap starts the trip or opens "Nereye?" prefilled; nav labels always or only when selected; "Eşitlendi / Eşitlenmedi" word next to the cloud.
+- **Verification:** not rendered or screenshotted by me (the canvas type forbids it without asking); checked by reading the markup and recomputing positions. The user should look at each board once.
+- **Security:** no code, permissions or network changes. The four Hasköy TTFs were uploaded to the private canvas as font assets; anyone the canvas is shared with can load them.
+- **Remaining risk / follow-up:** nothing is implemented; wait for the user's choices, then build screen by screen on `redesign`.
