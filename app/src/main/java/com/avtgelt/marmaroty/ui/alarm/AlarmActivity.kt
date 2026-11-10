@@ -56,6 +56,7 @@ class AlarmActivity : BaseActivity() {
         // Status bar on top (+24dp, as applyTopSystemBarPadding did) and, since the slide control
         // sits at the bottom, the navigation bar below: the thumb must never be under it
         val content = findViewById<View>(android.R.id.content)
+        content.setBackgroundColor(androidx.core.content.ContextCompat.getColor(this, R.color.ds_background))
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(content) { v, windowInsets ->
             val bars = windowInsets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
             v.setPadding(bars.left, bars.top + (24 * resources.displayMetrics.density).toInt(), bars.right, bars.bottom)

@@ -3657,3 +3657,19 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   2. A trip the system killed keeps its saved state (by design, so it can resume), so Home can show "Seyahat sürüyor" for it until the service restarts or the user stops it.
   3. Profile, Seyahat Geçmişi, the İMDAT countdown and the other REDESIGN TRACKER pages still have the old sizes.
   4. The header's side padding went from 24 to 20dp on the automation pages too.
+
+### 2026-11-10 — Phone test of the UI build; old font sizes back; five fixes
+- **User (during the test):** "The text sizes seem too large, the old proportions worked fine so can you revert ONLY THE FONT SIZES please. Everything else is great." Later: "There are some parts that I didn't like but I'll fix them myself" and to conclude testing. Which parts was not said.
+- **Corrects** the "BUILT" entry above: its type sizes (30/16/18/17sp) no longer hold, and "not run on a device" is now done for the screens listed below.
+- **Change:**
+  - **Font sizes back to the old ones:** titles 20sp, descriptions and labels 13sp, row names 15sp, buttons 14sp, trip route 20sp, distance 20sp, station rows 15sp, wrong-direction card 44sp, warning pages 20/13sp, nav label and header sync word 13sp, "Alarm burada" tag 12sp. On "Nereye?" the rows keep label-over-value, at 13sp / 15sp. **Kept on purpose:** the alarm's station name at 56sp (my call, told to the user; its other lines are 13–15sp), all touch sizes, layouts and colours.
+  - **Nav label cut to "Ana":** a third of the bar was too narrow for icon + label. The selected tab now takes the width its content needs and the other two share the rest (`MainActivity.selectTab`).
+  - **Trip route title cut ("Küçükçek…")** next to the chip: it shrinks to fit (auto-size 13–20sp).
+  - **"Son durağınız" twice** on the last stop: the card's bottom line is empty there.
+  - **Alarm:** the padded status/navigation bar areas showed the theme's window colour; the content view now has `ds_background`.
+  - **"Nereye?" summary** said the line three times; with a stop count it is now "3 durak · alarm Florya durağında".
+- **Verification (user's phone, Infinix X6871, over USB):** the phone has the release-signed Play copy, which a debug build can't replace, so the **F-Droid debug build was installed next to it** (`com.avtgelt.marmaroty.foss`, fresh data, not signed in; the release copy was not touched). Seen and screenshotted in Turkish: Home empty / with a saved route / during a trip, the nav pill on all three tabs, "Nereye?" empty and filled (rail solid, start button white, save pill grey), saving a route, starting it from Home, the trip panel normal / wrong direction / last stop (`ACTION_TEST_TRIP_UI`), the alarm (`ACTION_TEST_ARRIVAL_ALARM`): a tap did not stop it, a half slide sprang back, a full slide stopped it; Settings → "Rotaya dokununca" and its sheet. No crash. `assembleFdroidDebug` and `assemblePlayDebug` pass.
+- **Not tested:** motion by eye (the phone's animator scale is 0.5 and only stills were taken), English, TalkBack on the alarm, gesture navigation, "Önce planı aç" in use, a signed-in header, a real arrival, the Play flavour on the phone.
+- **Found, not changed (trip logic, older than this build):** after the app's process was killed (a reinstall), the saved trip state stayed, Home showed "Seyahat sürüyor" and the trip panel opened with "Konumunuz bekleniyor…", but JourneyService was not running, so nothing updated until the trip was stopped and started again. The panel opened from saved state never starts the service. Home now makes this visible; whether the panel should restart the service is the user's decision.
+- **Phone left:** the test app on Home with one saved route (Halkalı → Küçükçekmece), no trip running; location and notification permissions granted to the test app with `pm grant`. No phone setting was changed.
+- **Security:** nothing new since the "BUILT" entry; the fixes are layout and text only.

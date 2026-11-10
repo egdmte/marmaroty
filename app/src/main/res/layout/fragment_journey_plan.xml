@@ -52,7 +52,7 @@
                 app:fontFamily="@font/haskoy_semibold"
                 android:text="@string/plan_title"
                 android:textColor="@color/ds_text_primary"
-                android:textSize="30sp"
+                android:textSize="20sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -69,7 +69,7 @@
                 android:lineSpacingExtra="3sp"
                 android:text="@string/plan_desc_short"
                 android:textColor="@color/ds_text_body"
-                android:textSize="16sp"
+                android:textSize="13sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvTitle" />
@@ -116,7 +116,7 @@
                     android:fontFamily="@font/haskoy_regular"
                     app:fontFamily="@font/haskoy_regular"
                     android:textColor="@color/ds_text_label"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:visibility="gone" />
 
                 <LinearLayout
@@ -164,7 +164,7 @@
                     app:fontFamily="@font/haskoy_regular"
                     android:text="@string/plan_add_stop_short"
                     android:textColor="@color/ds_text_secondary"
-                    android:textSize="16sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -240,7 +240,7 @@
             android:importantForAccessibility="no"
             android:text="@string/plan_save_route"
             android:textColor="@color/ds_on_button_quiet"
-            android:textSize="16sp" />
+            android:textSize="14sp" />
 
         <!-- The "Otomatik istasyon tespiti" spinner (Material, 16dp, 2dp line; user, 2026-11-01) -->
         <ImageView
@@ -278,7 +278,7 @@
         android:text="@string/plan_start_trip"
         android:textAllCaps="false"
         android:textColor="@color/ds_on_start_button"
-        android:textSize="17sp"
+        android:textSize="14sp"
         app:cornerRadius="28dp"
         app:rippleColor="@android:color/transparent"
         app:elevation="0dp"

@@ -27,7 +27,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- "Günaydın, Ad." 30sp (was 20); two lines at most for long names -->
+        <!-- "Günaydın, Ad." 20sp; two lines at most for long names -->
         <TextView
             android:id="@+id/tvGreeting"
             android:layout_width="0dp"
@@ -40,7 +40,7 @@
             app:fontFamily="@font/haskoy_semibold"
             android:maxLines="2"
             android:textColor="@color/ds_text_primary"
-            android:textSize="30sp"
+            android:textSize="20sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/homeHeader" />
@@ -58,7 +58,7 @@
             android:lineSpacingExtra="3sp"
             android:text="@string/home_empty_desc"
             android:textColor="@color/ds_text_body"
-            android:textSize="16sp"
+            android:textSize="13sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvGreeting" />
@@ -75,7 +75,7 @@
             app:fontFamily="@font/haskoy_medium"
             android:text="@string/home_routes_title"
             android:textColor="@color/ds_text_label"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -126,7 +126,7 @@
                 android:maxWidth="300dp"
                 android:text="@string/home_empty_hint"
                 android:textColor="@color/ds_text_quaternary"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <!-- ================= ACTIVE TRIP ================= -->
@@ -169,7 +169,7 @@
                     app:fontFamily="@font/haskoy_medium"
                     android:text="@string/home_trip_live"
                     android:textColor="@color/ds_text_secondary"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/tvTripRoute"
@@ -183,7 +183,7 @@
                     android:gravity="end"
                     android:maxLines="1"
                     android:textColor="@color/ds_text_label"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <TextView
@@ -195,7 +195,7 @@
                 app:fontFamily="@font/haskoy_regular"
                 android:text="@string/trip_next_label"
                 android:textColor="@color/ds_text_label"
-                android:textSize="14sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tvTripStation"
@@ -218,7 +218,7 @@
                 android:fontFamily="@font/haskoy_medium"
                 app:fontFamily="@font/haskoy_medium"
                 android:textColor="@color/ds_text_secondary"
-                android:textSize="18sp" />
+                android:textSize="15sp" />
 
             <com.avtgelt.marmaroty.ui.main.TripProgressView
                 android:id="@+id/tripProgress"
@@ -229,7 +229,7 @@
         </LinearLayout>
 
         <!-- ================= CALL TO ACTION ================= -->
-        <!-- 56dp (was 48); "Seyahat başlat", or "Seyahate dön" while a trip runs -->
+        <!-- 56dp tall (was 48), label 14sp; "Seyahat başlat", or "Seyahate dön" while a trip runs -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnStartTrip"
             android:layout_width="0dp"
@@ -245,7 +245,7 @@
             android:text="@string/main_start_trip"
             android:textAllCaps="false"
             android:textColor="@color/ds_on_button_primary"
-            android:textSize="17sp"
+            android:textSize="14sp"
             app:cornerRadius="28dp"
             app:elevation="0dp"
             app:layout_constraintBottom_toBottomOf="parent"

@@ -26,7 +26,7 @@
             android:fontFamily="@font/haskoy_semibold"
             app:fontFamily="@font/haskoy_semibold"
             android:textColor="@color/ds_text_primary"
-            android:textSize="30sp"
+            android:textSize="20sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -42,7 +42,7 @@
             app:fontFamily="@font/haskoy_regular"
             android:lineSpacingExtra="3sp"
             android:textColor="@color/ds_text_body"
-            android:textSize="16sp"
+            android:textSize="13sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvInfoTitle" />

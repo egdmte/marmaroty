@@ -168,7 +168,7 @@ class SlideToStopView @JvmOverloads constructor(context: Context, attrs: Attribu
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        label.textSize = 17 * resources.displayMetrics.scaledDensity
+        label.textSize = 14 * resources.displayMetrics.scaledDensity
         // Long translations (or a large font setting) shrink to fit beside the thumb
         val room = w - h - 28 * density
         val wide = label.measureText(text)

@@ -24,7 +24,7 @@
         android:gravity="center"
         android:maxLines="1"
         android:textColor="@color/ds_text_body"
-        android:textSize="16sp"
+        android:textSize="13sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -56,7 +56,7 @@
         android:gravity="center"
         android:text="@string/alarm_get_ready"
         android:textColor="@color/ds_text_secondary"
-        android:textSize="18sp"
+        android:textSize="15sp"
         app:layout_constraintBottom_toTopOf="@id/tvStationName"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
@@ -94,7 +94,7 @@
         android:gravity="center"
         android:text="@string/alarm_approaching"
         android:textColor="@color/ds_text_secondary"
-        android:textSize="20sp"
+        android:textSize="15sp"
         app:layout_constraintBottom_toTopOf="@id/slideStop"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

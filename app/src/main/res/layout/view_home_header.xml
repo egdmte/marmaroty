@@ -52,7 +52,7 @@
             android:maxLines="1"
             android:text="@string/header_sync_off"
             android:textColor="@color/ds_text_secondary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 
     <ImageView

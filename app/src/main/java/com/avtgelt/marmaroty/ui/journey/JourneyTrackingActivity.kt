@@ -251,7 +251,7 @@ class JourneyTrackingActivity : BaseActivity() {
             else -> getString(R.string.trip_distance_to, formatDistance(distance))
         }
         val thenText = route.getOrNull(nextIndex + 1)?.let { getString(R.string.trip_then, it.name) }
-            ?: getString(R.string.trip_final_stop)
+            ?: "" // the card's label says "Son durağınız" on the last stop
 
         val passed = nextIndex - shownIndex
         if (shownIndex >= 0 && passed > 0) {
@@ -456,7 +456,7 @@ class JourneyTrackingActivity : BaseActivity() {
             row.addView(TextView(this).apply {
                 tag = TAG_STATION_NAME
                 text = stop.name
-                textSize = if (i == 0) 20f else 17f
+                textSize = 15f
                 includeFontPadding = false
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
@@ -470,7 +470,7 @@ class JourneyTrackingActivity : BaseActivity() {
             if (alarm) {
                 row.addView(TextView(this).apply {
                     setText(R.string.trip_alarm_here)
-                    textSize = 13f
+                    textSize = 12f
                     includeFontPadding = false
                     typeface = medium
                     gravity = Gravity.CENTER_VERTICAL

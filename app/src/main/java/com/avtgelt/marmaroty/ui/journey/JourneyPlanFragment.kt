@@ -243,10 +243,10 @@ class JourneyPlanFragment : Fragment() {
         // 2026-11-10 build: on this screen the row's first line is a small label and the second
         // the value, so the sizes flip (the shared row is 15sp Medium over 13sp Regular)
         val context = requireContext()
-        row.tvTitle.textSize = 14f
+        row.tvTitle.textSize = 13f
         row.tvTitle.typeface = ResourcesCompat.getFont(context, R.font.haskoy_regular)
         row.tvTitle.setTextColor(ContextCompat.getColor(context, R.color.ds_text_label))
-        row.tvSubtitle.textSize = 17f
+        row.tvSubtitle.textSize = 15f
         row.tvSubtitle.typeface = ResourcesCompat.getFont(context, R.font.haskoy_medium)
         row.tvSubtitle.maxLines = 1
         row.tvSubtitle.setTextColor(ContextCompat.getColor(context, R.color.ds_text_hint))
@@ -277,9 +277,8 @@ class JourneyPlanFragment : Fragment() {
             val b = to.line.stops.indexOfFirst { it.id == to.stop.id }
             if (a >= 0 && b >= 0 && a != b) kotlin.math.abs(a - b) else 0
         } else 0
-        val first = if (stops > 0) {
-            getString(R.string.home_route_meta, lineName, resources.getQuantityString(R.plurals.route_stops, stops, stops))
-        } else lineName
+        // The line's name is already on both rows: with a stop count, the count alone
+        val first = if (stops > 0) resources.getQuantityString(R.plurals.route_stops, stops, stops) else lineName
         val text = getString(R.string.plan_summary, first, to.stop.name)
         val summary = binding.tvPlanSummary
         if (summary.visibility != View.VISIBLE) {

@@ -169,6 +169,14 @@ class MainActivity : BaseActivity() {
                 label.visibility = android.view.View.GONE
             }
         }
+        // A third of the bar is too narrow for icon + label ("Ana sayfa" was cut to "Ana" on the
+        // phone): the selected tab takes the width its content needs, the other two share the rest
+        contents.forEachIndexed { i, content ->
+            (content.parent as android.view.View).updateLayoutParams<android.widget.LinearLayout.LayoutParams> {
+                width = if (i == index) android.widget.LinearLayout.LayoutParams.WRAP_CONTENT else 0
+                weight = if (i == index) 0f else 1f
+            }
+        }
         val pill = binding.navPill
         pillMotion?.cancel()
         if (index < 0) {
