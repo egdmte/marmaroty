@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Header chips since 2026-11-10: a 48dp touch box with the 44dp chip drawn inside -->
+<!-- Header profile/sync pill: the 33dp chip (Figma 515:307) drawn at the top of a 48dp touch box -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/bg_ds_chip"
-    android:insetTop="2dp" android:insetBottom="2dp" />
+    android:insetBottom="15dp" />

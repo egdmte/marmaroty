@@ -76,7 +76,7 @@ private fun TextView.foldSyncWord(open: Boolean) {
     // Read before cancelling: a cancelled fold runs its end action and hides the word
     val from = if (visibility == View.VISIBLE) alpha else 0f
     (getTag(R.id.tvHeaderSync) as? Animator)?.cancel()
-    val gap = (12 * resources.displayMetrics.density).toInt()
+    val gap = (8 * resources.displayMetrics.density).toInt()
     measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
     val fullWidth = measuredWidth
     val to = if (open) 1f else 0f

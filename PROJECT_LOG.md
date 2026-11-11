@@ -3713,3 +3713,9 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Not seen:** the alarm (unchanged since its own test), English, a signed-in header, the wrong-direction state.
 - **Phone left:** Marmarotay (F-Droid debug) on Home, no trip running, no phone setting changed.
 - **Security:** layout only.
+
+### 2026-11-11 — Header chips back to the Figma size
+- **User:** "The upper pills still look gigantic so fix that please." **Corrects** the revert entry above, which had kept the 44dp header chips as part of "the current proportions".
+- **Change** (`view_home_header.xml`, `HomeHeader.kt`, new `bg_ds_chip_header.xml` / `bg_ds_chip_settings.xml`, `bg_ds_chip_tall.xml` deleted): the profile pill is 60x33dp again (avatar 18dp, cloud 14dp, no tint, as in Figma 515:307) and the gear chip 34x33dp (515:315), 24dp side margins. Each chip is drawn at the top of a 48dp touch box, so touch targets stay 48dp tall and nothing under the header moves (the includes stay 48dp). The sync word is 12sp with an 8dp gap and still slides out on a tap on the cloud.
+- **Verification:** both debug builds pass; seen on the phone (F-Droid debug): the small chips, and the word sliding out after a tap.
+- **Security:** layout only.
