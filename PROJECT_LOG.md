@@ -3719,3 +3719,13 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Change** (`view_home_header.xml`, `HomeHeader.kt`, new `bg_ds_chip_header.xml` / `bg_ds_chip_settings.xml`, `bg_ds_chip_tall.xml` deleted): the profile pill is 60x33dp again (avatar 18dp, cloud 14dp, no tint, as in Figma 515:307) and the gear chip 34x33dp (515:315), 24dp side margins. Each chip is drawn at the top of a 48dp touch box, so touch targets stay 48dp tall and nothing under the header moves (the includes stay 48dp). The sync word is 12sp with an 8dp gap and still slides out on a tap on the cloud.
 - **Verification:** both debug builds pass; seen on the phone (F-Droid debug): the small chips, and the word sliding out after a tap.
 - **Security:** layout only.
+
+### 2026-11-11 — PROPOSAL (not built): new UI proposal canvas, for the user to redesign
+- **User:** "Come up with UI proposals in an artifact. You show it to me, I CHECK IT AND REDESIGN IT and then we implement it." Workflow from now on: proposal → the user's own redesign on the canvas → implement only that.
+- **Where:** private design canvas "Marmarotay UI proposals", https://claude.ai/artifact/1DzaU39XJzDgZ26cAAaDmi. Three 390x844 boards with tweaks: Home, "Nereye?", trip panel. Real Hasköy fonts (copied from the 2026-11-10 canvas) and the app's own icons (converted from the vector drawables).
+- **Rule kept:** today's sizes: 20/15/14/13sp type, 33dp header chips, 56dp buttons, 24dp margins, the app's colours. Nothing gigantic.
+- **Proposed:**
+  - **Home:** "Kayıtlı rotalar" label with a count; cards show "Marmaray · N durak"; a dashed "Rota ekle" card at the end; a "rows" variant with a white start button per route; a small dot under the selected nav tab. The trip card as built.
+  - **"Nereye?":** From and To in one rounded box, a dashed link between the two circles (solid once chosen), a swap button ("Yönü ters çevir", a new feature); one summary line under the box ("Marmaray · 3 durak · alarm Küçükçekmece’de").
+  - **Trip panel:** a segment line under the title (one segment per stop), a check or alert icon by the direction sentence, a rounded card (24dp), the remaining stops as a dotted list with a bell on the alarm stop; caps for the station name as a tweak. The wrong-direction card's two lines ("Bir sonraki durakta inin." / "Uygulama doğru yönü bekliyor.") are my new copy, to be checked.
+- **Not done:** no app code changed; nothing rendered or screenshotted by me. Automations screens (pause/resume, ready-made automations, Automation Variables) are not on this canvas yet.
