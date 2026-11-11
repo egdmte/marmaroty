@@ -3700,3 +3700,16 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Removed as unused after the revert:** `RailLinkView`, `RailDotView`; 12 drawables and 2 colour lists (`bg_ds_route_row`, `bg_ds_nav_pill`, `ic_route_rail`, `ic_ds_*`, `ds_start_button_bg`, …); 8 colours, `ds_motion_row_stagger`, and 19 strings + the `route_stops` plural in all three languages. The press shrink was taken off the Home and "Nereye?" start buttons (their ripple is back).
 - **Verification:** `assemblePlayDebug` and `assembleFdroidDebug` pass. **Not seen on a device** (no phone connected): Home in all three states, the header word's slide, "Nereye?" and the trip panel with the new sizes.
 - **Security:** no new permissions, network calls, exported components or stored data. The Home receiver stays `RECEIVER_NOT_EXPORTED`; the reverted screens are the code that shipped before.
+
+### 2026-11-11 — Phone check of the revert; route card aligned with the greeting
+- **Seen on the user's phone** (Infinix X6871 over USB, F-Droid debug build `…marmaroty.foss` installed over the old one, data kept, not signed in), in Turkish:
+  - Home with a saved route: the old sideways card, old nav bar, 56dp "Seyahat başlat".
+  - Header: a tap on the cloud slid "Eşitleme kapalı" out of the chip; it folded back on its own after 3 s.
+  - "Rotaya dokununca" (set to "Önce planı aç" on this phone): tapping the route opened "Nereye?" with Halkalı and Küçükçekmece filled in.
+  - "Nereye?": old rows and texts, 24dp margins, 56dp dashed box and buttons.
+  - Trip panel (a real trip started, Halkalı → Küçükçekmece): the old layout with the 84x56 SOS and the 56dp stop button.
+  - Home during the trip: the live card ("Seyahat sürüyor", next station, distance) and "Seyahate dön"; stopping the trip brought the route card back.
+- **Fix:** the route card sat 8dp further in than the greeting (32 vs 24dp): `recyclerSavedJourneys` padding 24 → 16dp, so the card's 8dp margin lands on 24dp. Seen on the phone after reinstalling.
+- **Not seen:** the alarm (unchanged since its own test), English, a signed-in header, the wrong-direction state.
+- **Phone left:** Marmarotay (F-Droid debug) on Home, no trip running, no phone setting changed.
+- **Security:** layout only.

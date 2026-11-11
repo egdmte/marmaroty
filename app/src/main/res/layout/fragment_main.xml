@@ -66,14 +66,15 @@
             app:layout_constraintTop_toBottomOf="@id/tvGreeting" />
 
         <!-- ================= SAVED ROUTES ================= -->
-        <!-- Sideways cards (item_saved_journey); they replace the description and the empty state -->
+        <!-- Sideways cards (item_saved_journey); they replace the description and the empty state.
+             16dp padding + the card's 8dp margin = 24dp, the greeting's edge -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerSavedJourneys"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:clipToPadding="false"
-            android:paddingHorizontal="24dp"
+            android:paddingHorizontal="16dp"
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
