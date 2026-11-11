@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Main screen, 2026-11-10 build (my proposal on top of Figma "Best Designs" 485:71).
-    Three states, switched in MainFragment: saved routes (rows), no routes (the user's
+    Main screen, Figma "Best Designs" 485:71. Back to the pre-2026-11-10 design on 2026-11-11
+    (user): saved routes are the sideways cards again. Kept from that build: its spacing and
+    touch sizes (48dp header, 56dp button) and the live trip card.
+    Three states, switched in MainFragment: saved routes, no routes (the user's
     illustration) and an active trip (live card). The nav host ends 11dp above the floating
     nav bar (MainActivity), so the bottom of this layout is the bottom of the button.
     Header top is set from the status bar inset by bindHomeHeader().
@@ -45,7 +47,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/homeHeader" />
 
-        <!-- One sentence for the state: routes / no routes / trip running (set in MainFragment) -->
+        <!-- Only shown in the empty state (it says there are no saved routes) -->
         <TextView
             android:id="@+id/tvDescription"
             android:layout_width="0dp"
@@ -56,7 +58,7 @@
             android:fontFamily="@font/haskoy_regular"
             app:fontFamily="@font/haskoy_regular"
             android:lineSpacingExtra="3sp"
-            android:text="@string/home_empty_desc"
+            android:text="@string/main_no_saved_routes"
             android:textColor="@color/ds_text_body"
             android:textSize="13sp"
             app:layout_constraintEnd_toEndOf="parent"
@@ -64,36 +66,18 @@
             app:layout_constraintTop_toBottomOf="@id/tvGreeting" />
 
         <!-- ================= SAVED ROUTES ================= -->
-        <TextView
-            android:id="@+id/tvRoutesTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="24dp"
-            android:layout_marginTop="26dp"
-            android:layout_marginEnd="24dp"
-            android:fontFamily="@font/haskoy_medium"
-            app:fontFamily="@font/haskoy_medium"
-            android:text="@string/home_routes_title"
-            android:textColor="@color/ds_text_label"
-            android:textSize="13sp"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvDescription" />
-
+        <!-- Sideways cards (item_saved_journey); they replace the description and the empty state -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerSavedJourneys"
             android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="12dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
             android:clipToPadding="false"
-            android:paddingHorizontal="20dp"
+            android:paddingHorizontal="24dp"
             android:visibility="gone"
-            app:layout_constraintBottom_toTopOf="@id/btnStartTrip"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvRoutesTitle" />
+            app:layout_constraintTop_toBottomOf="@id/tvGreeting" />
 
         <!-- ================= EMPTY STATE ================= -->
         <LinearLayout
@@ -124,7 +108,7 @@
                 app:fontFamily="@font/haskoy_regular"
                 android:gravity="center"
                 android:maxWidth="300dp"
-                android:text="@string/home_empty_hint"
+                android:text="@string/main_saved_routes_hint"
                 android:textColor="@color/ds_text_quaternary"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -245,8 +229,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintWidth_percent="0.8931"
-            app:rippleColor="@android:color/transparent" />
+            app:layout_constraintWidth_percent="0.8931" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

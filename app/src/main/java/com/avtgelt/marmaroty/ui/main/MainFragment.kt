@@ -9,15 +9,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.AnimationUtils
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.os.bundleOf
-import androidx.core.view.doOnPreDraw
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.SavedJourneyAdapter
@@ -30,9 +29,10 @@ import com.avtgelt.marmaroty.ui.journey.JourneyTrackingActivity
 import com.google.android.material.button.MaterialButton
 
 /**
- * Home tab. Three states since the 2026-11-10 build: saved routes as rows, the empty state,
- * and a live card while a trip runs (next station and the distance to it), fed by the same
- * ACTION_JOURNEY_UPDATE broadcasts as the trip panel.
+ * Home tab. Three states: saved routes as sideways cards, the empty state, and a live card
+ * while a trip runs (next station and the distance to it), fed by the same
+ * ACTION_JOURNEY_UPDATE broadcasts as the trip panel. The trip card is kept from the
+ * 2026-11-10 build; the rest of that build's Home was reverted on 2026-11-11 (user).
  */
 class MainFragment : Fragment() {
 
@@ -41,9 +41,6 @@ class MainFragment : Fragment() {
         const val PREF_ROUTE_TAP = "pref_saved_route_tap"
         const val ROUTE_TAP_START = "start"
         const val ROUTE_TAP_PLAN = "plan"
-
-        /** The rows rise in only on the first open after launch, not when coming back from a page. */
-        private var routesArrived = false
     }
 
     private lateinit var viewModel: MainViewModel
@@ -110,12 +107,19 @@ class MainFragment : Fragment() {
         adapter = SavedJourneyAdapter { journey -> onRouteTapped(journey) }
 
         view.findViewById<RecyclerView>(R.id.recyclerSavedJourneys)?.let {
-            it.layoutManager = LinearLayoutManager(requireContext())
+            // Material Carousel's MultiBrowseCarouselStrategy masks items into
+            // large/medium/small keyline states and visually crops part of the
+            // MaskableFrameLayout to create a peeking effect - with only a
+            // couple of saved routes this made station names look clipped,
+            // independent of any ellipsize/maxLines set on the TextViews
+            // inside. This is just a simple preview row, not a hero carousel,
+            // so a plain horizontal layout with no masking is the right fit.
+            it.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+            LinearSnapHelper().attachToRecyclerView(it)
             it.adapter = adapter
         }
 
         view.findViewById<MaterialButton>(R.id.btnStartTrip)?.let { button ->
-            button.pressScale()
             button.setOnClickListener {
                 // While a trip runs the button goes back to it instead of planning a second one
                 if (tripRoute.isNotEmpty()) openTripPanel() else viewModel.onActionButtonClick()
@@ -134,7 +138,7 @@ class MainFragment : Fragment() {
 
         viewModel.savedJourneys.observe(viewLifecycleOwner) { journeys ->
             hasRoutes = !journeys.isNullOrEmpty()
-            adapter.submitList(journeys) { if (hasRoutes) playRoutesArrive() }
+            adapter.submitList(journeys)
             renderState()
         }
 
@@ -183,16 +187,10 @@ class MainFragment : Fragment() {
         val root = view ?: return
         val trip = tripRoute.isNotEmpty()
         root.findViewById<View>(R.id.tripCard)?.visibility = if (trip) View.VISIBLE else View.GONE
-        root.findViewById<View>(R.id.tvRoutesTitle)?.visibility = if (!trip && hasRoutes) View.VISIBLE else View.GONE
         root.findViewById<View>(R.id.recyclerSavedJourneys)?.visibility = if (!trip && hasRoutes) View.VISIBLE else View.GONE
         root.findViewById<View>(R.id.layoutEmptyState)?.visibility = if (!trip && !hasRoutes) View.VISIBLE else View.GONE
-        root.findViewById<TextView>(R.id.tvDescription)?.setText(
-            when {
-                trip -> R.string.home_trip_desc
-                hasRoutes -> R.string.home_routes_desc
-                else -> R.string.home_empty_desc
-            }
-        )
+        // "You have no saved routes..." would be wrong next to a list of routes or a trip
+        root.findViewById<View>(R.id.tvDescription)?.visibility = if (!trip && !hasRoutes) View.VISIBLE else View.GONE
         root.findViewById<MaterialButton>(R.id.btnStartTrip)?.setText(if (trip) R.string.home_trip_back else R.string.main_start_trip)
         if (!trip) tripShown = false
     }
@@ -249,26 +247,6 @@ class MainFragment : Fragment() {
             progress.text = progressText
         }
         tripShown = true
-    }
-
-    /** Routes rise 14dp and fade in, 60 ms apart (ds_item_add), at most five of them. */
-    private fun playRoutesArrive() {
-        if (routesArrived) return
-        val list = view?.findViewById<RecyclerView>(R.id.recyclerSavedJourneys) ?: return
-        if (list.visibility != View.VISIBLE) return
-        routesArrived = true
-        list.doOnPreDraw {
-            val curve = AnimationUtils.loadInterpolator(list.context, R.interpolator.ds_item_add)
-            val length = resources.getInteger(R.integer.ds_motion_item_add).toLong()
-            val step = resources.getInteger(R.integer.ds_motion_row_stagger).toLong()
-            val rise = 14 * resources.displayMetrics.density
-            for (i in 0 until minOf(list.childCount, 5)) {
-                val row = list.getChildAt(i)
-                row.alpha = 0f
-                row.translationY = rise
-                row.animate().alpha(1f).translationY(0f).setStartDelay(i * step).setInterpolator(curve).setDuration(length).start()
-            }
-        }
     }
 
     // ---------------------------------------------------------------- actions

@@ -2,10 +2,11 @@
 <!--
     "Nereye?" journey plan screen, Figma "Best Designs" 523:1243 (selectiona), 393x852.
     Lives in the home tab: same header as the main screen, nav bar below.
-    Positions (Figma, relative to the header top at 36): title +82, description +37
-    under the title, rows 27dp under the description (233), rows 63dp apart,
-    "Durak ekle" box 26dp under the last row. The scroll area holds everything
-    between the header and the button so added stops never collide with it.
+    The 2026-11-10 redesign of this screen was reverted on 2026-11-11 (user); its sizes were
+    kept: 48dp header, title 32dp under it, description 8dp under the title, rows 24dp under
+    that, 56dp add box and buttons, 24dp side margins. Rows are 63dp apart as in Figma.
+    The scroll area holds everything between the header and the button so added stops never
+    collide with it.
     Fonts: BOTH android:fontFamily and app:fontFamily.
 -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -40,7 +41,8 @@
             android:layout_height="wrap_content"
             android:paddingBottom="16dp">
 
-            <!-- 2026-11-10 build: title 30sp (was 20), one short sentence at 16sp (was 13) -->
+            <!-- Figma 523:1255: SemiBold 20. Spacing from the 2026-11-10 build (kept on 2026-11-11):
+                 32dp below the header, 24dp side margins, the description 8dp under the title -->
             <TextView
                 android:id="@+id/tvTitle"
                 android:layout_width="0dp"
@@ -57,6 +59,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
+            <!-- Figma 523:1256: Regular 13 #C8C8C8 -->
             <TextView
                 android:id="@+id/tvDescription"
                 android:layout_width="0dp"
@@ -67,26 +70,22 @@
                 android:fontFamily="@font/haskoy_regular"
                 app:fontFamily="@font/haskoy_regular"
                 android:lineSpacingExtra="3sp"
-                android:text="@string/plan_desc_short"
+                android:text="@string/plan_desc"
                 android:textColor="@color/ds_text_body"
                 android:textSize="13sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvTitle" />
 
-            <!-- From and To in one card, their 52dp circles joined by the rail (railFromTo): dashed
-                 until a destination is chosen, then drawn solid. Added stops and transfers follow,
-                 11dp apart as before. -->
+            <!-- From / To / added stops; rows are 52dp with 11dp between them -->
             <LinearLayout
                 android:id="@+id/rowsContainer"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
+                android:layout_marginStart="24dp"
                 android:layout_marginTop="24dp"
-                android:layout_marginEnd="20dp"
-                android:background="@drawable/bg_ds_card_soft"
+                android:layout_marginEnd="24dp"
                 android:orientation="vertical"
-                android:padding="14dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvDescription">
@@ -95,40 +94,12 @@
                     android:id="@+id/rowFrom"
                     layout="@layout/item_station_row" />
 
-                <!-- The gap between the two circles: the rail, and beside it (centred, so the space
-                     above and below is the same) "3 durak · alarm: Florya" once both ends are known -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="30dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <com.avtgelt.marmaroty.ui.main.RailLinkView
-                        android:id="@+id/railFromTo"
-                        android:layout_width="2dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="25dp"
-                        android:importantForAccessibility="no" />
-
-                    <TextView
-                        android:id="@+id/tvPlanSummary"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="40dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:fontFamily="@font/haskoy_regular"
-                        app:fontFamily="@font/haskoy_regular"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:textColor="@color/ds_text_label"
-                        android:textSize="13sp"
-                        android:visibility="invisible" />
-                </LinearLayout>
-
                 <include
                     android:id="@+id/rowTo"
-                    layout="@layout/item_station_row" />
+                    layout="@layout/item_station_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="11dp" />
 
                 <LinearLayout
                     android:id="@+id/extrasContainer"
@@ -144,39 +115,32 @@
                     android:orientation="vertical" />
             </LinearLayout>
 
-            <!-- 56dp dashed box (was 55dp with 13sp text), 16dp below the card -->
-            <LinearLayout
+            <!-- Figma 523:1310: dashed box with the text at 17dp; 56dp tall, 16dp below the rows
+                 (sizes kept from the 2026-11-10 build) -->
+            <FrameLayout
                 android:id="@+id/btnAddStop"
                 android:layout_width="0dp"
                 android:layout_height="56dp"
-                android:layout_marginStart="20dp"
+                android:layout_marginStart="24dp"
                 android:layout_marginTop="16dp"
-                android:layout_marginEnd="20dp"
-                android:background="@drawable/bg_ds_dashed_box_tall"
+                android:layout_marginEnd="24dp"
+                android:background="@drawable/bg_ds_dashed_box"
                 android:foreground="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="20dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/rowsContainer">
 
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_ds_plus_small" />
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="17dp"
                     android:fontFamily="@font/haskoy_regular"
                     app:fontFamily="@font/haskoy_regular"
-                    android:text="@string/plan_add_stop_short"
-                    android:textColor="@color/ds_text_secondary"
+                    android:text="@string/plan_add_stop"
+                    android:textColor="@color/ds_text_hint"
                     android:textSize="13sp" />
-            </LinearLayout>
+            </FrameLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
@@ -207,9 +171,9 @@
         app:layout_constraintTop_toBottomOf="@id/homeHeader" />
 
     <!--
-        Figma 523:1313: two pills, "Kayıtlı rotalara ekle" over the start button. Since the 2026-11-10
-        build they are 56dp and the colours are swapped: the start button is the white one, the save
-        pill the quiet #1F1F1F one (the eye landed on saving first). Shown once a destination is picked and the route isn't saved yet.
+        Figma 523:1313: two pills, white "Kayıtlı rotalara ekle" over the #292929 start button;
+        56dp tall and 10dp apart (sizes kept from the 2026-11-10 build, 2026-11-11).
+        Shown once a destination is picked and the route isn't saved yet.
         Saving (user's frames, 2026-11-01): the label slides right and fades while the spinner comes
         in from the left; it spins 1-2 s; it leaves upward as the check rises in; the pill turns
         #3D3D3D and fades away, leaving the start button. The pill is a MaterialButton with no text
@@ -230,7 +194,7 @@
             android:id="@+id/btnSaveRoute"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:backgroundTint="@color/ds_button_quiet"
+            android:backgroundTint="@color/ds_button_primary"
             android:contentDescription="@string/plan_save_route"
             android:insetTop="0dp"
             android:insetBottom="0dp"
@@ -240,7 +204,7 @@
             app:elevation="0dp"
             app:rippleColor="@android:color/transparent" />
 
-        <!-- No ripple on this pill: it greyed the first frames of the save -->
+        <!-- No ripple on this pill: it greyed the first frames of the save, which the design keeps white -->
         <TextView
             android:id="@+id/tvSaveLabel"
             android:layout_width="wrap_content"
@@ -250,7 +214,7 @@
             app:fontFamily="@font/haskoy_semibold"
             android:importantForAccessibility="no"
             android:text="@string/plan_save_route"
-            android:textColor="@color/ds_on_button_quiet"
+            android:textColor="@color/ds_on_button_primary"
             android:textSize="14sp" />
 
         <!-- The "Otomatik istasyon tespiti" spinner (Material, 16dp, 2dp line; user, 2026-11-01) -->
@@ -277,7 +241,7 @@
         android:id="@+id/btnStartTrip"
         android:layout_width="0dp"
         android:layout_height="56dp"
-        android:backgroundTint="@color/ds_start_button_bg"
+        android:backgroundTint="@color/ds_button_secondary"
         android:enabled="false"
         android:fontFamily="@font/haskoy_semibold"
         app:fontFamily="@font/haskoy_semibold"
@@ -288,10 +252,9 @@
         android:stateListAnimator="@null"
         android:text="@string/plan_start_trip"
         android:textAllCaps="false"
-        android:textColor="@color/ds_on_start_button"
+        android:textColor="@color/ds_on_button_secondary_state"
         android:textSize="14sp"
         app:cornerRadius="28dp"
-        app:rippleColor="@android:color/transparent"
         app:elevation="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

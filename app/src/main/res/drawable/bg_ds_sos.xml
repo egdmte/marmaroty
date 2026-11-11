@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SOS button on the trip panel (Figma 523:1439): 55x48 pill, #F00000 -->
+<!-- SOS button on the trip panel (Figma 523:1439): 84x56 pill, ds_sos (#D80000) -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="@color/ds_sos" />
     <corners android:radius="999dp" />

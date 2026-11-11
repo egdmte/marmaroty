@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- "Seyahati başlat" since 2026-11-10: white once a destination is chosen -->
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/ds_button_quiet" android:state_enabled="false" />
-    <item android:color="@color/ds_button_primary" />
-</selector>

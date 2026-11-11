@@ -2,7 +2,8 @@
 <!--
     One page of the automation warning on the "Nereye?" screen: Figma 523:1313 ("Otomasyonlarınız",
     the automations that can't run on the route) or 523:1364 (one automation's "Ayarları").
-    Same place, title and text sizes as the plan page (30sp / 16sp since the 2026-11-10 build); the spacing under the text is tighter.
+    Same place, title and text sizes as the plan page (20sp / 13sp; the spacing from the 2026-11-10
+    build, kept on 2026-11-11); the spacing under the text is tighter.
     fragment_journey_plan includes it twice so one page can slide in while the other slides out.
 -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"

@@ -5,18 +5,16 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.avtgelt.marmaroty.data.AppData
 import com.avtgelt.marmaroty.data.SavedJourney
-import com.avtgelt.marmaroty.databinding.ItemHomeRouteBinding
-import com.avtgelt.marmaroty.ui.main.pressScale
+import com.avtgelt.marmaroty.databinding.ItemSavedJourneyBinding
 
-/** Saved routes on Home: full-width rows (item_home_route) since the 2026-11-10 build. */
 class SavedJourneyAdapter(
     private val onItemClick: (SavedJourney) -> Unit
 ) : ListAdapter<SavedJourney, SavedJourneyAdapter.ViewHolder>(DiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val binding = ItemHomeRouteBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        binding.root.pressScale()
+        val binding = ItemSavedJourneyBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return ViewHolder(binding)
     }
 
@@ -26,7 +24,7 @@ class SavedJourneyAdapter(
         holder.itemView.setOnClickListener { onItemClick(journey) }
     }
 
-    inner class ViewHolder(private val binding: ItemHomeRouteBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class ViewHolder(private val binding: ItemSavedJourneyBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(journey: SavedJourney) {
             binding.tvStartStation.text = journey.startStation
 
@@ -37,8 +35,9 @@ class SavedJourneyAdapter(
             }
             binding.tvEndStation.text = allEnds
 
-            val context = binding.root.context
-            binding.root.contentDescription = context.getString(R.string.home_route_cd, journey.startStation, allEnds)
+            // Previously always blank - show which line this route runs on
+            // (e.g. "Marmaray") instead of leaving an empty line on the card.
+            binding.tvRouteDetails.text = AppData.getLineById(journey.lineId)?.name ?: ""
         }
     }
 

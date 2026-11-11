@@ -18,7 +18,6 @@
     <integer name="ds_motion_station_stagger">100</integer>
     <!-- 2026-11-10 UI proposal build -->
     <integer name="ds_motion_press">120</integer>
-    <integer name="ds_motion_row_stagger">60</integer>
     <integer name="ds_motion_alarm_ring">1400</integer>
     <integer name="ds_motion_slide_hint">2800</integer>
 </resources>

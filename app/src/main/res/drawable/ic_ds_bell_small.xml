@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Bell in the "Alarm burada" tag -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="14dp" android:height="14dp"
-    android:viewportWidth="14" android:viewportHeight="14">
-    <path android:pathData="M3.5 10V6.5A3.5 3.5 0 0 1 10.5 6.5V10L11.5 11H2.5ZM6 12.5H8" android:strokeColor="#DFDFDF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
-</vector>
