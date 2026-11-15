@@ -3772,3 +3772,8 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   - `index.html` footer: a fourth link "llms.txt" after İletişim, same style as the others (title "Yapay zekâ araçları için özet"). This is the one text-only fetchers will actually see.
 - **Security:** a relative link to a static file on the same site; no scripts, no new origins, CSP unchanged.
 - **Needs a website deploy** (pack-web.py + setup-web) to go live; waiting for the user's OK.
+
+### 2026-11-15 — DEPLOYED: llms.txt links on the Marmarotay pages
+- **User:** "Yes, deploy". `pack-web.py` (avartech 324 files, marmarotay 45), uploaded, sha256 matched on the server, `sudo -n /usr/local/sbin/avar-setup-web` passed (all hosts 200/301 as before).
+- **Checked live with curl:** the landing page has the head `<link rel="alternate">` and the footer "llms.txt" link; privacy and terms pages have the head link; `llms.txt` 200 `text/plain`; ClaudeBot still 403, Claude-User 200.
+- **Note for later uploads:** Git Bash's `ssh`/`scp` now get "Permission denied (publickey)" for `startech-vps`; Windows OpenSSH (PowerShell `ssh`/`scp`) works. Use PowerShell for uploads.
