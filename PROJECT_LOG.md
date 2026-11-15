@@ -3752,3 +3752,15 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   - **The "warning"** is a `Link: <https://avartech.net/marmarotay/llms.txt>; rel="alternate"; type="text/plain"` header on every `/marmarotay/` answer (browsers ignore it). There is no hidden text for bots in the pages: search engines treat that as cloaking and agents as prompt injection.
 - **Website source:** `ai-403.html` now says "AI training crawler" and that search and assistants aren't affected. `llms.txt` says the pages may be read but it is the more complete source.
 - **Verification:** `bash -n` passes; Caddy not validated here (setup-web.sh validates before switching). Not deployed.
+
+### 2026-11-15 — DEPLOYED: AI-crawler 403 notice, llms.txt, setup-web.sh ordering fix
+- **User:** "Yes, deploy". Packed both sites (`pack-web.py`; `web-marmarotay.tar.gz` 45 files including `ai-403.html` and `llms.txt`), uploaded with matching sha256, the user re-ran `install-deploy-access.sh`, then `sudo -n /usr/local/sbin/avar-setup-web`.
+- **First run refused by Caddy, not because of the new rule:** the user's `hapkod.avartech.net` block (added 2026-11-09 below `# <<< avar web`) has `import avar_web`. setup-web.sh removed its block and appended the rebuilt one at the end, so the import came before the snippet ("File to import not found: avar_web"). **Every setup-web run since 2026-11-09 would have failed the same way.** Nothing broke: the script validates first and kept the old Caddyfile. Found with a read-only rebuild in /tmp (`caddy adapt` as the normal user).
+- **Fix** (backend `4a17c15`): setup-web.sh now writes the rebuilt block where the old one was (appended only if there is none). Tested read-only against the live Caddyfile (adapts, order kept, all site blocks present), then the user re-ran `install-deploy-access.sh` and the deploy passed.
+- **Checked from outside (curl with each User-Agent):**
+  - A browser gets `/marmarotay/` with 200 and a `Link: <…/llms.txt>; rel="alternate"` header.
+  - GPTBot on `/marmarotay/` and ClaudeBot on `giris.html` get 403 with the notice, the strict CSP and `Vary: User-Agent`.
+  - CCBot can read `llms.txt` (200).
+  - OAI-SearchBot, ChatGPT-User and PerplexityBot get the real page (200).
+  - The avartech.net root and hapkod.avartech.net are untouched for GPTBot (200).
+- **Still open:** the landing page FAQ says the F-Droid build can already be downloaded (it can't yet).
