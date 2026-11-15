@@ -3743,3 +3743,12 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Trade-off for the user:** AI search bots (OAI-SearchBot, PerplexityBot, Claude-SearchBot) are in the list. They will see `llms.txt` but not the pages, which may keep Marmarotay out of AI search results. Remove them from the list to stay findable there.
 - **Verification:** `bash -n` passes. The Caddy rule is not validated (no Caddy on this PC); `setup-web.sh` runs `caddy validate` before switching and keeps the old config if it fails. Not deployed: needs `pack-web.py`, then `setup-web` on the server (ask first). After changing `setup-web.sh`, `install-deploy-access.sh` has to be re-run by the user.
 - **Security:** the new page has no scripts and gets `default-src 'none'`; `llms.txt` holds only public facts. No shared cache sits in front (Cloudflare DNS only), so the 403 can't be served to people from a cache.
+
+### 2026-11-15 — AI search bots let in; only training crawlers get the 403
+- **User:** "let's let search bots in but warn them as well". **Corrects** the entry above (its User-Agent list also blocked search bots and on-request agents).
+- **`setup-web.sh`** (backend commit on `vps-migration`):
+  - `@avar_aibots` now lists training crawlers only: GPTBot, ClaudeBot, anthropic-ai, CCBot, Bytespider, Amazonbot, meta-externalagent, cohere-ai, Diffbot, omgili, Timpibot.
+  - AI search bots (OAI-SearchBot, Claude-SearchBot, PerplexityBot …) and agents fetching a page for a person (ChatGPT-User, Claude-User, Perplexity-User …) get the real pages.
+  - **The "warning"** is a `Link: <https://avartech.net/marmarotay/llms.txt>; rel="alternate"; type="text/plain"` header on every `/marmarotay/` answer (browsers ignore it). There is no hidden text for bots in the pages: search engines treat that as cloaking and agents as prompt injection.
+- **Website source:** `ai-403.html` now says "AI training crawler" and that search and assistants aren't affected. `llms.txt` says the pages may be read but it is the more complete source.
+- **Verification:** `bash -n` passes; Caddy not validated here (setup-web.sh validates before switching). Not deployed.
