@@ -3764,3 +3764,11 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   - OAI-SearchBot, ChatGPT-User and PerplexityBot get the real page (200).
   - The avartech.net root and hapkod.avartech.net are untouched for GPTBot (200).
 - **Still open:** the landing page FAQ says the F-Droid build can already be downloaded (it can't yet).
+
+### 2026-11-15 — llms.txt linked from the pages themselves (not deployed yet)
+- **Why:** the user asked Claude (claude.ai, web fetch) whether `avartech.net/marmarotay/` points anywhere else; it answered "no llms.txt". Its fetch tool only passes on the page text, so the `Link` HTTP header from Caddy never reached it, and the page itself didn't mention llms.txt.
+- **Change** (website source `Downloads\Projects\liblotchk\marmarotay`, not a git repo):
+  - `index.html`, `privacy-policy.html`, `terms-of-service.html`: `<link rel="alternate" type="text/plain" href="llms.txt" title="Marmarotay for AI tools">` in the head.
+  - `index.html` footer: a fourth link "llms.txt" after İletişim, same style as the others (title "Yapay zekâ araçları için özet"). This is the one text-only fetchers will actually see.
+- **Security:** a relative link to a static file on the same site; no scripts, no new origins, CSP unchanged.
+- **Needs a website deploy** (pack-web.py + setup-web) to go live; waiting for the user's OK.
