@@ -3812,3 +3812,15 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Fit:** no music 0–5.2 s (chime, "Gebze" voice); march 0–10.26 s placed at 5.2 s, so the brass entry lands on the trip panel (9.2 s) and bar 5 on the alarm (13.37 s); then a jump to bars 61–62 (125.04 s→) at 15.46 s, so the final chord lands on "Marmarotay" (17.55 s). Music ducks under the journey sound, the "Bostancı" voice and the alarm (to 22%). The motif logo is dropped (the march ending replaces it).
 - **Video changes:** trip stations change on half bars (9.25 / 10.24 / 11.29 / 12.33 s); end-card text moved to the chord.
 - **Output:** `marmarotay_reel_v2.mp4` (repo root, untracked), −14.6 LUFS, true peak −0.1 dBFS, 21 s.
+
+### 2026-11-16 — Instagram reel v3: the app's own motion curves
+- **User:** "Could it use our motion design? (the beziers we had inside the app)".
+- **Change:** every movement in the reel now uses the app's curves and durations from `res/interpolator/ds_*` and `integers.xml` (a cubic-bezier solver in `reel.html`, colours blended like `Motion.lerpColor`):
+  - phone rises on `ds_sheet_in` and leaves on `ds_sheet_out`; the trip panel opens over Nereye? from the bottom like `ds_trip_enter` (`ds_sheet_in`, 420 ms) instead of a crossfade;
+  - captions change like pages (`ds_page_slide`, 450 ms, in from the right, out to the left);
+  - text lines arrive on `ds_item_add` (500 ms); "Gebze." and "Marmarotay" knock in on `ds_attention`;
+  - "Seyahati başlat" enabling and the progress bars on `ds_selection` (400 ms), the press 120 ms;
+  - the station card changes on `ds_digit_change` (500 ms); the remaining-stops rows slide up on `ds_list_realign` (700 ms, 200 ms apart);
+  - the alarm rings copy `AlarmRingsView` exactly (3 rings 220 ms apart on a 1400 ms clock, `ds_sheet_in` spread, `ds_attention` knock); the slider is dragged to 60% and finishes on `ds_page_slide` like `SlideToStopView`.
+- Fixed: the trip screen was see-through (no background of its own).
+- **Output:** `marmarotay_reel_v3.mp4` (repo root, untracked), same timing and mix as v2 (march aligned).
