@@ -3791,3 +3791,8 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   - Full description (1140/4000): the problem first, how it works, 8 feature bullets, the lines, free vs Marmarotay+, "no official connection to TCDD or Marmaray". The old text's errors are gone: alarm "at" the stop, the unfinished prediction algorithm, typos, mixed siz/sen.
 - **For the user to verify before saving:** the free limit (written as "5 kaydın ötesine", since the old text said "5'ten fazla veri") and that family tracking needs Marmarotay+.
 - **Next:** an English (en-US) translation via Manage languages after the Turkish one is saved; ratings from existing users; screenshots with large captions; later a store listing experiment.
+
+### 2026-11-16 — Play Console overview checked (read only)
+- **User saved the listing.** Publishing overview: "Submit 4 changes for review" (not submitted yet, quick checks running, managed publishing off): the new app name, short description and full description (tr-TR), plus "Complete app-level trader status declaration" (App content).
+- **Dashboard:** production release of 1 Nov at 100%; no crash/ANR data; no average rating yet; notice "Declare your trader status by 1 February 2027" (EU trader declaration; whether to declare and what contact details Play shows is the user's decision).
+- Nothing submitted or changed by me.
