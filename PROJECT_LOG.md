@@ -3777,3 +3777,17 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **User:** "Yes, deploy". `pack-web.py` (avartech 324 files, marmarotay 45), uploaded, sha256 matched on the server, `sudo -n /usr/local/sbin/avar-setup-web` passed (all hosts 200/301 as before).
 - **Checked live with curl:** the landing page has the head `<link rel="alternate">` and the footer "llms.txt" link; privacy and terms pages have the head link; `llms.txt` 200 `text/plain`; ClaudeBot still 403, Claude-User 200.
 - **Note for later uploads:** Git Bash's `ssh`/`scp` now get "Permission denied (publickey)" for `startech-vps`; Windows OpenSSH (PowerShell `ssh`/`scp`) works. Use PowerShell for uploads.
+
+### 2026-11-16 — Play Console reviewed with the user; new Turkish listing filled in (not saved)
+- **User:** asked how to make the app known; shared Grow-users screenshots, then signed in to Play Console in the built-in browser ("I entered") and said "Yes, fill them in".
+- **Read (nothing changed):**
+  - Last 28 days: 871 impressions (−57%), 17–22 listing visitors, 6 installs. Impression → visit about 1 in 40–50; visit → install about 31% from Play explore vs a Travel & local peer median of about 65%.
+  - Search terms: all "Other" even over four months (too few searches for Play to name a term); the Geldik theory for the early-November impression drop can't be checked there.
+  - Android vitals: no crash/ANR data or issues for 4.0 (too few users). Two recommendations on release 24 (4.0): deprecated edge-to-edge APIs, and R8 optimisation.
+  - The listing has only Turkish (tr-TR). The English text users see on Play is Google's automatic translation (hence "reverse departure warnings").
+- **Filled into the default listing's edit page, NOT saved** (the user reviews and saves):
+  - App name "Marmarotay: Durak Takip, Alarm" (30/30; keeps the current "Durak Takip" words, adds "Alarm").
+  - Short description "Marmaray'da uyuyakalmayın: ineceğiniz durağa yaklaşınca alarm çalar." (68/80).
+  - Full description (1140/4000): the problem first, how it works, 8 feature bullets, the lines, free vs Marmarotay+, "no official connection to TCDD or Marmaray". The old text's errors are gone: alarm "at" the stop, the unfinished prediction algorithm, typos, mixed siz/sen.
+- **For the user to verify before saving:** the free limit (written as "5 kaydın ötesine", since the old text said "5'ten fazla veri") and that family tracking needs Marmarotay+.
+- **Next:** an English (en-US) translation via Manage languages after the Turkish one is saved; ratings from existing users; screenshots with large captions; later a store listing experiment.
