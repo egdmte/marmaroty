@@ -3824,3 +3824,8 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   - the alarm rings copy `AlarmRingsView` exactly (3 rings 220 ms apart on a 1400 ms clock, `ds_sheet_in` spread, `ds_attention` knock); the slider is dragged to 60% and finishes on `ds_page_slide` like `SlideToStopView`.
 - Fixed: the trip screen was see-through (no background of its own).
 - **Output:** `marmarotay_reel_v3.mp4` (repo root, untracked), same timing and mix as v2 (march aligned).
+
+### 2026-11-16 — Reel: back to v2 motion, keeping two v3 pieces (not rendered yet)
+- **User:** keep the button press effect and the alarm pulse from v3; everything else as v2. They will rewrite a few sentences ("humanize") first, so no new render until then.
+- **Done in `reel.html`** (scratchpad `reel/`; `reel_v2.html` and `reel_v3.html` kept as backups): v2's motion everywhere, plus the 120 ms press (`ds_motion_press`) with the tap ring on `ds_sheet_in`, and the real `AlarmRingsView` rings. The screens keep their own background (v2's see-through trip screen fixed). Checked with stills at 8.75 / 9.3 / 14.0 / 14.7 s.
+- **Waiting for:** the user's new sentences, then render v4 with the same march mix.
