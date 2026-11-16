@@ -3913,3 +3913,7 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Not checked on the phone:** the stopwatch / timer card (needs an automation with a stopwatch action to fire during a trip) and the wrong-direction state.
 - **Not built (out of scope, noted for the user):** the Figma nav bar has four tabs (a new tools/bag icon before automations); the app's nav still has three.
 - **Reel v5** (`marmarotay_reel_v5.mp4`, repo root, untracked): the phone shows the Figma screens at their own coordinates (393x852) with the Figma SVG icons (chips, station icons, circles, nav icons) and the dashed connector; Nereye? goes "Otomatik bul →" → Söğütlüçeşme, types Bostancı, the white save pill appears and the start pill turns #292929 before the press; the trip panel uses the new list/badge/strip/tick and ExtraBold names. Timing, music and captions as v4.
+
+### 2026-11-16 — DECISION: the fourth nav tab is dropped; reel v5 re-rendered with three tabs
+- **User:** "No, that's scraped" about the Figma nav bar's fourth tab (the bag icon before automations). The app keeps its three tabs (automations, home, profile).
+- **Reel:** removed the bag icon from the reel's nav bar (three icons, 88px apart) and re-rendered `marmarotay_reel_v5.mp4` (same file name, repo root, untracked), so the video matches the app.
