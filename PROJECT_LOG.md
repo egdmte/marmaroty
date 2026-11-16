@@ -3934,3 +3934,15 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Not smoke-tested as a release on the phone:** the phone's Marmarotay comes from Play (Google's app-signing key), so an upload-key build can't install over it; the same code was checked as the F-Droid debug build today.
 - **Git:** `main` fast-forwarded to `redesign` (main had nothing of its own; 95+ commits). Nothing pushed.
 - **For the user:** upload the bundle in Play Console (Production → new release), paste the release notes from my message, and send the waiting listing changes in the same review. Post the reel once 4.0.1 shows on Play.
+
+### 2026-11-16 — HANDOFF: 4.0.1 in review; open items
+- **User:** sent 4.0.1 (versionCode 25) to Play review; the privacy policy update is for later today; reaching the usage limit.
+- **Data check (no change made):** Crashlytics, Analytics and Performance are off in `play/AndroidManifest.xml` until the user opts in. **Firebase Messaging auto-init is on**, so every Play install gets a Google push token even without an account (Avar's server gets nothing; the policy says the key is made for account holders). Fix for the next build: `firebase_messaging_auto_init_enabled=false` in the manifest, create the token at sign-in.
+- **Open, in order:**
+  1. Privacy policy (Revizyon 4 → 5): "taktirde" → "takdirde" (2x, section 2); the TOC double numbering ("1. 1."); the push token wording (or the auto-init fix); e-mail verification once the Avar ID work is deployed.
+  2. Play Data safety form: location "not collected" (processed on the device), the family station name as optional approximate location, account data and diagnostics marked optional.
+  3. Post the reel (`marmarotay_reel_v5.mp4`) once 4.0.1 is live; Instagram bio link with `utm_source=instagram`. The end card's "Durağını kaçırma." is ours since 2026-07-05 (the old site), before Durakta (October).
+  4. Avar ID hub session (`avar-id-hub`): e-mail verification + Google-linking fix committed in the backend (`7e53e75`, not deployed, untested against a database); the hub proposal canvas https://claude.ai/artifact/PsG9XzzWgG5LwLS1UfSwAS waits for the user's Figma pass; pre-existing hole: `/api/avar-id/oauth/session/:id/approve` accepts any token.
+  5. Not checked on the phone: the trip panel's wrong-direction state in 4.0.1.
+  6. Ideas: Android "Live Updates" style trip notification (v4.1); İETT/Metrobüs (Durakta covers them on iOS); an automations-focused second video.
+- Still from before: the website FAQ says the F-Droid build is downloadable (it isn't yet). Nothing pushed in either repo.
