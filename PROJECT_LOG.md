@@ -3796,3 +3796,12 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **User saved the listing.** Publishing overview: "Submit 4 changes for review" (not submitted yet, quick checks running, managed publishing off): the new app name, short description and full description (tr-TR), plus "Complete app-level trader status declaration" (App content).
 - **Dashboard:** production release of 1 Nov at 100%; no crash/ANR data; no average rating yet; notice "Declare your trader status by 1 February 2027" (EU trader declaration; whether to declare and what contact details Play shows is the user's decision).
 - Nothing submitted or changed by me.
+
+### 2026-11-16 — Instagram reel v1 (my version, for the user to critique)
+- **User:** asked for a video in the Marmarotay design language that they will review and change; will send MIDI of their compositions to add as music.
+- **Made:** `marmarotay_reel_v1.mp4` in the repo root (untracked like the other root `*.mp4`, never committed): 1080×1920, 30 fps, 21 s, H.264 + AAC, 1.6 MB.
+  - Story: "Marmaray'da gözlerin kapandı." (tunnel light streaks, eyelids close) → "Gözünü açtığında: Gebze. Son durak. Yine." → Nereye? (Söğütlüçeşme → Bostancı, start tapped) → trip panel counting Göztepe/Erenköy/Suadiye/Bostancı with distances → alarm screen (rings, shake, slide to stop) → end card (logo M drawn, "Marmarotay / Durağını kaçırma. / Google Play'de ücretsiz").
+  - Screens rebuilt in HTML from the app's layouts and Turkish strings (`activity_alarm.xml`, trip/plan boards), Haskoy fonts from `res/font`, the `logo_full.svg` geometry; phone at 1.5× so its buttons stay above Instagram's caption overlay.
+  - Sound (the app's own): station chime 1 (0.3 s), `gebze.wav` (3.6 s), `sfx_journey_announce` (9.45 s), `bostanci.wav` (12.45 s), alarm flavour 2 intro (13.4–16 s), `motif_logo_listen.wav` (16.5 s). No music bed yet.
+- **How it's built** (scratchpad `reel/`, regenerable): `reel.html` draws any moment with `renderAt(t)`; `render.mjs` drives headless Chrome over the DevTools protocol (no packages) to save 630 PNG frames; ffmpeg 8.1 (`C:\Program Files\FFmpeg\Providers\org.buanzo.ffmpeg8.1\bin`) encodes and mixes.
+- **Next:** the user's notes, and their MIDI as the music bed.
