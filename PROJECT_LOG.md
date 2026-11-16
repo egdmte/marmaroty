@@ -3917,3 +3917,6 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 ### 2026-11-16 — DECISION: the fourth nav tab is dropped; reel v5 re-rendered with three tabs
 - **User:** "No, that's scraped" about the Figma nav bar's fourth tab (the bag icon before automations). The app keeps its three tabs (automations, home, profile).
 - **Reel:** removed the bag icon from the reel's nav bar (three icons, 88px apart) and re-rendered `marmarotay_reel_v5.mp4` (same file name, repo root, untracked), so the video matches the app.
+
+### 2026-11-16 — Reel: trip-start sound removed
+- **User:** "We don't need the startup sound (in the video)". Removed `sfx_journey_announce` (it played at 9.45 s when the trip starts) and the music dip under it, so the brass entry at 9.2 s plays at full level. Still in: the opening station chime (0.3 s), "Gebze" (3.6 s), "Bostancı" (12.45 s), the alarm (13.4 s). Mix in scratchpad `reel/mix_v5.txt`; `marmarotay_reel_v5.mp4` re-encoded (−15.6 LUFS, peak −1.1 dBFS).
