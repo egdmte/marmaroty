@@ -15,6 +15,8 @@ import com.avtgelt.marmaroty.R
 class AutomationTimerReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
+        // The trip panel's timer card goes away (current() drops a timer that has run out)
+        AutomationClock.current(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return

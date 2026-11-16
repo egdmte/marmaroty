@@ -1104,4 +1104,10 @@
     <string name="stg_route_tap">Tapping a route</string>
     <string name="stg_route_tap_start">Start at once</string>
     <string name="stg_route_tap_plan">Open the plan first</string>
+    <!-- Trip panel 4.0.1: automation stopwatch / timer card, alarm badge -->
+    <string name="trip_clock_stopwatch">Stopwatch running.</string>
+    <string name="trip_clock_timer">Timer running.</string>
+    <string name="trip_clock_stop_cd">Stop</string>
+    <string name="trip_clock_show_cd">Show the time</string>
+    <string name="trip_alarm_badge">Alarm</string>
 </resources>

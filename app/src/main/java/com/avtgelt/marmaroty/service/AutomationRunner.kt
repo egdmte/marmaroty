@@ -326,16 +326,21 @@ class AutomationRunner(
     }
 
     private fun stopwatch(rule: AutomationRule) {
+        val now = System.currentTimeMillis()
+        // The trip panel shows it as a card and can stop it
+        AutomationClock.start(app, AutomationClock.Kind.STOPWATCH, now, 0L, rule.id, notificationId(rule, 1))
         notify(notificationId(rule, 1), builder()
             .setContentTitle(app.getString(R.string.automa_run_stopwatch, rule.name))
             .setUsesChronometer(true)
-            .setWhen(System.currentTimeMillis())
+            .setWhen(now)
             .setShowWhen(true)
             .setSilent(true))
     }
 
     private fun timer(rule: AutomationRule, seconds: Int) {
-        val endsAt = System.currentTimeMillis() + seconds * 1000L
+        val now = System.currentTimeMillis()
+        val endsAt = now + seconds * 1000L
+        AutomationClock.start(app, AutomationClock.Kind.TIMER, now, endsAt, rule.id, notificationId(rule, 2))
         notify(notificationId(rule, 2), builder()
             .setContentTitle(app.getString(R.string.automa_run_timer, rule.name))
             .setUsesChronometer(true)

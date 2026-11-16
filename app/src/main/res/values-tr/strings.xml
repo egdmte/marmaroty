@@ -1077,4 +1077,10 @@ Bindiğin durağı otomatik tanı</string>
     <string name="stg_route_tap">Rotaya dokununca</string>
     <string name="stg_route_tap_start">Hemen başlat</string>
     <string name="stg_route_tap_plan">Önce planı aç</string>
+    <!-- Trip panel 4.0.1: automation stopwatch / timer card, alarm badge -->
+    <string name="trip_clock_stopwatch">Kronometre çalışıyor.</string>
+    <string name="trip_clock_timer">Zamanlayıcı çalışıyor.</string>
+    <string name="trip_clock_stop_cd">Durdur</string>
+    <string name="trip_clock_show_cd">Süreyi göster</string>
+    <string name="trip_alarm_badge">Alarm</string>
 </resources>

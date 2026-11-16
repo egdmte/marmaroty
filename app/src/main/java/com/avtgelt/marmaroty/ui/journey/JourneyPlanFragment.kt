@@ -237,7 +237,9 @@ class JourneyPlanFragment : Fragment() {
     private fun setupRow(row: ItemStationRowBinding, icon: Int, title: Int) {
         row.ivIcon.setImageResource(icon)
         row.tvTitle.setText(title)
-        row.tvSubtitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.ds_text_hint))
+        // Figma 523:1283 / 523:1288: "Otomatik bul →" / "Seçim yapın →" Light 13 #C8C8C8
+        row.tvSubtitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.ds_text_body))
+        row.tvSubtitle.typeface = androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.haskoy_light)
     }
 
     private fun render(state: JourneyPlanViewModel.State) {
@@ -264,7 +266,7 @@ class JourneyPlanFragment : Fragment() {
             }
             row.root.setOnClickListener { openSheet(TARGET_EXTRA_PREFIX + index) }
             row.root.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(11)
+                topMargin = dp(19) // the card's row gap (Figma: circles 71dp apart)
             }
             binding.extrasContainer.addView(row.root)
         }
@@ -301,7 +303,7 @@ class JourneyPlanFragment : Fragment() {
             }
             row.root.setOnClickListener { openTransferSheet(TARGET_TRANSFER_PREFIX + index, index) }
             row.root.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(11)
+                topMargin = dp(19) // the card's row gap (Figma: circles 71dp apart)
             }
             binding.transfersContainer.addView(row.root)
         }

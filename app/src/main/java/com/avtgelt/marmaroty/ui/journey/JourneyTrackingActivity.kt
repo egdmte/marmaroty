@@ -7,16 +7,25 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.graphics.Color
+import android.graphics.RenderEffect
+import android.graphics.Shader
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.AnimationUtils
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -33,6 +42,7 @@ import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AppData
 import com.avtgelt.marmaroty.data.Stop
 import com.avtgelt.marmaroty.databinding.ActivityJourneyTrackingBinding
+import com.avtgelt.marmaroty.service.AutomationClock
 import com.avtgelt.marmaroty.service.JourneyService
 import com.avtgelt.marmaroty.ui.emergency.FallAlertActivity
 import com.avtgelt.marmaroty.ui.main.ListMotion
@@ -121,7 +131,11 @@ class JourneyTrackingActivity : BaseActivity() {
         // from the notification must not restart (and reset) the running trip
         if (fromIntent && savedInstanceState == null) startTrackingService()
 
-        binding.tvRoute.text = getString(R.string.trip_route, route.first().name, route.last().name)
+        setRouteText()
+        binding.btnClockStop.contentDescription = getString(R.string.trip_clock_stop_cd)
+        binding.btnClockStop.setOnClickListener { AutomationClock.stop(this) }
+        binding.clockPill.contentDescription = getString(R.string.trip_clock_show_cd)
+        binding.clockPill.setOnClickListener { showClockCard() }
         binding.btnSos.setOnClickListener { startSos() }
         binding.btnStop.setOnClickListener { stopJourney() }
         render(distance = -1f, arrived = false)
@@ -136,6 +150,9 @@ class JourneyTrackingActivity : BaseActivity() {
             registerReceiver(updateReceiver, filter)
         }
         if (shownWrong == true) startPulse()
+        // A stopwatch / timer that is already running shows as the small pill
+        AutomationClock.prefs(this).registerOnSharedPreferenceChangeListener(clockListener)
+        syncClock(announce = false)
         // The next leg may have started while the alarm covered this screen (no updates then)
         val state = getSharedPreferences("journey_state", Context.MODE_PRIVATE)
         val savedStart = state.getString("start_station", null)
@@ -153,7 +170,7 @@ class JourneyTrackingActivity : BaseActivity() {
     private fun showNewLeg() {
         if (!loadRoute(fromIntent = false)) return
         shownIndex = -1
-        binding.tvRoute.text = getString(R.string.trip_route, route.first().name, route.last().name)
+        setRouteText()
         render(distance = -1f, arrived = false)
     }
 
@@ -161,6 +178,24 @@ class JourneyTrackingActivity : BaseActivity() {
         super.onPause()
         unregisterReceiver(updateReceiver)
         stopPulse()
+        AutomationClock.prefs(this).unregisterOnSharedPreferenceChangeListener(clockListener)
+        handler.removeCallbacks(clockTick)
+        handler.removeCallbacks(clockCollapse)
+        // Back on this screen the clock shows as the pill, not a card left half way
+        if (binding.clockCard.visibility == View.VISIBLE) hideClockViews()
+    }
+
+    /** "Osmangazi → Pendik"; going the wrong way greys the origin (Figma 523:1466, #525252). */
+    private fun setRouteText() {
+        if (route.isEmpty()) return
+        val from = route.first().name
+        val text = getString(R.string.trip_route, from, route.last().name)
+        val start = text.indexOf(from)
+        binding.tvRoute.text = if (shownWrong == true && start >= 0) {
+            SpannableString(text).apply {
+                setSpan(ForegroundColorSpan(color(R.color.ds_route_from_wrong)), start, start + from.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        } else text
     }
 
     override fun finish() {
@@ -267,7 +302,37 @@ class JourneyTrackingActivity : BaseActivity() {
             if (shownIndex != nextIndex) renderStations()
         }
         shownIndex = nextIndex
+        renderBars()
         renderDirection()
+    }
+
+    /**
+     * Figma 690:71: one segment per station of the leg (10 for Osmangazi → Pendik), the ones
+     * reached so far #D9D9D9 (the origin is lit from the start), the rest #262626.
+     */
+    private fun renderBars() {
+        val bars = binding.tripBars
+        val count = route.size
+        val lit = nextIndex.coerceIn(1, count)
+        if (bars.childCount != count) {
+            bars.removeAllViews()
+            val gap = (2 * resources.displayMetrics.density).toInt()
+            repeat(count) { i ->
+                bars.addView(View(this), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+                    if (i > 0) marginStart = gap
+                })
+            }
+            // Rounded ends of the whole row (Figma: 40dp corners on the 2dp strip)
+            bars.clipToOutline = true
+            bars.outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: android.graphics.Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, view.height / 2f)
+                }
+            }
+        }
+        for (i in 0 until count) {
+            bars.getChildAt(i).setBackgroundColor(color(if (i < lit) R.color.ds_trip_bar_on else R.color.ds_trip_bar_off))
+        }
     }
 
     /** The first [passed] rows leave and the rest close up (list-realign curve, [step] apart). */
@@ -286,7 +351,7 @@ class JourneyTrackingActivity : BaseActivity() {
         container.postDelayed({
             if (isFinishing || isDestroyed) return@postDelayed
             // The station now next turns white while the rows move up
-            (rows[passed] as? TextView)?.let { row ->
+            rowName(rows[passed])?.let { row ->
                 Motion.animateColor(row, row.currentTextColor, color(R.color.ds_text_primary),
                     R.interpolator.ds_list_realign, R.integer.ds_motion_list_realign) { row.setTextColor(it) }
             }
@@ -298,9 +363,12 @@ class JourneyTrackingActivity : BaseActivity() {
     }
 
     /**
-     * Figma 523:1465: wrong direction turns the card red, swaps its text and moves the direction
-     * block and card 14dp down (the list stays put). Going wrong uses the attention curve and then
-     * pulses the red; going back to normal uses the calmer selection curve (user spec 2026-10-29).
+     * Figma 523:1465: wrong direction turns the card red, swaps its text, greys the origin in the
+     * title, drops the tick, sets the direction line flush left at 17sp (13sp with the tick when
+     * normal) and moves the direction block and card down (direction +92 → +111, card +155 →
+     * +180; the list ends up 20dp under the card instead of 31). Going wrong uses the attention
+     * curve and then pulses the red; going back to normal uses the calmer selection curve
+     * (user spec 2026-10-29).
      */
     private fun renderDirection() {
         val wrong = wrongDirection
@@ -309,8 +377,15 @@ class JourneyTrackingActivity : BaseActivity() {
         if (before == wrong) return
 
         val density = resources.displayMetrics.density
-        val directionTop = ((if (wrong) 111 else 97) * density).toInt()
-        val listTop = ((if (wrong) 20 else 34) * density).toInt()
+        val directionTop = ((if (wrong) 111 else 92) * density).toInt()
+        val cardTop = ((if (wrong) 180 else 155) * density).toInt()
+        val listTop = ((if (wrong) 20 else 31) * density).toInt()
+        setRouteText()
+        // Size, indent and tick switch at once; the position moves on the curve below
+        binding.tvDirection.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (wrong) 17f else 13f)
+        binding.tvDirection.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginStart = ((if (wrong) 0 else 31) * density).toInt() }
+        binding.tvDirectionHint.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = ((if (wrong) 28 else 20) * density).toInt() }
+        binding.ivDirectionTick.visibility = if (wrong) View.GONE else View.VISIBLE
         val cardColor = color(if (wrong) R.color.ds_card_alert else R.color.ds_card)
         val directionText = getString(if (wrong) R.string.trip_direction_wrong else R.string.trip_direction_ok)
         val hintText = getString(if (wrong) R.string.trip_direction_wrong_hint else R.string.trip_direction_ok_hint)
@@ -321,6 +396,7 @@ class JourneyTrackingActivity : BaseActivity() {
             binding.tvDirection.text = directionText
             binding.tvDirectionHint.text = hintText
             binding.tvDirection.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = directionTop }
+            binding.card.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = cardTop }
             binding.stationsScroll.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = listTop }
             binding.card.setBackgroundColor(cardColor)
             show.visibility = View.VISIBLE
@@ -337,10 +413,14 @@ class JourneyTrackingActivity : BaseActivity() {
 
         directionMotion?.cancel()
         val fromDirection = (binding.tvDirection.layoutParams as ViewGroup.MarginLayoutParams).topMargin
+        val fromCard = (binding.card.layoutParams as ViewGroup.MarginLayoutParams).topMargin
         val fromList = (binding.stationsScroll.layoutParams as ViewGroup.MarginLayoutParams).topMargin
         directionMotion = Motion.animator(binding.card, curve, length) { f ->
             binding.tvDirection.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 topMargin = (fromDirection + (directionTop - fromDirection) * f).toInt()
+            }
+            binding.card.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = (fromCard + (cardTop - fromCard) * f).toInt()
             }
             binding.stationsScroll.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 topMargin = (fromList + (listTop - fromList) * f).toInt()
@@ -415,26 +495,177 @@ class JourneyTrackingActivity : BaseActivity() {
 
     private fun color(res: Int) = ContextCompat.getColor(this, res)
 
+    /** A station row is its name, or (the alarm station) a frame holding the name and the badge. */
+    private fun rowName(row: View): TextView? =
+        row as? TextView ?: (row as? ViewGroup)?.getChildAt(0) as? TextView
+
     private fun renderStations() {
         val container = binding.stationsContainer
         container.removeAllViews()
-        val semibold = ResourcesCompat.getFont(this, R.font.haskoy_semibold)
-        val regular = ResourcesCompat.getFont(this, R.font.haskoy_regular)
+        // Figma 690:93: the next station Bold white, the rest Medium #939393
+        val bold = ResourcesCompat.getFont(this, R.font.haskoy_bold)
+        val medium = ResourcesCompat.getFont(this, R.font.haskoy_medium)
         val density = resources.displayMetrics.density
-        route.drop(nextIndex).forEachIndexed { i, stop ->
-            container.addView(TextView(this).apply {
+        val remaining = route.drop(nextIndex)
+        remaining.forEachIndexed { i, stop ->
+            val name = TextView(this).apply {
                 text = stop.name
                 textSize = 15f
                 // Without this Android pads each line and the rows end up ~32dp apart
                 includeFontPadding = false
-                typeface = if (i == 0) semibold else regular
+                typeface = if (i == 0) bold else medium
                 setTextColor(ContextCompat.getColor(context, if (i == 0) R.color.ds_text_primary else R.color.ds_text_muted))
-                // Figma rows are ~30dp apart with 19dp-tall text
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                    if (i > 0) topMargin = (11 * density).toInt()
-                }
+            }
+            // The leg's last station is where the alarm (or the planned transfer) rings
+            val row: View = if (i == remaining.lastIndex) FrameLayout(this).apply {
+                addView(name, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL or Gravity.START))
+                addView(alarmBadge(), FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL or Gravity.END))
+            } else name
+            // Figma rows are ~30dp apart (13dp gaps between the text boxes)
+            container.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                if (i > 0) topMargin = (11 * density).toInt()
             })
         }
+    }
+
+    /** "Alarm" with the bell (Reicon notifications/bell), 12sp #A6A6A6, at the row's end. */
+    private fun alarmBadge(): TextView = TextView(this).apply {
+        text = getString(R.string.trip_alarm_badge)
+        textSize = 12f
+        includeFontPadding = false
+        typeface = ResourcesCompat.getFont(context, R.font.haskoy_medium)
+        setTextColor(color(R.color.ds_text_label))
+        val size = (14 * resources.displayMetrics.density).toInt()
+        ContextCompat.getDrawable(context, R.drawable.ic_automa_notify)?.mutate()?.let { bell ->
+            bell.setBounds(0, 0, size, size)
+            bell.setTint(color(R.color.ds_text_label))
+            setCompoundDrawablesRelative(bell, null, null, null)
+        }
+        compoundDrawablePadding = (6 * resources.displayMetrics.density).toInt()
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+    }
+
+    // ---------------------------------------------------------------- stopwatch / timer
+
+    // Figma 676:290: an automation's stopwatch or timer. When one starts, the panel dims and
+    // blurs under the full card for a moment, then the card shrinks to the pill on the title's
+    // line. Tapping the pill shows the card again; X stops it (AutomationClock.stop).
+    private var clockShown: AutomationClock.Clock? = null
+    private val clockTick = object : Runnable {
+        override fun run() {
+            updateClockText()
+            handler.postDelayed(this, 250L)
+        }
+    }
+    private val clockCollapse = Runnable { collapseClock() }
+    private val clockListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        handler.post { syncClock(announce = true) }
+    }
+
+    /** Shows or hides the clock; [announce] = a new one just started (the full card, then the pill). */
+    private fun syncClock(announce: Boolean) {
+        val clock = AutomationClock.current(this)
+        val wasShown = clockShown
+        clockShown = clock
+        handler.removeCallbacks(clockTick)
+        if (clock == null) {
+            handler.removeCallbacks(clockCollapse)
+            hideClockViews()
+            return
+        }
+        binding.tvClockLabel.setText(if (clock.kind == AutomationClock.Kind.TIMER) R.string.trip_clock_timer else R.string.trip_clock_stopwatch)
+        clockTick.run()
+        if (announce && clock != wasShown) showClockCard() else if (binding.clockCard.visibility != View.VISIBLE) showClockPill()
+    }
+
+    private fun updateClockText() {
+        val clock = clockShown ?: return
+        val now = System.currentTimeMillis()
+        if (clock.kind == AutomationClock.Kind.TIMER && now >= clock.endsAt) {
+            AutomationClock.clear(this) // the listener hides the views
+            return
+        }
+        val millis = if (clock.kind == AutomationClock.Kind.TIMER) clock.endsAt - now + 999 else now - clock.startedAt
+        val total = (millis / 1000).coerceAtLeast(0)
+        val text = if (total >= 3600) String.format(Locale.ROOT, "%d:%02d:%02d", total / 3600, total / 60 % 60, total % 60)
+        else String.format(Locale.ROOT, "%02d:%02d", total / 60, total % 60)
+        binding.tvClockTime.text = text
+        binding.clockPill.text = text
+    }
+
+    /** The full card over the dimmed, blurred panel; it shrinks to the pill after 3s. */
+    private fun showClockCard() {
+        if (clockShown == null) return
+        handler.removeCallbacks(clockCollapse)
+        val interpolator = AnimationUtils.loadInterpolator(this, R.interpolator.ds_sheet_in)
+        val duration = resources.getInteger(R.integer.ds_motion_sheet_in).toLong()
+        binding.clockPill.visibility = View.GONE
+        updateRouteEnd()
+        binding.clockDim.apply {
+            animate().cancel()
+            visibility = View.VISIBLE
+            alpha = 0f
+            animate().alpha(1f).setDuration(duration).start()
+        }
+        binding.clockCard.apply {
+            animate().cancel()
+            visibility = View.VISIBLE
+            alpha = 0f
+            translationY = -height.toFloat().coerceAtLeast(40f)
+            animate().alpha(1f).translationY(0f).setInterpolator(interpolator).setDuration(duration).start()
+        }
+        setPanelBlur(true)
+        handler.postDelayed(clockCollapse, CLOCK_CARD_MS)
+    }
+
+    private fun collapseClock() {
+        val interpolator = AnimationUtils.loadInterpolator(this, R.interpolator.ds_sheet_out)
+        val duration = resources.getInteger(R.integer.ds_motion_sheet_out).toLong()
+        setPanelBlur(false)
+        binding.clockDim.animate().alpha(0f).setDuration(duration).withEndAction { binding.clockDim.visibility = View.GONE }.start()
+        binding.clockCard.animate().alpha(0f).translationY(-binding.clockCard.height.toFloat()).setInterpolator(interpolator)
+            .setDuration(duration).withEndAction {
+                binding.clockCard.visibility = View.GONE
+                if (clockShown != null) showClockPill()
+            }.start()
+    }
+
+    private fun showClockPill() {
+        binding.clockPill.apply {
+            if (visibility == View.VISIBLE) return
+            visibility = View.VISIBLE
+            alpha = 0f
+            animate().alpha(1f).setDuration(resources.getInteger(R.integer.ds_motion_selection).toLong()).start()
+        }
+        updateRouteEnd()
+    }
+
+    private fun hideClockViews() {
+        setPanelBlur(false)
+        listOf(binding.clockCard, binding.clockDim, binding.clockPill).forEach {
+            it.animate().cancel()
+            it.visibility = View.GONE
+        }
+        updateRouteEnd()
+    }
+
+    /** The route title stops short of the pill so a long name ellipsizes instead of running under it. */
+    private fun updateRouteEnd() {
+        val density = resources.displayMetrics.density
+        binding.clockPill.post {
+            val end = if (binding.clockPill.visibility == View.VISIBLE) binding.clockPill.width + (32 * density).toInt() else (28 * density).toInt()
+            binding.tvRoute.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = end }
+        }
+    }
+
+    /** Figma: 4.35 blur under the card (Android 12+; older phones get the dim alone). */
+    private fun setPanelBlur(on: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val radius = 4.35f * resources.displayMetrics.density
+        val effect = if (on) RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP) else null
+        listOf(binding.tvRoute, binding.tvStopsLeft, binding.tripBars, binding.ivDirectionTick, binding.tvDirection,
+            binding.tvDirectionHint, binding.card, binding.stationsScroll, binding.btnSos, binding.btnStop
+        ).forEach { it.setRenderEffect(effect) }
     }
 
     private fun formatDistance(meters: Float): String =
@@ -468,13 +699,19 @@ class JourneyTrackingActivity : BaseActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             root.updatePadding(left = bars.left, right = bars.right)
-            binding.tvRoute.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = maxOf(dp(46), bars.top + dp(10))
-            }
+            val routeTop = maxOf(dp(46), bars.top + dp(10))
+            binding.tvRoute.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = routeTop }
+            // Figma 676:299: the stopwatch card's top is 18dp above the title's
+            binding.clockCard.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = routeTop - dp(18) }
             binding.btnSos.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 bottomMargin = maxOf(dp(25), bars.bottom + dp(12))
             }
             WindowInsetsCompat.CONSUMED
         }
+    }
+
+    private companion object {
+        /** How long a new stopwatch / timer shows as the full card before it shrinks to the pill. */
+        const val CLOCK_CARD_MS = 3000L
     }
 }

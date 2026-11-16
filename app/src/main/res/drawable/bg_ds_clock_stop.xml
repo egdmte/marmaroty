@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card's X (Figma 676:295): 51x48 #1A1A1A pill -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/ds_clock_button" />
+    <corners android:radius="999dp" />
+</shape>

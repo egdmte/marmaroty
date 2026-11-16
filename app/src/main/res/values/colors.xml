@@ -164,4 +164,18 @@
     <color name="ds_text_label">#A6A6A6</color>
     <color name="ds_border_soft">#2E2E2E</color>
     <color name="ds_slider_track">#151515</color>
+    <!-- 4.0.1 (Figma 523:1243 / 523:1405 / 523:1465, read 2026-11-16) -->
+    <color name="ds_trip_bar_on">#D9D9D9</color>
+    <color name="ds_trip_bar_off">#262626</color>
+    <color name="ds_route_from_wrong">#525252</color>
+    <color name="ds_clock_dim">#80000000</color>
+    <color name="ds_clock_label">#747474</color>
+    <color name="ds_clock_border">#1F1F1F</color>
+    <color name="ds_clock_button">#1A1A1A</color>
+    <!-- Nereye? card: #151515 fill and #676767 border at 31% over #060606 -->
+    <color name="ds_plan_card">#0B0B0B</color>
+    <color name="ds_plan_card_border">#242424</color>
+    <!-- "Seyahat başlat": white primary; disabled = white 38% (#656565), text black 38% -->
+    <color name="ds_start_disabled">#656565</color>
+    <color name="ds_on_start_disabled">#3F3F3F</color>
 </resources>
