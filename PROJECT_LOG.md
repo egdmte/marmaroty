@@ -3836,3 +3836,15 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Motion:** v2 everywhere plus v3's press and alarm rings (previous entry).
 - **CORRECTION** to my message: the screens inside the phone are my earlier proposals (the proposal canvas boards), not the app's current design. The user keeps them in the video, will design the screens in Figma, and publish them as 4.0.1 after posting the video.
 - **Output:** `marmarotay_reel_v4.mp4` (repo root, untracked), same march mix as v2.
+
+### 2026-11-16 — Sign-up fix: new Google users can finish an account (website; not deployed yet)
+- **User:** "Let's fix the sign-up first… more important than anything we do."
+- **What I found (corrects my earlier "Google sign-up dead end" framing, which overstated it):**
+  - In the **app**, e-mail sign-up works ("Hesap oluşturun") and the alarm needs no account. But the Google button can't work there for anyone: `WebLoginActivity`'s WebView has no multiple-window support, so Firebase's `signInWithPopup` fails ("popup blocked"); Google also refuses sign-in inside embedded WebViews.
+  - On the **web**, a new Google user got "Önce Avar Chat üzerinden hesabınızı tamamlayın" (Chat is closed). The API already had `/api/auth/google/complete` (idToken + handle; stores only a Google-verified e-mail), it just wasn't used.
+- **Change** (website source `Downloads\Projects\liblotchk\marmarotay`):
+  - `google-baglama.html` / `page-google-baglama.js`: title "Google ile devam edin"; a new user now gets "Hesabınızı tamamlayın" with their e-mail and a username field (suggested from the e-mail, Turkish letters folded, 3-30 `[a-z0-9_]` like the API), a terms/privacy line (links open in a new tab), "Hesabı oluştur" → `/auth/google/complete` → `completeLogin` (409 → "Bu kullanıcı adı alınmış", 2FA handled, "Geri dön" back to start). The ID token is asked from Firebase again at submit time and never stored.
+  - `giris.html` / `page-giris.js`: the Google link is now "Google ile devam et" (was "Google ile giriş yapıyordum"), shown in both login and sign-up modes on the web, hidden in the app (`data-web-only`). Username limit 32 → 30 to match the API.
+- **Checked:** headless-Chrome screenshots of the new step and the sign-up form (same card, field and buttons as the other account pages); Google link `display` is none/none in app mode, flex/flex on the web; `node --check` on both scripts; only classes present in the built `tailwind.css`.
+- **Security:** server values go in with `textContent`; no new origins (CSP unchanged); no token storage. Follow-up: `/auth/google/complete` has no per-IP rate limit like `/auth/register` (needs a real Google account, so lower risk).
+- **Still open:** real Google sign-in inside the app needs Android's Credential Manager (an app update, a 4.0.1 candidate). Not deployed: needs `pack-web.py` + `avar-setup-web` (ask first).
