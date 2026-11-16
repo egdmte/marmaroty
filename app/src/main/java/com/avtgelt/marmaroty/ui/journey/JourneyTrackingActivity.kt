@@ -649,12 +649,18 @@ class JourneyTrackingActivity : BaseActivity() {
         updateRouteEnd()
     }
 
-    /** The route title stops short of the pill so a long name ellipsizes instead of running under it. */
+    /**
+     * The route title's text stops short of the pill so a long name ellipsizes instead of running
+     * under it. Padding, not margin: the strip, direction lines, card and list are all lined up on
+     * the title's edges, so moving its margin shrank the whole panel (user, 2026-11-16).
+     */
     private fun updateRouteEnd() {
         val density = resources.displayMetrics.density
         binding.clockPill.post {
-            val end = if (binding.clockPill.visibility == View.VISIBLE) binding.clockPill.width + (32 * density).toInt() else (28 * density).toInt()
-            binding.tvRoute.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = end }
+            val pill = binding.clockPill
+            // The pill's left edge measured from the title's right edge, plus an 8dp gap
+            val overlap = if (pill.visibility == View.VISIBLE) binding.tvRoute.right - pill.left + (8 * density).toInt() else 0
+            binding.tvRoute.updatePadding(right = overlap.coerceAtLeast(0))
         }
     }
 

@@ -3920,3 +3920,9 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 
 ### 2026-11-16 — Reel: trip-start sound removed
 - **User:** "We don't need the startup sound (in the video)". Removed `sfx_journey_announce` (it played at 9.45 s when the trip starts) and the music dip under it, so the brass entry at 9.2 s plays at full level. Still in: the opening station chime (0.3 s), "Gebze" (3.6 s), "Bostancı" (12.45 s), the alarm (13.4 s). Mix in scratchpad `reel/mix_v5.txt`; `marmarotay_reel_v5.mp4` re-encoded (−15.6 LUFS, peak −1.1 dBFS).
+
+### 2026-11-16 — FIX: the stopwatch pill shrank the whole trip panel
+- **User** (screenshot, their own test with a stopwatch automation): "The minimized timer pushes everything". Cause: `updateRouteEnd()` moved `tvRoute`'s end margin to make room for the pill, and the strip, direction lines, card and list are all constrained to `tvRoute`'s edges, so all of them narrowed.
+- **Fix** (`JourneyTrackingActivity.updateRouteEnd`): right padding on the title instead (the pill's overlap + 8dp), so only the title text ellipsizes.
+- **Checked on the phone:** full-width card, strip and list with the pill showing "Osmangazi → Küçükçek…"; tapping the pill brings back the card over the dimmed, blurred panel (matches 523:1465); X stops the stopwatch (`automation_clock` emptied, pill gone, notification 182657 cancelled). The user's test trip (Osmangazi → Küçükçekmece) came back after the reinstall and is still running.
+- Noted for the user: with 39 stations the progress strip's segments get very short and read as a dotted line; left as is.
