@@ -45,8 +45,8 @@ android {
         applicationId = "com.avtgelt.marmaroty"
         minSdk = 24
         targetSdk = 36
-        versionCode = 24
-        versionName = "4.0"
+        versionCode = 25
+        versionName = "4.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
 

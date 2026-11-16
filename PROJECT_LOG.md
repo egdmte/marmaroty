@@ -3926,3 +3926,11 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **Fix** (`JourneyTrackingActivity.updateRouteEnd`): right padding on the title instead (the pill's overlap + 8dp), so only the title text ellipsizes.
 - **Checked on the phone:** full-width card, strip and list with the pill showing "Osmangazi → Küçükçek…"; tapping the pill brings back the card over the dimmed, blurred panel (matches 523:1465); X stops the stopwatch (`automation_clock` emptied, pill gone, notification 182657 cancelled). The user's test trip (Osmangazi → Küçükçekmece) came back after the reinstall and is still running.
 - Noted for the user: with 39 stations the progress strip's segments get very short and read as a dotted line; left as is.
+
+### 2026-11-16 — 4.0.1 release prepared: versionCode 25, signed Play bundle, redesign merged into main
+- **User:** "Yes, prepare it" (the 4.0.1 release before posting the reel).
+- **Version:** `versionCode` 24 → **25**, `versionName` "4.0" → **"4.0.1"** (F-Droid: "4.0.1-foss").
+- **Build:** `:app:testPlayDebugUnitTest :app:bundlePlayRelease :app:assembleFdroidRelease` pass. **Upload this:** `app/build/outputs/bundle/playRelease/app-play-release.aab` (28,472,013 bytes, 15:34). Signer `CN=Avar`, SHA-256 `4C:B8:38:7A…:7F:B1` (the upload key, as for 4.0); merged manifest versionCode 25 / 4.0.1, no `debuggable`. F-Droid release APK `app-fdroid-release.apk` 21.7 MB (versionCode 25, `4.0.1-foss`).
+- **Not smoke-tested as a release on the phone:** the phone's Marmarotay comes from Play (Google's app-signing key), so an upload-key build can't install over it; the same code was checked as the F-Droid debug build today.
+- **Git:** `main` fast-forwarded to `redesign` (main had nothing of its own; 95+ commits). Nothing pushed.
+- **For the user:** upload the bundle in Play Console (Production → new release), paste the release notes from my message, and send the waiting listing changes in the same review. Post the reel once 4.0.1 shows on Play.
