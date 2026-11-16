@@ -3829,3 +3829,10 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 - **User:** keep the button press effect and the alarm pulse from v3; everything else as v2. They will rewrite a few sentences ("humanize") first, so no new render until then.
 - **Done in `reel.html`** (scratchpad `reel/`; `reel_v2.html` and `reel_v3.html` kept as backups): v2's motion everywhere, plus the 120 ms press (`ds_motion_press`) with the tap ring on `ds_sheet_in`, and the real `AlarmRingsView` rings. The screens keep their own background (v2's see-through trip screen fixed). Checked with stills at 8.75 / 9.3 / 14.0 / 14.7 s.
 - **Waiting for:** the user's new sentences, then render v4 with the same march mix.
+
+### 2026-11-16 — Instagram reel v4: the user's sentences, more space above the phone
+- **User's texts:** "Marmaray'da / gözlerin kapanıyor" → "Bir bakmışsın... / Gebze. / Bak gene kaçırdık durağı." → "Dert etme, durağını seç..." → "Sen uyurken / Marmarotay takip etsin." → "Durağa yanaşınca da / uyandırsın." End card unchanged.
+- **Layout:** captions anchored by their bottom edge at 330 px, so one- and two-line captions keep the same gap; phone 1.42× at 440 px (was 1.5× at 380): about 90 px between caption and phone frame; the slider still ends above Instagram's caption overlay.
+- **Motion:** v2 everywhere plus v3's press and alarm rings (previous entry).
+- **CORRECTION** to my message: the screens inside the phone are my earlier proposals (the proposal canvas boards), not the app's current design. The user keeps them in the video, will design the screens in Figma, and publish them as 4.0.1 after posting the video.
+- **Output:** `marmarotay_reel_v4.mp4` (repo root, untracked), same march mix as v2.
