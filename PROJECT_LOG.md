@@ -3983,3 +3983,7 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
 ### 2026-11-16 — Decision: Hatlas first, Marmarotay on hold for features
 - **User:** Marmarotay gets no new features until it has users; Hatlas is what people want (free, people-centred, open data; the site's own code stays closed). This replaces the v4.1-automations-first order for now.
 - **Still owed on Marmarotay (obligations, not features):** privacy policy Revizyon 5 fixes, the Play Data safety form, and the FCM auto-init fix (a Google push token is created for every Play install).
+
+### 2026-11-17 — Hatlas main page built (separate repo)
+- Hatlas now lives in its own git repo at `C:\Users\Nitro\Downloads\Projects\hatlas` (commit `da5ff51`), with its own `PROJECT_LOG.md`; Hatlas work is logged there from now on.
+- Built from the user's Figma frames (main page and three search states): search over cities, operators and lines; MapLibre map with Kocaeli's 415 lines from the GTFS. Not deployed. Local preview config: `.claude/launch.json` ("hatlas", port 8765; left uncommitted here).
