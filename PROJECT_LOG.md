@@ -3946,3 +3946,8 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   5. Not checked on the phone: the trip panel's wrong-direction state in 4.0.1.
   6. Ideas: Android "Live Updates" style trip notification (v4.1); İETT/Metrobüs (Durakta covers them on iOS); an automations-focused second video.
 - Still from before: the website FAQ says the F-Droid build is downloadable (it isn't yet). Nothing pushed in either repo.
+
+### 2026-11-16 — Open transit data: ideas, Kocaeli feed checked, rail-data export parked
+- **Kocaeli GTFS checked (no app change):** the user's copy in `Downloads\kocaeli` comes from a community GitHub project built on KentKart data (also other KentKart cities). Valid 2026-11-01 to 2026-12-31 (needs refreshing), 415 lines from 34 operators, 8,683 stops, road shapes for every trip, one stop pattern per direction, ~600 KB as a compact copy. Rough edges: ALL-CAPS names with "1/2" side suffixes, stops 267 m apart on average (radius alarms won't work; follow the road shape), a few 25–42 km jumps (ferry and Yalova express real, 435KS looks wrong). The repo's licence still has to be checked before shipping its data; the user wants an "Open-Source Contributions" credits page in Settings.
+- **Decision:** other cities' buses (Antalya, Edirne, Kocaeli…) are an idea, not scheduled; İETT stays first.
+- **Rail data export parked:** we discussed publishing our station data (IDs, order, underground flags, transfers) as JSON/GTFS. The coordinates in `AppData.kt` were read off Google Maps by hand, so they can't go out under an open licence as they are; re-sourcing from OpenStreetMap was started and stopped (Overpass busy). The user parked it: GTFS sources come first, keep the idea.
