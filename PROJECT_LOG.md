@@ -3805,3 +3805,10 @@ To wire one in: user's FL render (exact bars, "Wrap remainder", tail kept; a loo
   - Sound (the app's own): station chime 1 (0.3 s), `gebze.wav` (3.6 s), `sfx_journey_announce` (9.45 s), `bostanci.wav` (12.45 s), alarm flavour 2 intro (13.4–16 s), `motif_logo_listen.wav` (16.5 s). No music bed yet.
 - **How it's built** (scratchpad `reel/`, regenerable): `reel.html` draws any moment with `renderAt(t)`; `render.mjs` drives headless Chrome over the DevTools protocol (no packages) to save 630 PNG frames; ffmpeg 8.1 (`C:\Program Files\FFmpeg\Providers\org.buanzo.ffmpeg8.1\bin`) encodes and mixes.
 - **Next:** the user's notes, and their MIDI as the music bed.
+
+### 2026-11-16 — Instagram reel v2: the user's march as the music
+- **Source:** `Downloads\iron_column_march.mid` (the user's composition; they will revise it): 11 tracks (trumpets, brass, clarinets, piccolo, glockenspiel, horns, trombones, baritone, tuba, timpani, percussion), 2-bar drum intro at 120 BPM then 115 BPM (bar 2.087 s), 128.7 s; brass enters at 4.0 s, fuller at 24.9 s, quiet trio 75–91.7 s, final chord bar 62 at 127.13 s.
+- **Render:** MuseScore 4 CLI (`MuseScore4.exe -o march.wav march.mid`, its default MS Basic sounds), 132.2 s with the tail. The user's soundfonts are in `Downloads\Audio\SoundFonts` (MS_Basic.sf2 / MS Basic.sf3).
+- **Fit:** no music 0–5.2 s (chime, "Gebze" voice); march 0–10.26 s placed at 5.2 s, so the brass entry lands on the trip panel (9.2 s) and bar 5 on the alarm (13.37 s); then a jump to bars 61–62 (125.04 s→) at 15.46 s, so the final chord lands on "Marmarotay" (17.55 s). Music ducks under the journey sound, the "Bostancı" voice and the alarm (to 22%). The motif logo is dropped (the march ending replaces it).
+- **Video changes:** trip stations change on half bars (9.25 / 10.24 / 11.29 / 12.33 s); end-card text moved to the chord.
+- **Output:** `marmarotay_reel_v2.mp4` (repo root, untracked), −14.6 LUFS, true peak −0.1 dBFS, 21 s.
