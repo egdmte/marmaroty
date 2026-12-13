@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Automations tab with saved automations (user's screenshot "Otomasyonlarınız", Figma 571:2178).
+    Same header and nav bar as the main screen. Measured (393x852, header top 36):
+      title box 118 (= header +82, SemiBold 20, x 27; same as the main screen greeting),
+      rows from 157 (Figma Group 57: 52dp circle with the automations icon, name, "Düzenle →",
+      x 25; 11dp apart assumed), backup hint 13sp #5C5C5C centred, its box 14 above the button,
+      button 723-770 (#292929 / #C9C9C9), 13 above the nav bar = 2 above the nav host bottom.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ds_background">
+
+    <include
+        android:id="@+id/homeHeader"
+        layout="@layout/view_home_header"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="36dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="27dp"
+        android:layout_marginTop="82dp"
+        android:layout_marginEnd="24dp"
+        android:fontFamily="@font/haskoy_semibold"
+        app:fontFamily="@font/haskoy_semibold"
+        android:text="@string/automa_list_title"
+        android:textColor="@color/ds_text_primary"
+        android:textSize="20sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/homeHeader" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/ruleList"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="39dp"
+        android:layout_marginBottom="12dp"
+        android:clipToPadding="false"
+        android:paddingStart="25dp"
+        android:paddingEnd="24dp"
+        app:layout_constraintBottom_toTopOf="@id/tvBackupLeft"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tvTitle" />
+
+    <TextView
+        android:id="@+id/tvBackupLeft"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="14dp"
+        android:fontFamily="@font/haskoy_regular"
+        app:fontFamily="@font/haskoy_regular"
+        android:gravity="center"
+        android:textColor="@color/ds_text_backup_hint"
+        android:textSize="13sp"
+        app:layout_constraintBottom_toTopOf="@id/btnCreate"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Figma 571:2178: shown instead of the hint once the free backups are used up -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnUpsell"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_upsell_button"
+        android:fontFamily="@font/haskoy_semibold"
+        app:fontFamily="@font/haskoy_semibold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:letterSpacing="0"
+        android:padding="0dp"
+        android:text="@string/plus_upsell"
+        android:textAllCaps="false"
+        android:textColor="@color/ds_on_button_primary"
+        android:textSize="14sp"
+        android:visibility="gone"
+        app:backgroundTint="@null"
+        app:cornerRadius="24dp"
+        app:elevation="0dp"
+        app:layout_constraintBottom_toTopOf="@id/btnCreate"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_percent="0.8931" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCreate"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginBottom="2dp"
+        android:backgroundTint="@color/ds_button_secondary"
+        android:fontFamily="@font/haskoy_semibold"
+        app:fontFamily="@font/haskoy_semibold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:letterSpacing="0"
+        android:padding="0dp"
+        android:text="@string/automa_list_create"
+        android:textAllCaps="false"
+        android:textColor="@color/ds_on_button_secondary"
+        android:textSize="14sp"
+        app:cornerRadius="24dp"
+        app:elevation="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_percent="0.8931" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

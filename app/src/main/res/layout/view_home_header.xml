@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Header of the home tab screens (main 485:71, journey plan 523:1243): profile/sync
+    chip on the left, settings chip on the right, 24dp side margins. Bound by
+    bindHomeHeader() (ui/main/HomeHeader.kt), which also sets the top margin.
+    The chips are the Figma sizes again (user, 2026-11-11: the 44dp ones of the 2026-11-10
+    build looked gigantic): a 60x33 pill and a 34x33 gear chip. Each is drawn at the top of a
+    48dp touch box (bg_ds_chip_header / bg_ds_chip_settings), so a finger still has 48dp and
+    the screens under the header keep their places.
+    The cloud is its own touch area inside the pill: a tap slides out "Eşitleme açık / kapalı"
+    for a few seconds (user, 2026-11-11). The rest of the pill opens the Profile tab.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:paddingHorizontal="24dp">
+
+    <!-- Figma 515:307: avatar 18dp at 7dp, cloud 14dp at 35dp; content centred in the top 33dp -->
+    <LinearLayout
+        android:id="@+id/pillProfileStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_gravity="start"
+        android:background="@drawable/bg_ds_chip_header"
+        android:contentDescription="@string/main_cd_profile"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="7dp"
+        android:paddingBottom="15dp">
+
+        <ImageView
+            android:id="@+id/ivHeaderProfile"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/pic_account_noprofilepicture" />
+
+        <!-- 10dp before the cloud and 11dp after it close the 60dp pill -->
+        <LinearLayout
+            android:id="@+id/syncArea"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="11dp">
+
+            <ImageView
+                android:id="@+id/ivHeaderSync"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_cloud_unsynced" />
+
+            <!-- Folded away (gone) until the cloud is tapped -->
+            <TextView
+                android:id="@+id/tvHeaderSync"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="@font/haskoy_medium"
+                app:fontFamily="@font/haskoy_medium"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/header_sync_off"
+                android:textColor="@color/ds_text_secondary"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Figma 515:315: the 12dp gear centred in the 34x33 chip; the 48dp box reaches 7dp past
+         the chip on both sides, so it sits 7dp into the 24dp margin -->
+    <ImageView
+        android:id="@+id/btnSettings"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="end"
+        android:layout_marginEnd="-7dp"
+        android:background="@drawable/bg_ds_chip_settings"
+        android:contentDescription="@string/main_cd_settings"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:paddingBottom="15dp"
+        android:scaleType="center"
+        android:src="@drawable/ic_settings_icon" />
+</FrameLayout>

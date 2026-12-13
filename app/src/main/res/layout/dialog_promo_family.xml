@@ -1,98 +1,91 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="24dp"
     android:background="#030303">
 
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/iconCard"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
-        android:layout_marginTop="16dp"
-        app:cardCornerRadius="40dp"
-        app:cardElevation="0dp"
-        app:cardBackgroundColor="#0DFFFFFF"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <ImageView
-            android:id="@+id/icon"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_gravity="center"
-            android:src="@drawable/ic_heart"
-            app:tint="#FFFFFF" />
-    </com.google.android.material.card.MaterialCardView>
-
-    <TextView
-        android:id="@+id/title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/promo_family_title"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:fontFamily="@font/haskoy_bold"
-        android:textColor="#FFFFFF"
-        android:layout_marginTop="32dp"
-        app:layout_constraintTop_toBottomOf="@id/iconCard"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-    <TextView
-        android:id="@+id/description"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="@string/promo_family_desc"
-        android:gravity="center"
-        android:textSize="16sp"
-        android:fontFamily="@font/haskoy"
-        android:textColor="#80FFFFFF"
-        android:layout_marginTop="12dp"
-        app:layout_constraintTop_toBottomOf="@id/title"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-    <com.google.android.material.checkbox.MaterialCheckBox
-        android:id="@+id/checkboxDontShow"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/promo_family_dont_show"
-        android:fontFamily="@font/haskoy"
-        android:textColor="#4DFFFFFF"
-        app:buttonTint="#4DFFFFFF"
-        android:layout_marginTop="32dp"
-        app:layout_constraintTop_toBottomOf="@id/description"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnAction"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:layout_marginTop="32dp"
-        android:backgroundTint="#FFFFFF"
-        android:fontFamily="@font/haskoy_bold"
-        android:text="@string/promo_family_action"
-        android:textColor="#000000"
-        android:textSize="18sp"
-        app:cornerRadius="32dp"
-        app:layout_constraintTop_toBottomOf="@id/checkboxDontShow" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="24dp">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnDismiss"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginTop="8dp"
-        android:text="@string/promo_family_dismiss"
-        android:fontFamily="@font/haskoy"
-        android:textColor="#80FFFFFF"
-        android:textSize="16sp"
-        app:layout_constraintTop_toBottomOf="@id/btnAction"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/iconCard"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="40dp"
+            app:cardElevation="0dp"
+            app:cardBackgroundColor="#0DFFFFFF">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+            <ImageView
+                android:id="@+id/icon"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_heart"
+                app:tint="#FFFFFF" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/promo_family_title"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:fontFamily="@font/haskoy_bold"
+            android:textColor="#FFFFFF"
+            android:layout_marginTop="32dp" />
+
+        <TextView
+            android:id="@+id/description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/promo_family_desc"
+            android:gravity="center"
+            android:textSize="16sp"
+            android:fontFamily="@font/haskoy"
+            android:textColor="#80FFFFFF"
+            android:layout_marginTop="12dp" />
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/checkboxDontShow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/promo_family_dont_show"
+            android:fontFamily="@font/haskoy"
+            android:textColor="#4DFFFFFF"
+            app:buttonTint="#4DFFFFFF"
+            android:layout_marginTop="32dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAction"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="32dp"
+            android:backgroundTint="#FFFFFF"
+            android:fontFamily="@font/haskoy_bold"
+            android:text="@string/promo_family_action"
+            android:textColor="#000000"
+            android:textSize="18sp"
+            app:cornerRadius="32dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDismiss"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
+            android:text="@string/promo_family_dismiss"
+            android:fontFamily="@font/haskoy"
+            android:textColor="#80FFFFFF"
+            android:textSize="16sp" />
+
+    </LinearLayout>
+</ScrollView>

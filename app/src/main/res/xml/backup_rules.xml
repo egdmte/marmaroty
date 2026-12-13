@@ -1,13 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Auto Backup rules for Android 11 and lower (API 31+ uses data_extraction_rules.xml).
+   Keep both files in sync. Everything not excluded here is still backed up.
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <!-- Avar ID access/refresh tokens: a restored token would log another device into this account -->
+    <exclude domain="sharedpref" path="avar_id_prefs.xml" />
+    <!-- Blood group + medical notes (health data), see MedicalInfoStore -->
+    <exclude domain="sharedpref" path="medical_prefs.xml" />
+    <!-- Cached plan: must come from the backend for the logged-in account, not a backup -->
+    <exclude domain="sharedpref" path="billing_prefs.xml" />
+    <!-- In-progress journey on this device only -->
+    <exclude domain="sharedpref" path="journey_state.xml" />
 </full-backup-content>

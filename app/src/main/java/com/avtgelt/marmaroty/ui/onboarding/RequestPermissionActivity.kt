@@ -11,6 +11,7 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 
 class RequestPermissionActivity : AppCompatActivity() {
 
@@ -20,6 +21,7 @@ class RequestPermissionActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_request_permission)
+        applyTopSystemBarPadding()
 
         val btnGrant = findViewById<Button>(R.id.btnGrant)
         btnGrant.setOnClickListener {

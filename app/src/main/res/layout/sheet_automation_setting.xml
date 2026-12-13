@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Automation setting pickers (user's cards: number, metres, HH:MM:SS, ÖÖ/ÖS time, contacts,
+    web request, request body). All share one frame, 381x345 in the design: handle 75x4 at +15,
+    title (number cards only) box at +55, the picker content positioned from the sheet top
+    (AutomationSettingSheet), and the secondary button (#292929 / #C9C9C9) 19dp above the
+    bottom or above the nav bar. The sheet is 345dp tall plus whatever the nav bar needs.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_ds_sheet">
+
+    <View
+        android:id="@+id/handle"
+        android:layout_width="75dp"
+        android:layout_height="4dp"
+        android:layout_marginTop="15dp"
+        android:background="@drawable/bg_ds_sheet_handle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Filled by mode; children are placed from the sheet top -->
+    <FrameLayout
+        android:id="@+id/content"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/btnAction"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="55dp"
+        android:fontFamily="@font/haskoy_semibold"
+        app:fontFamily="@font/haskoy_semibold"
+        android:gravity="center"
+        android:paddingHorizontal="24dp"
+        android:textColor="@color/ds_text_primary"
+        android:textSize="20sp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAction"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginBottom="19dp"
+        android:backgroundTint="@color/ds_button_secondary"
+        android:fontFamily="@font/haskoy_semibold"
+        app:fontFamily="@font/haskoy_semibold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:letterSpacing="0"
+        android:padding="0dp"
+        android:textAllCaps="false"
+        android:textColor="@color/ds_on_button_secondary_state"
+        android:textSize="14sp"
+        app:cornerRadius="24dp"
+        app:elevation="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_percent="0.8931" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

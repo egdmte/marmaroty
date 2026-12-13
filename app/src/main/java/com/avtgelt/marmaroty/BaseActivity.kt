@@ -12,11 +12,10 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.avtgelt.marmaroty.platform.Feedback
 import com.avtgelt.marmaroty.util.ShakeDetector
-import com.google.firebase.FirebaseApp
-import com.google.firebase.firestore.ktx.firestore
-import com.google.firebase.ktx.Firebase
 import java.util.Locale
+import com.avtgelt.marmaroty.ui.main.DsDialog
 
 open class BaseActivity : AppCompatActivity() {
 
@@ -35,13 +34,13 @@ open class BaseActivity : AppCompatActivity() {
         // Apply theme before super.onCreate()
         val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
 
-        // Apply Dark Mode
-        val isDarkMode = prefs.getBoolean("pref_dark_mode", false)
-        if (isDarkMode) {
-            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES)
-        } else {
-            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO)
-        }
+        // The app is dark-only now; light mode is no longer offered anywhere
+        // in Settings, so always force night mode regardless of the device's
+        // system setting. Without this, platform-native widgets (dropdown
+        // popups, etc.) resolve to their light-theme colors while our custom
+        // views stay hardcoded dark, since our own views don't reference
+        // day/night-aware theme attributes.
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES)
 
         val fontPref = prefs.getString("font_preference", "haskoy")
 
@@ -62,7 +61,9 @@ open class BaseActivity : AppCompatActivity() {
         super.onResume()
         // Re-enable if preference allows
         val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        isShakeEnabled = prefs.getBoolean("shake_feedback_enabled", true)
+        // Off unless turned on: Settings no longer has "Sallayarak Raporla" (user, 2026-10-29), and
+        // reports need the Firebase login the app doesn't create. The F-Droid build has no Firestore.
+        isShakeEnabled = Feedback.AVAILABLE && prefs.getBoolean("shake_feedback_enabled", false)
         if (isShakeEnabled) {
             shakeDetector?.start {
                 if (isShakeEnabled) {
@@ -148,18 +149,10 @@ open class BaseActivity : AppCompatActivity() {
         )
 
         try {
-            if (FirebaseApp.getApps(this).isEmpty()) {
-                Toast.makeText(this, R.string.msg_data_send_error, Toast.LENGTH_SHORT).show()
-                return
+            Feedback.send(this, feedback) { sent ->
+                if (sent) Toast.makeText(this, getString(R.string.feedback_thanks), Toast.LENGTH_SHORT).show()
+                else DsDialog.notice(this, R.string.msg_feedback_fail)
             }
-            Firebase.firestore.collection("feedback")
-                .add(feedback)
-                .addOnSuccessListener {
-                    Toast.makeText(this, getString(R.string.feedback_thanks), Toast.LENGTH_SHORT).show()
-                }
-                .addOnFailureListener {
-                    Toast.makeText(this, R.string.msg_feedback_fail, Toast.LENGTH_SHORT).show()
-                }
         } catch (e: Exception) {
             e.printStackTrace()
         }

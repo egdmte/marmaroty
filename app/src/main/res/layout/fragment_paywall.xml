@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Paywall (user's screenshot + colours, 2026-10-28), 393x852. Measured:
+      header.svg 393x183 at the top (scaled to the screen width),
+      title box 192 (= 9 under the header, SemiBold 20 white), body +35 (13sp #D9D9D9, 302dp max
+      keeps the line break; 18dp margins so the fine print gets its 324dp on a 360dp phone too), monthly card 372 (= body top +145), yearly card 432; cards 52dp,
+      30dp from the edges, 10dp corners; pill 140x22 13dp above the monthly card, 7dp in;
+      fine print box 495 (11.5sp #8D70A5, 324dp), restore link 16dp above the button (13sp #C6A4FF),
+      button 720-767 #5D26C1 (16dp above the nav bar = 5 above the nav host).
+    The top part scrolls on short screens; the restore link and button stay at the bottom.
+    Fonts: BOTH android:fontFamily and app:fontFamily.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ds_background">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:overScrollMode="never"
+        app:layout_constraintBottom_toTopOf="@id/tvRestore"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="16dp">
+
+            <ImageView
+                android:id="@+id/ivHeader"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:src="@drawable/illust_paywall_header"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:fontFamily="@font/haskoy_semibold"
+                app:fontFamily="@font/haskoy_semibold"
+                android:gravity="center"
+                android:paddingHorizontal="24dp"
+                android:text="@string/plus_title"
+                android:textColor="@color/ds_text_primary"
+                android:textSize="20sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivHeader" />
+
+            <TextView
+                android:id="@+id/tvBody"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="18dp"
+                android:layout_marginTop="35dp"
+                android:fontFamily="@font/haskoy_regular"
+                app:fontFamily="@font/haskoy_regular"
+                android:gravity="center"
+                android:text="@string/plus_body"
+                android:textColor="@color/ds_plus_body"
+                android:textSize="13sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/tvTitle"
+                app:layout_constraintWidth_max="302dp" />
+
+            <LinearLayout
+                android:id="@+id/cardMonthly"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginHorizontal="30dp"
+                android:layout_marginTop="145dp"
+                android:background="@drawable/bg_plus_card"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="15dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/tvBody">
+
+                <TextView
+                    android:id="@+id/tvMonthlyLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/haskoy_regular"
+                    app:fontFamily="@font/haskoy_regular"
+                    android:text="@string/plus_monthly"
+                    android:textColor="@color/ds_plus_text"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvMonthlyPrice"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/haskoy_semibold"
+                    app:fontFamily="@font/haskoy_semibold"
+                    android:gravity="end"
+                    android:maxLines="1"
+                    android:text="@string/subscription_price_loading"
+                    android:textColor="@color/ds_text_primary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Drawn after the card so it sits on its top edge -->
+            <TextView
+                android:id="@+id/tvPill"
+                android:layout_width="wrap_content"
+                android:layout_height="22dp"
+                android:layout_marginStart="7dp"
+                android:translationY="-13dp"
+                android:background="@drawable/bg_plus_pill"
+                android:fontFamily="@font/haskoy_semibold"
+                app:fontFamily="@font/haskoy_semibold"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:paddingHorizontal="10dp"
+                android:text="@string/plus_new_user"
+                android:textColor="@color/ds_text_primary"
+                android:textSize="13sp"
+                android:visibility="gone"
+                app:layout_constraintStart_toStartOf="@id/cardMonthly"
+                app:layout_constraintTop_toTopOf="@id/cardMonthly" />
+
+            <LinearLayout
+                android:id="@+id/cardYearly"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginHorizontal="30dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_plus_card"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="15dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/cardMonthly">
+
+                <TextView
+                    android:id="@+id/tvYearlyLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/haskoy_regular"
+                    app:fontFamily="@font/haskoy_regular"
+                    android:text="@string/plus_yearly"
+                    android:textColor="@color/ds_plus_text"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvYearlyPrice"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/haskoy_semibold"
+                    app:fontFamily="@font/haskoy_semibold"
+                    android:gravity="end"
+                    android:maxLines="1"
+                    android:text="@string/subscription_price_loading"
+                    android:textColor="@color/ds_text_primary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvFine"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="18dp"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/haskoy_regular"
+                app:fontFamily="@font/haskoy_regular"
+                android:gravity="center"
+                android:textColor="@color/ds_plus_fine"
+                android:textColorLink="@color/ds_plus_fine"
+                android:textSize="11.5sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/cardYearly"
+                app:layout_constraintWidth_max="324dp" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <TextView
+        android:id="@+id/tvRestore"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="14dp"
+        android:fontFamily="@font/haskoy_medium"
+        app:fontFamily="@font/haskoy_medium"
+        android:gravity="center"
+        android:padding="2dp"
+        android:text="@string/plus_restore"
+        android:textColor="@color/ds_plus_text"
+        android:textSize="13sp"
+        app:layout_constraintBottom_toTopOf="@id/btnBuy"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnBuy"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginBottom="5dp"
+        android:backgroundTint="@color/ds_plus_button"
+        android:fontFamily="@font/haskoy_semibold"
+        app:fontFamily="@font/haskoy_semibold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:letterSpacing="0"
+        android:padding="0dp"
+        android:text="@string/plus_buy"
+        android:textAllCaps="false"
+        android:textColor="@color/ds_text_primary"
+        android:textSize="14sp"
+        app:cornerRadius="24dp"
+        app:elevation="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_percent="0.8931" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Station sheet slide-in. CSS cubic-bezier(.12, .84, .36, 1.03) (user spec);
+     y2 > 1 gives a tiny overshoot (about 0.3% of the distance). -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.12"
+    android:controlY1="0.84"
+    android:controlX2="0.36"
+    android:controlY2="1.03" />

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The release build shrinks resources. The station chimes are only looked up by name at run time
+     (VoiceManager: "sfx_station_chime_$order"), so keep them explicitly instead of relying on the
+     shrinker's guess. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/sfx_station_chime_*" />

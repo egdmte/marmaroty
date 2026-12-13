@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Figma "Best Designs" 475:89 (introduction2), 393x852 frame.
+    Fonts: set BOTH android:fontFamily and app:fontFamily. The theme sets app:fontFamily
+    to the Haskoy family (Regular), which overrides a TextView's android:fontFamily,
+    while MaterialButton only honours android:fontFamily.
+    Same rules as fragment_intro_welcome.xml: title top is a percentage of the screen
+    height, text blocks keep their Figma width as a max, buttons are 351/393 wide.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ds_background">
+
+    <!-- Figma Ellipse 2 (475:287) at -50,594: same glow asset as the welcome page.
+         Its top is 258dp above the bottom edge (852 - 594). -->
+    <ImageView
+        android:id="@+id/glowBottom"
+        android:layout_width="526dp"
+        android:layout_height="515dp"
+        android:layout_gravity="bottom|start"
+        android:alpha="0.2"
+        android:importantForAccessibility="no"
+        android:src="@drawable/bg_intro_glow"
+        android:translationX="-50dp"
+        android:translationY="257dp" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guideTitleTop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent="0.1362" />
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/haskoy_semibold"
+            app:fontFamily="@font/haskoy_semibold"
+            android:gravity="center"
+            android:text="@string/intro_sync_title"
+            android:textColor="@color/ds_text_primary"
+            android:textSize="20sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/guideTitleTop" />
+
+        <!-- Replaces Figma's "syncanimation" group (617:63): 252x195 at 71,192, i.e. 76dp
+             below the title top. The video is 504x390, exactly 2x that box. Decorative:
+             the body text below says the same thing. -->
+        <androidx.media3.ui.PlayerView
+            android:id="@+id/syncVideo"
+            android:layout_width="252dp"
+            android:layout_height="195dp"
+            android:layout_marginTop="76dp"
+            android:background="@color/ds_background"
+            android:importantForAccessibility="noHideDescendants"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tvTitle"
+            app:resize_mode="fit"
+            app:shutter_background_color="@color/ds_background"
+            app:surface_type="texture_view"
+            app:use_controller="false" />
+
+        <!-- Figma: text top at 467, 79.5dp below the animation's bottom edge (387.5) -->
+        <TextView
+            android:id="@+id/tvBody"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="18dp"
+            android:layout_marginTop="80dp"
+            android:fontFamily="@font/haskoy_regular"
+            app:fontFamily="@font/haskoy_regular"
+            android:gravity="center"
+            android:text="@string/intro_sync_body"
+            android:textColor="@color/ds_text_body"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/syncVideo"
+            app:layout_constraintWidth_max="324dp" />
+
+        <!-- Figma: 350dp wide, top 667; its 2 lines end ~19dp above "Sonra" (715) -->
+        <TextView
+            android:id="@+id/tvNote"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="18dp"
+            android:layout_marginBottom="19dp"
+            android:fontFamily="@font/haskoy_regular"
+            app:fontFamily="@font/haskoy_regular"
+            android:gravity="center"
+            android:text="@string/intro_sync_note"
+            android:textColor="@color/ds_text_tertiary"
+            android:textSize="12sp"
+            app:layout_constraintBottom_toTopOf="@id/btnLater"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintWidth_max="350dp" />
+
+        <!-- Figma: 10dp above "Devam et" (715 + 48 = 763, next button at 773) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLater"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginBottom="10dp"
+            android:backgroundTint="@color/ds_button_secondary"
+            android:fontFamily="@font/haskoy_semibold"
+            app:fontFamily="@font/haskoy_semibold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0"
+            android:padding="0dp"
+            android:text="@string/intro_sync_later"
+            android:textAllCaps="false"
+            android:textColor="@color/ds_on_button_secondary"
+            android:textSize="14sp"
+            app:cornerRadius="24dp"
+            app:elevation="0dp"
+            app:layout_constraintBottom_toTopOf="@id/btnContinue"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintWidth_percent="0.8931" />
+
+        <!-- Bottom margin is set from the navigation bar inset (at least 31dp, as in Figma) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnContinue"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginBottom="31dp"
+            android:backgroundTint="@color/ds_button_primary"
+            android:fontFamily="@font/haskoy_semibold"
+            app:fontFamily="@font/haskoy_semibold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0"
+            android:padding="0dp"
+            android:text="@string/intro_sync_continue"
+            android:textAllCaps="false"
+            android:textColor="@color/ds_on_button_primary"
+            android:textSize="14sp"
+            app:cornerRadius="24dp"
+            app:elevation="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintWidth_percent="0.8931" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

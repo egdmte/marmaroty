@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Line chips in the station sheet (Figma 627:62/65/68): white when selected, #2F2F2F otherwise -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ds_button_primary" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ds_chip" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+</selector>

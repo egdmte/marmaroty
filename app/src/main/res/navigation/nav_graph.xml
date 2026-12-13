@@ -9,15 +9,30 @@
         android:name="com.avtgelt.marmaroty.ui.main.MainFragment"
         android:label="Ana Sayfa" />
 
+    <!-- "Nereye?" (Figma selectiona), part of the home tab -->
     <fragment
-        android:id="@+id/toolsFragment"
-        android:name="com.avtgelt.marmaroty.ui.tools.ToolsFragment"
-        android:label="Araçlar" />
+        android:id="@+id/journeyPlanFragment"
+        android:name="com.avtgelt.marmaroty.ui.journey.JourneyPlanFragment"
+        android:label="Nereye?" />
 
+    <!-- Automations tab (first nav tab). Name page while there are no automations.
+         The Tools tab and Games were dropped for v4 (user decision 2026-10-29). -->
     <fragment
-        android:id="@+id/gamesHubFragment"
-        android:name="com.avtgelt.marmaroty.ui.game.GamesHubFragment"
-        android:label="Oyunlar" />
+        android:id="@+id/automationNameFragment"
+        android:name="com.avtgelt.marmaroty.ui.automation.AutomationNameFragment"
+        android:label="Otomasyonlar" />
+
+    <!-- Plus paywall, inside the Automations tab (opened from the list's upsell) -->
+    <fragment
+        android:id="@+id/paywallFragment"
+        android:name="com.avtgelt.marmaroty.ui.plus.PaywallFragment"
+        android:label="Plus" />
+
+    <!-- Automations tab with saved automations -->
+    <fragment
+        android:id="@+id/automationListFragment"
+        android:name="com.avtgelt.marmaroty.ui.automation.AutomationListFragment"
+        android:label="Otomasyonlarınız" />
 
     <fragment
         android:id="@+id/profileFragment"
@@ -69,6 +84,15 @@
         android:label="Medikal Bilgiler" >
         <action
             android:id="@+id/action_emergencyMedicalInfoFragment_to_emergencyCompleteFragment"
+            app:destination="@id/emergencyNotificationSettingsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/emergencyNotificationSettingsFragment"
+        android:name="com.avtgelt.marmaroty.ui.emergency.EmergencyNotificationSettingsFragment"
+        android:label="Bildirim Ayarlari" >
+        <action
+            android:id="@+id/action_emergencyNotificationSettings_to_complete"
             app:destination="@id/emergencyCompleteFragment" />
     </fragment>
 

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A step in the automation editor (user's screenshot: "Şu istasyonda / İstasyon seçilmedi!").
+    Same build as item_station_row: 52dp circle, text 15dp to its right (title Medium 15,
+    subtitle 13). A step whose setting is still empty is red: circle #AE0000, title #EE0000,
+    subtitle #EF3838, ▼ #DD0000 (12x9, 30dp from the screen edge). Colours set in code.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="52dp"
+    android:background="?attr/selectableItemBackground">
+
+    <FrameLayout
+        android:id="@+id/circle"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:background="@drawable/bg_ds_circle"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/ivIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="15dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginEnd="8dp"
+        android:ellipsize="end"
+        android:fontFamily="@font/haskoy_medium"
+        app:fontFamily="@font/haskoy_medium"
+        android:maxLines="2"
+        android:textColor="@color/ds_text_body"
+        android:textSize="15sp"
+        app:layout_constraintEnd_toStartOf="@id/ivArrow"
+        app:layout_constraintStart_toEndOf="@id/circle"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvSubtitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:ellipsize="end"
+        android:fontFamily="@font/haskoy_regular"
+        app:fontFamily="@font/haskoy_regular"
+        android:maxLines="2"
+        android:paddingBottom="4dp"
+        android:textColor="@color/ds_text_hint"
+        android:textSize="13sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/tvTitle"
+        app:layout_constraintStart_toStartOf="@id/tvTitle"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle"
+        app:layout_constraintVertical_bias="0" />
+
+    <!-- Only on steps with a setting -->
+    <ImageView
+        android:id="@+id/ivArrow"
+        android:layout_width="12dp"
+        android:layout_height="9dp"
+        android:layout_marginEnd="9dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_triangle_down"
+        app:layout_constraintBottom_toBottomOf="@id/circle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/circle" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

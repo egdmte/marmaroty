@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Category chips in the automation step sheet: #D9D9D9 when selected (the station sheet uses white), #2F2F2F otherwise -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ds_block_chip_selected" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ds_chip" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+</selector>

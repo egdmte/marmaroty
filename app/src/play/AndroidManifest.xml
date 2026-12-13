@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play build only: Firebase and Google Play services (merged into src/main/AndroidManifest.xml) -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="com.android.vending.BILLING" />
+
+    <application>
+
+        <!-- Disable Firebase Crashlytics auto-initialization -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
+
+        <!-- Firebase Analytics waits for consent too (DataSharing turns it on; it used to collect
+             from the first launch, with no switch) -->
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+
+        <!-- Disable Firebase Performance auto-initialization -->
+        <meta-data
+            android:name="firebase_performance_collection_enabled"
+            android:value="false" />
+
+        <service
+            android:name=".service.MyFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Not exported: Play services delivers geofence events through our own
+             explicit PendingIntent, which works fine without exporting. Exported,
+             any app could forge an arrival and fire the alarm. -->
+        <receiver
+            android:name=".service.GeofenceBroadcastReceiver"
+            android:enabled="true"
+            android:exported="false" />
+    </application>
+</manifest>

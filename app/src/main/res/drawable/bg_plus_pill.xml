@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Yeni kullanıcı fırsatı!" pill on the monthly plan card -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/ds_plus_pill" />
+    <corners android:radius="999dp" />
+</shape>

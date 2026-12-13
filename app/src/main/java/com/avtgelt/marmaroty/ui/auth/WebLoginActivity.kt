@@ -11,11 +11,18 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ImageView
 import android.widget.ProgressBar
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.data.AvarIdRepository
+import com.avtgelt.marmaroty.data.EmergencyContactRepository
+import com.avtgelt.marmaroty.platform.Push
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 /**
@@ -55,7 +62,7 @@ class WebLoginActivity : AppCompatActivity() {
     private val avarIdRepo by lazy { AvarIdRepository(applicationContext) }
 
     companion object {
-        private const val LOGIN_URL = "https://avartech.net/marmarotay/panel/giris.html?mobile=1"
+        private const val LOGIN_URL = "https://avartech.net/marmarotay/giris.html?mobile=1"
         /**
          * Speficy which linkt to allow to launch Webview instead of Chrome.
          * Launching Chrome disconnects Marmarotay, we want the login page
@@ -70,6 +77,15 @@ class WebLoginActivity : AppCompatActivity() {
         @JavascriptInterface
         fun onLoginSuccess(token: String?, refreshToken: String?, userJsonStr: String?) {
             runOnUiThread {
+                // addJavascriptInterface exposes this bridge to whatever page/frame
+                // is loaded, so only accept a session while the top-level page is
+                // still our https login site. (An iframe on that page could still
+                // reach it - the full fix is WebViewCompat.addWebMessageListener
+                // with an origin allow-list, which needs the web page to switch to
+                // postMessage. See PROJECT_LOG.md.)
+                if (!isTrustedUrl(webView?.url)) {
+                    return@runOnUiThread
+                }
                 if (token.isNullOrBlank() || userJsonStr.isNullOrBlank()) {
                     setResult(Activity.RESULT_CANCELED)
                     finish()
@@ -85,18 +101,33 @@ class WebLoginActivity : AppCompatActivity() {
                 }
 
                 avarIdRepo.saveSession(token, refreshToken, userJson)
+                // Emergency alerts reach this phone only once its push token is on the account
+                // (onNewToken only runs when Firebase issues a new token, not on login)
+                val appContext = applicationContext
+                CoroutineScope(Dispatchers.IO).launch {
+                    Push.token()?.let { EmergencyContactRepository(appContext).registerPushToken(it) }
+                }
                 setResult(Activity.RESULT_OK)
                 finish()
             }
         }
     }
 
+    private var webView: WebView? = null
+
+    private fun isTrustedUrl(url: String?): Boolean {
+        val uri = url?.let { Uri.parse(it) } ?: return false
+        return uri.scheme == "https" && TRUSTED_HOSTS.contains(uri.host)
+    }
+
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_web_login)
+        applyTopSystemBarPadding()
 
         val webView = findViewById<WebView>(R.id.webLoginView)
+        this.webView = webView
         val progressBar = findViewById<ProgressBar>(R.id.webLoginProgress)
         val backButton = findViewById<ImageView>(R.id.btnWebLoginBack)
 
@@ -113,13 +144,21 @@ class WebLoginActivity : AppCompatActivity() {
          */
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
+        // The login page never needs local files/content providers or plain-http subresources
+        webView.settings.allowFileAccess = false
+        webView.settings.allowContentAccess = false
+        webView.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
         webView.addJavascriptInterface(AndroidAuthBridge(), "AndroidAuth")
 
+        // The app itself is forced into dark mode everywhere, but this WebView
+        // loads our own website (avartech.net) which is a light-mode design -
+        // explicitly opt this WebView OUT of forced/algorithmic dark so it
+        // doesn't get its colors auto-inverted and broken.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-            WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, true)
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, false)
         } else if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
             @Suppress("DEPRECATION")
-            WebSettingsCompat.setForceDark(webView.settings, WebSettingsCompat.FORCE_DARK_ON)
+            WebSettingsCompat.setForceDark(webView.settings, WebSettingsCompat.FORCE_DARK_OFF)
         }
 
         webView.webViewClient = object : WebViewClient() {
@@ -129,7 +168,10 @@ class WebLoginActivity : AppCompatActivity() {
                  * Checks if this is a trusted link.
                  * If not, launch Chrome to cut app connection.
                  */
-                if (!TRUSTED_HOSTS.contains(uri.host)) {
+                // Plain http to our own host is treated as untrusted too: on an
+                // unencrypted page anyone on the network could inject script that
+                // reaches the AndroidAuth bridge.
+                if (!isTrustedUrl(uri.toString())) {
                     try {
                         startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri))
                     } catch (e: Exception) {
@@ -150,14 +192,16 @@ class WebLoginActivity : AppCompatActivity() {
         }
 
         webView.loadUrl(LOGIN_URL)
-    }
 
-    override fun onBackPressed() {
-        val webView = findViewById<WebView>(R.id.webLoginView)
-        if (webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            super.onBackPressed()
+        // Back goes back inside the login page first. A callback, not onBackPressed(): with
+        // targetSdk 36 (predictive back) onBackPressed() is no longer called.
+        onBackPressedDispatcher.addCallback(this) {
+            if (webView.canGoBack()) {
+                webView.goBack()
+            } else {
+                isEnabled = false
+                onBackPressedDispatcher.onBackPressed()
+            }
         }
     }
 }

@@ -1,64 +1,112 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Arrival alarm, 2026-11-10 build (my proposal, approved by the user: slide to stop).
+    Bottom up: the slide control, then the three text lines with the station name as the
+    biggest thing on screen; the rings take whatever height is left under the route line.
+    Fonts: BOTH android:fontFamily and app:fontFamily.
+-->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#030303">
+    android:background="@color/ds_background">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <!-- "Bostancı → Yenikapı", from the running trip; hidden when it is not known -->
+    <TextView
+        android:id="@+id/tvAlarmRoute"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/btnStopAlarm">
-
-        <ImageView
-            android:layout_width="120dp"
-            android:layout_height="120dp"
-            android:src="@drawable/ic_train"
-            app:tint="#F44336"
-            android:layout_marginBottom="32dp" />
-
-        <TextView
-            android:id="@+id/tvAlarmTitle"
-            android:fontFamily="@font/haskoy_bold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/alarm_target_reached"
-            android:textColor="#FFFFFF"
-            android:textSize="32sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:layout_marginHorizontal="24dp" />
-
-        <TextView
-            android:id="@+id/tvStationName"
-            android:fontFamily="@font/haskoy"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/default_last_station"
-            android:textColor="#80FFFFFF"
-            android:textSize="20sp"
-            android:gravity="center"
-            android:layout_marginHorizontal="24dp" />
-
-    </LinearLayout>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnStopAlarm"
-        android:fontFamily="@font/haskoy_bold"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
         android:layout_marginHorizontal="24dp"
-        android:layout_marginBottom="48dp"
-        android:backgroundTint="#FFFFFF"
-        android:text="@string/alarm_btn_stop"
-        android:textColor="#000000"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        app:cornerRadius="32dp"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        android:layout_marginTop="16dp"
+        android:ellipsize="end"
+        android:fontFamily="@font/haskoy_regular"
+        app:fontFamily="@font/haskoy_regular"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/ds_text_body"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <com.avtgelt.marmaroty.ui.alarm.ArrivalRingsView
+        android:id="@+id/alarmRings"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="40dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toTopOf="@id/tvAlarmTitle"
+        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHeight_max="280dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvAlarmRoute"
+        app:layout_constraintWidth_max="280dp" />
+
+    <TextView
+        android:id="@+id/tvAlarmTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="4dp"
+        android:fontFamily="@font/haskoy_medium"
+        app:fontFamily="@font/haskoy_medium"
+        android:gravity="center"
+        android:text="@string/alarm_get_ready"
+        android:textColor="@color/ds_text_secondary"
+        android:textSize="15sp"
+        app:layout_constraintBottom_toTopOf="@id/tvStationName"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- One line, shrinking for long names (Ayrılık Çeşmesi, Söğütlüçeşme) -->
+    <TextView
+        android:id="@+id/tvStationName"
+        android:layout_width="0dp"
+        android:layout_height="72dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="4dp"
+        android:accessibilityLiveRegion="assertive"
+        android:fontFamily="@font/haskoy_bold"
+        app:fontFamily="@font/haskoy_bold"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="@string/default_last_station"
+        android:textColor="@color/ds_text_primary"
+        android:textSize="56sp"
+        app:autoSizeMaxTextSize="56sp"
+        app:autoSizeMinTextSize="26sp"
+        app:autoSizeTextType="uniform"
+        app:layout_constraintBottom_toTopOf="@id/tvAlarmHint"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/tvAlarmHint"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="44dp"
+        android:fontFamily="@font/haskoy_medium"
+        app:fontFamily="@font/haskoy_medium"
+        android:gravity="center"
+        android:text="@string/alarm_approaching"
+        android:textColor="@color/ds_text_secondary"
+        android:textSize="15sp"
+        app:layout_constraintBottom_toTopOf="@id/slideStop"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <com.avtgelt.marmaroty.ui.alarm.SlideToStopView
+        android:id="@+id/slideStop"
+        android:layout_width="0dp"
+        android:layout_height="76dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="32dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

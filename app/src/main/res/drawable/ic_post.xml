@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: action İnternet hizmetine istek yolla -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="25dp" android:height="24dp"
+    android:viewportWidth="25" android:viewportHeight="24">
+    <path
+        android:pathData="M3.07875 22.7066V22.7211M7.65 22.75C7.65 20.192 5.59049 18.1182 3.05 18.1182M12.25 22.75C12.25 17.6339 8.13098 13.4865 3.05 13.4865M22.0249 3.64403L22.0357 13.527C22.0357 17.8938 22.0357 20.0772 20.6884 21.4339C19.7589 22.3697 18.4388 22.6599 16.2857 22.75M23.75 9.43453L14.2834 1.4913C13.7126 1.01232 12.993 0.75 12.25 0.75C11.507 0.75 10.7874 1.01231 10.2166 1.4913L0.75 9.43453M3.1075 22.7211C3.1075 22.7051 3.09463 22.6921 3.07875 22.6921C3.06287 22.6921 3.05 22.7051 3.05 22.7211C3.05 22.737 3.06287 22.75 3.07875 22.75C3.09463 22.75 3.1075 22.737 3.1075 22.7211Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

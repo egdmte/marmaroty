@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: automation editor: İlk adımı ekle / Sıradaki bağlaç -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="17dp" android:height="17dp"
+    android:viewportWidth="17" android:viewportHeight="17">
+    <path
+        android:pathData="M8.41667 0.5C12.7889 0.5 16.3333 4.04441 16.3333 8.41665C16.3333 12.7889 12.7889 16.3333 8.41667 16.3333C4.04441 16.3333 0.5 12.7889 0.5 8.41665M5.96962 0.885439C5.17083 1.1448 4.42774 1.52771 3.76288 2.01162M2.01163 3.76285C1.52763 4.42784 1.14467 5.17109 0.885304 5.97004M8.41667 5.25V8.41665M8.41667 8.41665V11.5833M8.41667 8.41665H11.5833M8.41667 8.41665H5.25"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Yedeklemek için Marmarotay+'a geç" (Figma 571:2178): pink pill, lighter in the middle -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="0"
+        android:startColor="@color/ds_upsell_edge"
+        android:centerColor="@color/ds_upsell_center"
+        android:endColor="@color/ds_upsell_edge" />
+    <corners android:radius="24dp" />
+</shape>

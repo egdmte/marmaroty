@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Station sheet: YHT rows (Figma 627:61), from Downloads/MainScreen/ic_fasttrain.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="17dp" android:height="24dp"
+    android:viewportWidth="17" android:viewportHeight="24">
+    <path android:pathData="M1.61519 10.9763L2.71989 5.26865C3.00035 3.81962 3.14058 3.09511 3.46501 2.52407C3.95031 1.66988 4.733 1.02416 5.66384 0.710011C6.28613 0.5 7.02409 0.5 8.5 0.5C9.97591 0.5 10.7139 0.5 11.3362 0.710011C12.267 1.02416 13.0497 1.66988 13.535 2.52407C13.8594 3.09511 13.9996 3.81961 14.2801 5.26862L14.2801 5.26864L15.3848 10.9763C16.022 14.2682 16.3405 15.9142 15.7136 17.1413C15.4487 17.6598 15.0738 18.1142 14.6151 18.4728C13.5295 19.3214 11.853 19.3214 8.5 19.3214C5.14698 19.3214 3.47047 19.3214 2.38487 18.4728C1.92617 18.1142 1.55128 17.6598 1.28638 17.1413C0.659465 15.9142 0.978039 14.2682 1.61519 10.9763Z"
+        android:strokeColor="#FFFFFF" android:strokeWidth="1" />
+    <path android:pathData="M1.21423 10.8214C5.87709 12.7643 11.1228 12.7643 15.7857 10.8214"
+        android:strokeColor="#FFFFFF" android:strokeWidth="1" />
+    <path android:pathData="M1.21423 15.6786H4.85709"
+        android:strokeColor="#FFFFFF" android:strokeWidth="1" android:strokeLineCap="round" />
+    <path android:pathData="M1.21423 22.9642L3.6428 19.3214"
+        android:strokeColor="#FFFFFF" android:strokeWidth="1" android:strokeLineCap="round" />
+    <path android:pathData="M15.7858 22.9642L13.3572 19.3214"
+        android:strokeColor="#FFFFFF" android:strokeWidth="1" android:strokeLineCap="round" />
+    <path android:pathData="M12.1428 15.6786H15.7857"
+        android:strokeColor="#FFFFFF" android:strokeWidth="1" android:strokeLineCap="round" />
+    <path android:pathData="M3.64282 4.75H13.3571"
+        android:strokeColor="#FFFFFF" android:strokeWidth="1" android:strokeLineCap="round" />
+</vector>

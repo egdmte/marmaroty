@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: action Takvim olayını düzenle -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp" android:height="26dp"
+    android:viewportWidth="26" android:viewportHeight="26">
+    <path
+        android:pathData="M17.3332 2.16663V6.49996M8.6665 2.16663V6.49996"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M14.0833 4.33337H11.9167C7.83116 4.33337 5.78841 4.33337 4.5192 5.60257C3.25 6.87179 3.25 8.91453 3.25 13V15.1667C3.25 19.2522 3.25 21.295 4.5192 22.5641C5.78841 23.8334 7.83116 23.8334 11.9167 23.8334H14.0833C18.1688 23.8334 20.2116 23.8334 21.4808 22.5641C22.75 21.295 22.75 19.2522 22.75 15.1667V13C22.75 8.91453 22.75 6.87179 21.4808 5.60257C20.2116 4.33337 18.1688 4.33337 14.0833 4.33337Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M3.25 10.8334H22.75"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M13.1361 15.1667H13.0007M13.1361 19.5H13.0007M8.26025 15.1667H8.12484M8.26025 19.5H8.12484M18.0103 15.1667H17.8748M13.2715 15.1667C13.2715 15.3163 13.1503 15.4375 13.0007 15.4375C12.8512 15.4375 12.7299 15.3163 12.7299 15.1667C12.7299 15.0171 12.8512 14.8959 13.0007 14.8959C13.1503 14.8959 13.2715 15.0171 13.2715 15.1667ZM13.2715 19.5C13.2715 19.6496 13.1503 19.7709 13.0007 19.7709C12.8512 19.7709 12.7299 19.6496 12.7299 19.5C12.7299 19.3504 12.8512 19.2292 13.0007 19.2292C13.1503 19.2292 13.2715 19.3504 13.2715 19.5ZM8.39567 15.1667C8.39567 15.3163 8.27441 15.4375 8.12484 15.4375C7.97526 15.4375 7.854 15.3163 7.854 15.1667C7.854 15.0171 7.97526 14.8959 8.12484 14.8959C8.27441 14.8959 8.39567 15.0171 8.39567 15.1667ZM8.39567 19.5C8.39567 19.6496 8.27441 19.7709 8.12484 19.7709C7.97526 19.7709 7.854 19.6496 7.854 19.5C7.854 19.3504 7.97526 19.2292 8.12484 19.2292C8.27441 19.2292 8.39567 19.3504 8.39567 19.5ZM18.1457 15.1667C18.1457 15.3163 18.0244 15.4375 17.8748 15.4375C17.7252 15.4375 17.604 15.3163 17.604 15.1667C17.604 15.0171 17.7252 14.8959 17.8748 14.8959C18.0244 14.8959 18.1457 15.0171 18.1457 15.1667Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

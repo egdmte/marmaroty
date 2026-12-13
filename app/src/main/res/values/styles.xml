@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="TopRoundedCard" parent="">
+        <item name="cornerSizeTopLeft">30dp</item>
+        <item name="cornerSizeTopRight">30dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <!-- Line chips in the station sheet (Figma 627:62/65/68): 30dp pill, 15sp, ~16dp side
+         padding. StationPickerSheet switches the selected chip to SemiBold. -->
+    <style name="Widget.Marmaroty.LineChip" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">30dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_ds_line_chip</item>
+        <item name="android:textColor">@color/ds_line_chip_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/haskoy_regular</item>
+        <item name="fontFamily">@font/haskoy_regular</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- Category chips in the automation step sheet: 32dp tall, 8dp apart, #D9D9D9 when selected -->
+    <style name="Widget.Marmaroty.BlockChip" parent="Widget.Marmaroty.LineChip">
+        <item name="android:layout_height">32dp</item>
+        <item name="android:background">@drawable/bg_ds_block_chip</item>
+    </style>
+
+    <!-- No window animation: StationPickerSheet slides its own sheet in and out with the
+         user's curves (interpolator/ds_sheet_in, ds_sheet_out). -->
+    <style name="Animation.Marmaroty.None" parent="">
+        <item name="android:windowEnterAnimation">@null</item>
+        <item name="android:windowExitAnimation">@null</item>
+    </style>
+
+    <!-- Screens that open as their own window (Settings, the editor, account pages, ...) slide
+         like the tabs: page-slide curve, 0.45s. The trip panel rises like a sheet instead
+         (JourneyTrackingActivity sets ds_trip_enter / ds_trip_exit itself). -->
+    <style name="Animation.Marmaroty.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/ds_page_enter_from_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/ds_page_exit_to_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/ds_page_enter_from_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/ds_page_exit_to_right</item>
+    </style>
+
+    <!-- Settings (redesign): section label, card, footer line -->
+    <style name="Widget.Marmaroty.SettingsSection" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ds_settings_section</item>
+        <item name="android:fontFamily">@font/haskoy_regular</item>
+        <item name="fontFamily">@font/haskoy_regular</item>
+    </style>
+
+    <style name="Widget.Marmaroty.SettingsCard" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:background">@drawable/bg_ds_settings_card</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="Widget.Marmaroty.SettingsFooter" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/ds_settings_section</item>
+        <item name="android:fontFamily">@font/haskoy_regular</item>
+        <item name="fontFamily">@font/haskoy_regular</item>
+    </style>
+</resources>

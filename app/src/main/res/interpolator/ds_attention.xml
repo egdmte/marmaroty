@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Attention (0.4s): the trip panel's wrong-direction state and its red pulse (1s rest, loops).
+     CSS cubic-bezier(0.41, -0.48, 0, 1.35) (user spec, 2026-10-29). -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.41"
+    android:controlY1="-0.48"
+    android:controlX2="0"
+    android:controlY2="1.35" />

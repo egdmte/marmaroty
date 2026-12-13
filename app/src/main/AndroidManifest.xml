@@ -5,7 +5,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -24,9 +23,11 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <uses-permission android:name="android.permission.SEND_SMS" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -37,16 +38,6 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Marmaroty.NoActionBar">
-
-        <!-- Disable Firebase Crashlytics auto-initialization -->
-        <meta-data
-            android:name="firebase_crashlytics_collection_enabled"
-            android:value="false" />
-
-        <!-- Disable Firebase Performance auto-initialization -->
-        <meta-data
-            android:name="firebase_performance_collection_enabled"
-            android:value="false" />
 
         <activity
             android:name=".ui.main.MainActivity"
@@ -74,20 +65,6 @@
 
        
 
-        <activity
-            android:name=".ui.main.PrivacyVaultSetupActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
-            android:name=".ui.main.AnalyticsConsentActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
-            android:name=".ui.journey.CreateJourneyActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 
         <activity
             android:name=".ui.journey.JourneyTrackingActivity"
@@ -128,17 +105,7 @@
             android:theme="@style/Theme.Marmaroty.NoActionBar" />
 
         <activity
-            android:name=".ui.game.QuizActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
-            android:name=".ui.game.MemoryGameActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
-            android:name=".ui.game.DailyChallengeActivity"
+            android:name=".ui.automation.AutomationEditorActivity"
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 
@@ -153,19 +120,9 @@
             android:theme="@style/Theme.Marmaroty.NoActionBar"/>
 
         <activity
-            android:name=".ui.tools.FareUsageActivity"
+            android:name=".ui.plus.PaywallActivity"
             android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
-            android:name=".ui.settings.SyncConflictActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
-            android:name=".ui.settings.SubscriptionActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
+            android:theme="@style/Theme.Marmaroty.NoActionBar" />
 
         <activity android:name=".ui.onboarding.RequestPermissionActivity"
             android:exported="false"
@@ -178,18 +135,8 @@
             android:showWhenLocked="true"
             android:turnScreenOn="true"/>
 
-        <activity android:name=".ui.onboarding.WelcomeActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"
-            />
-
         <activity
-            android:name=".ui.settings.ChatSyncActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Marmaroty.NoActionBar"/>
-
-        <activity
-            android:name=".ui.settings.ChatManagementActivity"
+            android:name=".ui.onboarding.IntroActivity"
             android:exported="false"
             android:theme="@style/Theme.Marmaroty.NoActionBar" />
 
@@ -199,7 +146,10 @@
             android:launchMode="singleInstance"
             android:theme="@style/Theme.Marmaroty.NoActionBar" />
 
-
+        <activity
+            android:name=".ui.family.FamilyActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Marmaroty.NoActionBar" />
 
         <service
             android:name=".service.JourneyService"
@@ -207,18 +157,10 @@
             android:exported="false"
             android:foregroundServiceType="location" />
 
-        <service
-            android:name=".service.MyFirebaseMessagingService"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
-
+        <!-- An automation's timer running out; only our own AlarmManager intent reaches it -->
         <receiver
-            android:name=".service.GeofenceBroadcastReceiver"
-            android:enabled="true"
-            android:exported="true" />
+            android:name=".service.AutomationTimerReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".widget.JourneyWidget"

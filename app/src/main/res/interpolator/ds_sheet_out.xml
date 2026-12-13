@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Station sheet slide-out. CSS cubic-bezier(.36, -0.01, 0, 1) (user spec). -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.36"
+    android:controlY1="-0.01"
+    android:controlX2="0"
+    android:controlY2="1" />

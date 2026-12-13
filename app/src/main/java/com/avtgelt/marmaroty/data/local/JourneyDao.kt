@@ -27,4 +27,11 @@ interface JourneyDao {
 
     @Query("DELETE FROM journey_logs")
     suspend fun clearAll()
+
+    /** Device sync (CloudSync): a trip is identified by its start and end time. */
+    @Query("SELECT COUNT(*) FROM journey_logs WHERE startTime = :startTime AND endTime = :endTime")
+    suspend fun countAt(startTime: Long, endTime: Long): Int
+
+    @Query("DELETE FROM journey_logs WHERE startTime = :startTime AND endTime = :endTime")
+    suspend fun deleteAt(startTime: Long, endTime: Long)
 }

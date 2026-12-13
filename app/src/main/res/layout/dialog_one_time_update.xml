@@ -6,87 +6,93 @@
     android:background="#030303"
     android:padding="24dp">
 
-    <LinearLayout
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/btnOk">
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="80dp"
-            android:layout_height="80dp"
-            app:cardCornerRadius="40dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="#0DFFFFFF"
-            android:layout_marginBottom="32dp">
-            <ImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_check"
-                app:tint="#FFFFFF" />
-        </com.google.android.material.card.MaterialCardView>
-
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/update_dialog_title"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/haskoy_bold"
-            android:textColor="#FFFFFF"
-            android:gravity="center"
-            android:layout_marginBottom="12dp"/>
-
-        <TextView
-            android:id="@+id/tvSubtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/update_dialog_subtitle"
-            android:fontFamily="@font/haskoy"
-            android:textColor="#80FFFFFF"
-            android:textAlignment="center"
-            android:textSize="16sp"
-            android:layout_marginBottom="32dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="8dp">
+            android:gravity="center">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                app:cardCornerRadius="40dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="#0DFFFFFF"
+                android:layout_marginBottom="32dp">
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_check"
+                    app:tint="#FFFFFF" />
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
-                android:layout_width="match_parent"
+                android:id="@+id/tvTitle"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/update_dialog_bullet_1"
-                android:fontFamily="@font/haskoy"
+                android:text="@string/update_dialog_title"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/haskoy_bold"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:layout_marginBottom="16dp"/>
+                android:gravity="center"
+                android:layout_marginBottom="12dp"/>
 
             <TextView
-                android:layout_width="match_parent"
+                android:id="@+id/tvSubtitle"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/update_dialog_bullet_2"
-                android:fontFamily="@font/haskoy"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:layout_marginBottom="16dp"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/update_dialog_bullet_3"
+                android:text="@string/update_dialog_subtitle"
                 android:fontFamily="@font/haskoy"
                 android:textColor="#80FFFFFF"
-                android:textSize="13sp"/>
+                android:textAlignment="center"
+                android:textSize="16sp"
+                android:layout_marginBottom="32dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="8dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/update_dialog_bullet_1"
+                    android:fontFamily="@font/haskoy"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="16dp"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/update_dialog_bullet_2"
+                    android:fontFamily="@font/haskoy"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="16dp"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/update_dialog_bullet_3"
+                    android:fontFamily="@font/haskoy"
+                    android:textColor="#80FFFFFF"
+                    android:textSize="13sp"/>
+
+            </LinearLayout>
 
         </LinearLayout>
-
-    </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnOk"

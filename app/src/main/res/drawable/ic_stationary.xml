@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: trigger Belirli bir saniye hareketsizsem -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp" android:height="20dp"
+    android:viewportWidth="18" android:viewportHeight="20">
+    <path
+        android:pathData="M0.75 0.75H2.25M2.25 0.75H15.25M2.25 0.75V2.78039C2.25 4.02227 2.82682 5.1937 3.81116 5.95089L8.75 9.75M15.25 0.75H16.75M15.25 0.75V2.78039C15.25 4.02227 14.6732 5.19371 13.6888 5.95089L8.75 9.75M8.75 9.75L3.81116 13.5491C2.82682 14.3063 2.25 15.4777 2.25 16.7196V18.75M8.75 9.75L13.6888 13.5491C14.6732 14.3063 15.25 15.4777 15.25 16.7196V18.75M2.25 18.75H0.75M2.25 18.75H15.25M15.25 18.75H16.75"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

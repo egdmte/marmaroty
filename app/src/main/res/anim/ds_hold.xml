@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keeps the window under the trip panel still (and drawn) while the panel rises or drops. -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="@integer/ds_motion_sheet_in"
+    android:fromYDelta="0"
+    android:toYDelta="0" />

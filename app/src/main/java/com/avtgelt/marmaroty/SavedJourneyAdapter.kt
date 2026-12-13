@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.avtgelt.marmaroty.data.AppData
 import com.avtgelt.marmaroty.data.SavedJourney
 import com.avtgelt.marmaroty.databinding.ItemSavedJourneyBinding
 
@@ -26,13 +27,17 @@ class SavedJourneyAdapter(
     inner class ViewHolder(private val binding: ItemSavedJourneyBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(journey: SavedJourney) {
             binding.tvStartStation.text = journey.startStation
-            
+
             val allEnds = if (journey.extraStops.isNotEmpty()) {
                 journey.extraStops.joinToString(", ") + ", " + journey.endStation
             } else {
                 journey.endStation
             }
             binding.tvEndStation.text = allEnds
+
+            // Previously always blank - show which line this route runs on
+            // (e.g. "Marmaray") instead of leaving an empty line on the card.
+            binding.tvRouteDetails.text = AppData.getLineById(journey.lineId)?.name ?: ""
         }
     }
 

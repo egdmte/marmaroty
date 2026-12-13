@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: trigger Şehir değiştirdiğimde -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp" android:height="26dp"
+    android:viewportWidth="26" android:viewportHeight="26">
+    <path
+        android:pathData="M9.15 16.35L4.35 21.15M1.95 9.15L9.15 16.35L16.35 23.55M15.3044 14.8462C15.1021 15.041 14.8316 15.15 14.5501 15.15C14.2686 15.15 13.9981 15.041 13.7958 14.8462C11.9426 13.0505 9.45911 11.0446 10.6703 8.13224C11.3251 6.55759 12.897 5.55 14.5501 5.55C16.2032 5.55 17.7751 6.55759 18.43 8.13224C19.6396 11.0408 17.1622 13.0566 15.3044 14.8462ZM24.75 12.75C24.75 19.3774 19.3774 24.75 12.75 24.75C6.12258 24.75 0.75 19.3774 0.75 12.75C0.75 6.12258 6.12258 0.75 12.75 0.75C19.3774 0.75 24.75 6.12258 24.75 12.75Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

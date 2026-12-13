@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Seyahat başlat": white at 38% (#656565) until a destination is chosen (Figma 523:1260),
+     then the #292929 secondary pill under "Kayıtlı rotalara ekle" (Figma 523:1313) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/ds_start_disabled" android:state_enabled="false" />
+    <item android:color="@color/ds_button_secondary" />
+</selector>

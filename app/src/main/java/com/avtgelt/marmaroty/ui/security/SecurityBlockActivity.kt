@@ -5,9 +5,11 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.avtgelt.marmaroty.ui.main.MainActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.databinding.ActivitySecurityBlockBinding
 
 class SecurityBlockActivity : AppCompatActivity() {
@@ -18,6 +20,9 @@ class SecurityBlockActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySecurityBlockBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Back stays on this screen; a callback because targetSdk 36 no longer calls onBackPressed()
+        onBackPressedDispatcher.addCallback(this) { }
+        applyTopSystemBarPadding()
 
         val title = intent.getStringExtra(EXTRA_TITLE)
         val message = intent.getStringExtra(EXTRA_MESSAGE)
@@ -71,10 +76,6 @@ class SecurityBlockActivity : AppCompatActivity() {
         finish()
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        // Disable back button to force user to stay on security screen
-    }
 
     companion object {
         const val EXTRA_TITLE = "extra_title"

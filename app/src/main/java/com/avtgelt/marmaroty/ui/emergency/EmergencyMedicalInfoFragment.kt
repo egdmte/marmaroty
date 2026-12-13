@@ -1,14 +1,15 @@
 package com.avtgelt.marmaroty.ui.emergency
 
-import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import androidx.fragment.app.Fragment
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import androidx.navigation.fragment.findNavController
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.MedicalInfoStore
 import com.avtgelt.marmaroty.databinding.FragmentEmergencyMedicalInfoBinding
 
 class EmergencyMedicalInfoFragment : Fragment() {
@@ -27,6 +28,7 @@ class EmergencyMedicalInfoFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applyTopSystemBarPadding()
 
         setupBloodGroupSpinner()
 
@@ -47,12 +49,7 @@ class EmergencyMedicalInfoFragment : Fragment() {
         val bloodGroup = binding.actvBloodGroup.text.toString()
         val notes = binding.etMedicalNotes.text.toString()
 
-        val prefs = requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        prefs.edit().apply {
-            putString("user_blood_group", bloodGroup)
-            putString("user_medical_notes", notes)
-            apply()
-        }
+        MedicalInfoStore(requireContext()).save(bloodGroup, notes)
     }
 
     override fun onDestroyView() {

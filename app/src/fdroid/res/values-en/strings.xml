@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F-Droid build only -->
+<resources>
+    <string name="plus_fdroid_title">Marmarotay+</string>
+    <string name="plus_fdroid_body">Purchases are not available in this version. A Marmarotay+ or Edu plan on your Avar account, bought on Google Play, works here too.</string>
+</resources>

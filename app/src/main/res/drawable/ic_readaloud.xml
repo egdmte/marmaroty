@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: action Sesli oku -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="27dp" android:height="22dp"
+    android:viewportWidth="27" android:viewportHeight="22">
+    <path
+        android:pathData="M23.25 4.5C24.7946 6.09951 25.75 8.30925 25.75 10.75C25.75 13.1908 24.7946 15.4005 23.25 17M19.6516 8.09835C20.3302 8.777 20.75 9.7145 20.75 10.75C20.75 11.7855 20.3302 12.723 19.6516 13.4016M9.50001 20.75V19.5C9.50001 18.3215 9.50001 17.7323 9.86613 17.3661C10.2322 17 10.8215 17 12 17C13.3807 17 14.5 15.8807 14.5 14.5V7.625C14.5 3.82804 11.422 0.75 7.62501 0.75C3.82805 0.75 0.75 3.82804 0.75 7.625C0.75 8.73837 1.01469 9.79 1.48456 10.7204C2.04583 11.8315 2.46263 13.0716 2.19161 14.2867L0.75 20.75"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

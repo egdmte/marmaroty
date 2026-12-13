@@ -6,11 +6,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.avtgelt.marmaroty.R
 import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.ui.auth.LoginActivity
+import com.avtgelt.marmaroty.ui.family.FamilyActivity
 import com.avtgelt.marmaroty.ui.settings.SettingsActivity
 
 class ProfileFragment : Fragment() {
@@ -26,6 +30,16 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Same status-bar-aware top padding as MainFragment/ToolsFragment, so
+        // the "Profil" title sits at the same height as "Good evening" and
+        // "Araçlar" instead of tucking right under the status bar.
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, windowInsets ->
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val density = resources.displayMetrics.density
+            v.updatePadding(top = insets.top + (24 * density).toInt())
+            WindowInsetsCompat.CONSUMED
+        }
+
         view.findViewById<View>(R.id.btnLogin).setOnClickListener {
             startActivity(Intent(requireContext(), LoginActivity::class.java))
         }
@@ -38,10 +52,13 @@ class ProfileFragment : Fragment() {
             findNavController().navigate(R.id.emergencySetupFragment)
         }
 
+        view.findViewById<View>(R.id.btnFamily).setOnClickListener {
+            startActivity(Intent(requireContext(), FamilyActivity::class.java))
+        }
+
         view.findViewById<View>(R.id.btnLogout).setOnClickListener {
-            // Actually clears the real Avar ID session, not a Firebase-only
-            // sign-out that leaves the real access token valid in storage.
-            avarIdRepo.clearAccessToken()
+            // Clears the Avar ID session here and revokes it on the server
+            avarIdRepo.signOut()
             updateUI(view)
         }
 

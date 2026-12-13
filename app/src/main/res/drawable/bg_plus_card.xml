@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paywall plan card: vertical gradient #2C0D45 (top) to #6D21AB (bottom), 10dp corners, 1dp border.
+     Selected: stops 100%/100%, border #9159C1; not selected: stops 52%/63%, border #5A2784 (user values),
+     everything at the card's 50% layer opacity (measured).
+     Both looks are layers: PaywallFragment fades the selected one (plus_card_on) in and out on the
+     selection curve (2026-10-29), so picking a plan cross-fades the cards instead of snapping. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/plus_card_off">
+        <shape android:shape="rectangle">
+            <gradient android:angle="90"
+                android:startColor="@color/ds_plus_card_bottom"
+                android:endColor="@color/ds_plus_card_top" />
+            <stroke android:width="1dp" android:color="@color/ds_plus_border" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item android:id="@+id/plus_card_on">
+        <shape android:shape="rectangle">
+            <gradient android:angle="90"
+                android:startColor="@color/ds_plus_card_bottom_selected"
+                android:endColor="@color/ds_plus_card_top_selected" />
+            <stroke android:width="1dp" android:color="@color/ds_plus_border_selected" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+</layer-list>

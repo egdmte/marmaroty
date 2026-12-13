@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Header: device sync on. ic_cloud_unsynced (Figma 515:314) without the slash: the two arcs
+     the slash cut are closed on their own circles (r 2.925 at 10.575,8.95 and r 3.575 at 7,5.7). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="14dp" android:height="14dp"
+    android:viewportWidth="14" android:viewportHeight="14">
+    <path android:pathData="M3.75 11.875H10.575C10.9603 11.875 11.3282 11.8005 11.6651 11.6651A2.925 2.925 0 0 0 13.0728 10.4728C13.3438 10.0293 13.5 9.50783 13.5 8.95C13.5 7.33455 12.1904 6.025 10.575 6.025L10.5604 6.02506C10.5701 5.91801 10.575 5.80959 10.575 5.7C10.575 3.72558 8.97444 2.125 7 2.125C6.34643 2.125 5.7338 2.30038 5.20666 2.60666A3.575 3.575 0 0 0 3.90666 3.90666C3.64937 4.34951 3.48444 4.85267 3.43827 5.38976C1.78959 5.54665 0.5 6.93519 0.5 8.625C0.5 10.4199 1.95508 11.875 3.75 11.875ZM10.5604 6.02506C10.5125 6.55657 10.3483 7.05453 10.0934 7.49335M5.70032 6.025C5.15708 5.61686 4.48178 5.375 3.75 5.375C3.64485 5.375 3.54087 5.37999 3.43827 5.38976"
+        android:strokeWidth="1" android:strokeColor="#7D7D7D"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

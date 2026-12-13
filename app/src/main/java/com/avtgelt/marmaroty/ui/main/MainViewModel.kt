@@ -9,11 +9,11 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.AvarIdRepository
 import com.avtgelt.marmaroty.data.JourneyRepository
 import com.avtgelt.marmaroty.data.SavedJourney
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.crashlytics.FirebaseCrashlytics
-import com.google.firebase.perf.FirebasePerformance
+import com.avtgelt.marmaroty.platform.GoogleUser
+import com.avtgelt.marmaroty.data.DataSharing
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -31,55 +31,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _journeyActive = MutableLiveData<Boolean>()
     val journeyActive: LiveData<Boolean> = _journeyActive
 
-    private val _analyticsConsentNeeded = MutableLiveData<Boolean>()
-    val analyticsConsentNeeded: LiveData<Boolean> = _analyticsConsentNeeded
-
     private val _navigateToCreateJourney = MutableLiveData<Boolean>()
     val navigateToCreateJourney: LiveData<Boolean> = _navigateToCreateJourney
 
     init {
-        checkAnalyticsConsent()
+        // No first-run consent prompt since v4.0 (user, 2026-11-01): diagnostics and analytics
+        // stay off until the user turns them on in Settings
+        DataSharing.apply(getApplication())
         updateGreeting()
         loadJourneys()
     }
 
-    fun checkAnalyticsConsent() {
-        if (!prefs.contains("analytics_consent")) {
-            _analyticsConsentNeeded.value = true
-        } else {
-            val allowed = prefs.getBoolean("analytics_consent", false)
-            _analyticsConsentNeeded.value = false
-            configureFirebase(allowed)
-        }
-    }
-
-    fun setAnalyticsConsent(allowed: Boolean) {
-        prefs.edit().putBoolean("analytics_consent", allowed).apply()
-        _analyticsConsentNeeded.value = false
-        configureFirebase(allowed)
-    }
-
-    private fun configureFirebase(allowed: Boolean) {
-        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(allowed)
-        FirebasePerformance.getInstance().isPerformanceCollectionEnabled = allowed
-    }
-
     private fun updateGreeting() {
-        val currentUser = FirebaseAuth.getInstance().currentUser
-        val name = currentUser?.displayName ?: currentUser?.email?.substringBefore("@") ?: ""
+        // Avar ID is the app's real login (WebLoginActivity). The Firebase user is
+        // only a fallback for old sessions; reading it alone made a logged-in user
+        // see "Misafir".
+        val avarUser = AvarIdRepository(getApplication()).getSavedUser()
+        val rawName = avarUser?.displayName?.takeIf { it.isNotBlank() }
+            ?: GoogleUser.displayName
+            ?: GoogleUser.email?.substringBefore("@")
 
         val c = Calendar.getInstance()
         val hour = c.get(Calendar.HOUR_OF_DAY)
-        val context = getApplication<Application>()
+
+        val lang = prefs.getString("language_preference", "tr") ?: "tr"
+        val isTr = lang == "tr"
 
         val timeGreeting = when (hour) {
-            in 0..11 -> context.getString(R.string.greeting_morning)
-            in 12..15 -> context.getString(R.string.greeting_afternoon)
-            in 16..19 -> context.getString(R.string.greeting_evening)
-            else -> context.getString(R.string.greeting_night)
+            in 0..5 -> if (isTr) "İyi geceler" else "Good night"
+            in 6..11 -> if (isTr) "Günaydın" else "Good morning"
+            in 12..16 -> if (isTr) "İyi günler" else "Good day"
+            in 17..21 -> if (isTr) "İyi akşamlar" else "Good evening"
+            else -> if (isTr) "İyi akşamlar" else "Good evening"
         }
 
-        _greetingText.value = "$timeGreeting $name"
+        val guestText = if (isTr) "Misafir" else "Guest"
+        val displayName = if (!rawName.isNullOrBlank()) rawName.trim() else guestText
+
+        _greetingText.value = "$timeGreeting, $displayName."
     }
 
     fun loadJourneys() {

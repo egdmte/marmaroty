@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Automations: trigger Belirli bir hızın üzerinde -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="25dp" android:height="25dp"
+    android:viewportWidth="25" android:viewportHeight="25">
+    <path
+        android:pathData="M19.15 12.25C19.15 8.43923 16.0608 5.35 12.25 5.35C8.43923 5.35 5.35 8.43923 5.35 12.25M12.25 14.55C10.9797 14.55 9.95 15.5797 9.95 16.85C9.95 18.1203 10.9797 19.15 12.25 19.15C13.5203 19.15 14.55 18.1203 14.55 16.85C14.55 15.5797 13.5203 14.55 12.25 14.55ZM12.25 14.55V9.95M23.75 12.25C23.75 18.6013 18.6013 23.75 12.25 23.75C5.89873 23.75 0.75 18.6013 0.75 12.25C0.75 5.89873 5.89873 0.75 12.25 0.75C18.6013 0.75 23.75 5.89873 23.75 12.25Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round" />
+</vector>

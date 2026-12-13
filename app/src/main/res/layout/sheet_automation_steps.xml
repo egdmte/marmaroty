@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Automation step sheet (user's screenshot, opened from the editor's dashed box): works like
+    the station sheet. Top edge at 508/852 (AutomationStepSheet), handle 75x4 at +17, chips at
+    +53 (32dp, 8dp apart, first at x 20; the row scrolls sideways and fades at the edge), list
+    25dp below with section headings and 52dp rows 11dp apart (the catalogue screenshot).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_ds_sheet"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="75dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="17dp"
+        android:background="@drawable/bg_ds_sheet_handle" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:layout_marginTop="32dp"
+        android:clipToPadding="false"
+        android:fadingEdgeLength="32dp"
+        android:overScrollMode="never"
+        android:paddingHorizontal="20dp"
+        android:requiresFadingEdge="horizontal"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/chipsRow"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/blockList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="25dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="27dp"
+        android:paddingEnd="24dp" />
+
+</LinearLayout>

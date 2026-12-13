@@ -71,4 +71,111 @@
 
     <color name="disabled_button_background">#BACBF3</color>
     <color name="disabled_button_text">#FFFFFF</color>
+
+    <!-- Redesign (2026) tokens, from the "Best Designs" Figma file. New screens use
+         these instead of hard-coded hex values. Dark-only app: values-night must not
+         redefine them. -->
+    <color name="ds_background">#060606</color>
+    <color name="ds_text_primary">#FFFFFF</color>
+    <color name="ds_text_secondary">#DFDFDF</color>
+    <color name="ds_text_tertiary">#909090</color>
+    <color name="ds_button_primary">#FFFFFF</color>
+    <color name="ds_on_button_primary">#000000</color>
+    <!-- Body text on introduction2 (one step dimmer than ds_text_secondary) -->
+    <color name="ds_text_body">#C8C8C8</color>
+    <color name="ds_button_secondary">#292929</color>
+    <color name="ds_on_button_secondary">#C9C9C9</color>
+    <!-- Haskoy Medium status text on the check pages (i3/i4) -->
+    <color name="ds_text_emphasis">#EAEAEA</color>
+    <!-- Main screen (Figma 485:71) -->
+    <color name="ds_text_quaternary">#A6A6A6</color>
+    <color name="ds_surface">#0C0C0C</color>
+    <color name="ds_border">#3A3A3A</color>
+    <!-- Nav icons: the SVGs draw them white @ 44% (= #777777 on ds_surface) -->
+    <color name="ds_nav_icon">#70FFFFFF</color>
+    <color name="ds_nav_icon_selected">#FFFFFF</color>
+    <!-- Journey plan + station sheet (Figma selectiona 523:1243 / selectionb 624:317;
+         sampled from the user's 1x screenshots, Figma API limit reached) -->
+    <color name="ds_circle">#1B1B1B</color>
+    <color name="ds_text_hint">#BCBCBC</color>
+    <color name="ds_dashed_border">#535353</color>
+    <color name="ds_button_disabled">#656565</color>
+    <color name="ds_sheet">#000000</color>
+    <color name="ds_sheet_handle">#484848</color>
+    <color name="ds_chip">#2F2F2F</color>
+    <!-- Trip panel (Figma 523:1405 normal, 523:1465 wrong direction; sampled from the
+         user's screenshot, #B30000 given by the user) -->
+    <color name="ds_card">#0F0F0F</color>
+    <color name="ds_card_alert">#B30000</color>
+    <!-- The wrong-direction pulse's bright beat (my choice; the curve overshoots past it) -->
+    <color name="ds_card_alert_pulse">#E00000</color>
+    <color name="ds_sos">#D80000</color>
+    <color name="ds_text_muted">#939393</color>
+    <color name="ds_text_dim">#7E7E7E</color>
+    <!-- Automations name page (measured from the screenshot): field outline and placeholder -->
+    <color name="ds_input_border">#717171</color>
+    <color name="ds_text_placeholder">#838383</color>
+    <!-- Automation editor (measured from the screenshots): unfinished step, disabled Kaydet, chips, backup hint -->
+    <color name="ds_alert_circle">#AE0000</color>
+    <color name="ds_alert_text">#EE0000</color>
+    <color name="ds_alert_text_sub">#EF3838</color>
+    <color name="ds_alert_arrow">#DD0000</color>
+    <color name="ds_save_disabled">#181818</color>
+    <color name="ds_on_save_disabled">#6C6C6C</color>
+    <!-- "Kayıtlı rotalara ekle" once saved, just before it fades away (user's frame 6) -->
+    <color name="ds_route_saved_bg">#3D3D3D</color>
+    <color name="ds_on_route_saved">#3B3B3B</color>
+    <color name="ds_block_chip_selected">#D9D9D9</color>
+    <color name="ds_text_backup_hint">#A6A6A6</color>
+    <!-- Automation setting pickers (measured): − / + circles, unselected wheel rows -->
+    <color name="ds_stepper">#4C4C4C</color>
+    <color name="ds_on_stepper">#E9E9E9</color>
+    <color name="ds_wheel_dim">#2F2F2F</color>
+    <!-- Date wheel (Takvim card): unselected rows are lighter than on the time wheels -->
+    <color name="ds_wheel_dim_date">#4C4C4C</color>
+    <!-- Settings (measured): card outline and row dividers, row text, dimmed links, values, red actions -->
+    <color name="ds_settings_line">#383838</color>
+    <color name="ds_settings_row">#E6E6E6</color>
+    <color name="ds_settings_section">#DEDEDE</color>
+    <color name="ds_settings_value_dim">#8B8B8B</color>
+    <color name="ds_settings_account_body">#B9B9B9</color>
+    <color name="ds_settings_danger">#E07272</color>
+    <!-- Dialog (measured): neutral button, destructive button and its text -->
+    <color name="ds_dialog_neutral">#454545</color>
+    <color name="ds_dialog_danger">#470000</color>
+    <color name="ds_dialog_danger_text">#FF2020</color>
+    <!-- Paywall (user-given hex; the plan cards are drawn at 50% in the design, so their alpha is built in) -->
+    <color name="ds_plus_button">#5D26C1</color>
+    <color name="ds_plus_pill">#9B19F0</color>
+    <color name="ds_plus_text">#C6A4FF</color>
+    <color name="ds_plus_fine">#8D70A5</color>
+    <color name="ds_plus_body">#D9D9D9</color>
+    <color name="ds_plus_border_selected">#809159C1</color>
+    <color name="ds_plus_border">#805A2784</color>
+    <color name="ds_plus_card_top_selected">#802C0D45</color>
+    <color name="ds_plus_card_bottom_selected">#806D21AB</color>
+    <color name="ds_plus_card_top">#422C0D45</color>
+    <color name="ds_plus_card_bottom">#506D21AB</color>
+    <!-- Automations list upsell button (Figma 571:2178): pink, lighter in the middle -->
+    <color name="ds_upsell_edge">#FBC0C0</color>
+    <color name="ds_upsell_center">#FFF0F0</color>
+    <!-- 2026-11-10 UI proposal build. ds_text_quaternary and ds_text_backup_hint became #A6A6A6
+         (were #585858 / #5C5C5C, under 4.5:1) and ds_sos #D80000 (was #F00000). -->
+    <color name="ds_text_label">#A6A6A6</color>
+    <color name="ds_border_soft">#2E2E2E</color>
+    <color name="ds_slider_track">#151515</color>
+    <!-- 4.0.1 (Figma 523:1243 / 523:1405 / 523:1465, read 2026-11-16) -->
+    <color name="ds_trip_bar_on">#D9D9D9</color>
+    <color name="ds_trip_bar_off">#262626</color>
+    <color name="ds_route_from_wrong">#525252</color>
+    <color name="ds_clock_dim">#80000000</color>
+    <color name="ds_clock_label">#747474</color>
+    <color name="ds_clock_border">#1F1F1F</color>
+    <color name="ds_clock_button">#1A1A1A</color>
+    <!-- Nereye? card: #151515 fill and #676767 border at 31% over #060606 -->
+    <color name="ds_plan_card">#0B0B0B</color>
+    <color name="ds_plan_card_border">#242424</color>
+    <!-- "Seyahat başlat": white primary; disabled = white 38% (#656565), text black 38% -->
+    <color name="ds_start_disabled">#656565</color>
+    <color name="ds_on_start_disabled">#3F3F3F</color>
 </resources>

@@ -1,12 +1,12 @@
 package com.avtgelt.marmaroty.ui.settings
 
 import android.os.Bundle
-import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import com.avtgelt.marmaroty.ui.main.DsDialog
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.avtgelt.marmaroty.BaseActivity
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.DeviceAdapter
 import com.avtgelt.marmaroty.data.DeviceInfo
 import com.avtgelt.marmaroty.data.DeviceRepository
@@ -23,6 +23,7 @@ class ConnectedDevicesActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_connected_devices)
+        applyTopSystemBarPadding()
 
         val btnBack = findViewById<android.view.View>(R.id.btnBack)
         btnBack.setOnClickListener { finish() }
@@ -42,7 +43,7 @@ class ConnectedDevicesActivity : BaseActivity() {
             val devices = repository.getConnectedDevices()
             withContext(Dispatchers.Main) {
                 if (devices.isEmpty()) {
-                    Toast.makeText(this@ConnectedDevicesActivity, R.string.msg_device_not_found, Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this@ConnectedDevicesActivity, R.string.msg_device_not_found, warning = true)
                 }
                 adapter.updateList(devices)
             }
@@ -50,11 +51,11 @@ class ConnectedDevicesActivity : BaseActivity() {
     }
 
     private fun confirmRemoveDevice(device: DeviceInfo) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.device_sign_out)
-            .setMessage(device.label)
-            .setPositiveButton(R.string.device_sign_out) { _, _ -> removeDevice(device) }
-            .setNegativeButton(R.string.cancel, null)
+        DsDialog(this)
+            .title(R.string.device_sign_out)
+            .body(device.label)
+            .button(R.string.cancel)
+            .button(R.string.device_sign_out, DsDialog.Style.DANGER) { removeDevice(device) }
             .show()
     }
 
@@ -68,7 +69,7 @@ class ConnectedDevicesActivity : BaseActivity() {
                 if (success) {
                     adapter.removeItem(device.id)
                 } else {
-                    Toast.makeText(this@ConnectedDevicesActivity, R.string.msg_sync_error, Toast.LENGTH_SHORT).show()
+                    DsDialog.notice(this@ConnectedDevicesActivity, R.string.msg_sync_error)
                 }
             }
         }

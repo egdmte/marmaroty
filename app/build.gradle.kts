@@ -4,9 +4,19 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("kotlin-kapt")
-    id("com.google.gms.google-services")
-    id("com.google.firebase.crashlytics")
-    id("com.google.firebase.firebase-perf")
+}
+
+// Two builds (user plan 2026-10-29, decided 2026-11-03): "play" is the full app with Google's
+// services; "fdroid" (package …marmaroty.foss) has none of them. Google's Gradle plugins are applied
+// unless every requested task is an F-Droid one, so an F-Droid build never loads them; when they
+// are applied (Android Studio, Play builds) they skip the F-Droid variants (see the end of the file).
+val fdroidOnly = gradle.startParameter.taskNames.let { tasks ->
+    tasks.isNotEmpty() && tasks.all { it.contains("Fdroid", ignoreCase = true) }
+}
+if (!fdroidOnly) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+    apply(plugin = "com.google.firebase.firebase-perf")
 }
 
 // local.properties'ten güvenli key okuma
@@ -15,22 +25,65 @@ val localProps = Properties().apply {
     if (f.exists()) load(f.inputStream())
 }
 
+// Release signing with the user's upload key. keystore.properties (project root, git-ignored)
+// holds storeFile, storePassword, keyAlias and keyPassword. Without it the release build is left
+// unsigned on purpose: a debug-signed bundle must never reach Play.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val hasReleaseKey = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .all { !keystoreProps.getProperty(it).isNullOrBlank() }
+
 android {
     namespace = "com.avtgelt.marmaroty"
-    compileSdk = 34
+    // 35+ required: lifecycle-*-compose 2.9.0 (pulled in by navigation 2.9.x)
+    // fails checkDebugAarMetadata on anything lower.
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.avtgelt.marmaroty"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 15
-        versionName = "3.2"
+        targetSdk = 36
+        versionCode = 25
+        versionName = "4.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
 
-        // API anahtarları BuildConfig'e taşındı — APK'da obfuscated olarak bulunur
-        buildConfigField("String", "MARMAROTAY_KEY", "\"${localProps["MARMAROTAY_KEY"] ?: ""}\"")
-        buildConfigField("String", "CHAT_BASE_URL", "\"${localProps["CHAT_BASE_URL"] ?: "https://api.avartech.net/api"}\"")
+        // MARMAROTAY_KEY and CHAT_BASE_URL were only for Chat Sync (removed 2026-10-29); the static
+        // key no longer ships in the APK. local.properties may still hold them.
+    }
+
+    // "play": the full build with Google's services (Firebase, Play Billing, fused location).
+    // "fdroid": none of them; their features are hidden or work without them (src/fdroid).
+    // Settings shows DISTRIBUTION.
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") {
+            dimension = "store"
+            buildConfigField("String", "DISTRIBUTION", "\"play\"")
+        }
+        create("fdroid") {
+            dimension = "store"
+            applicationIdSuffix = ".foss"
+            versionNameSuffix = "-foss"
+            buildConfigField("String", "DISTRIBUTION", "\"fdroid\"")
+            // Firebase Performance would otherwise add its calls to this build's classes
+            (this as ExtensionAware).extensions.findByName("FirebasePerformance")?.let { perf ->
+                perf.javaClass.getMethod("setInstrumentationEnabled", Boolean::class.javaPrimitiveType).invoke(perf, false)
+            }
+        }
+    }
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -41,7 +94,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            if (hasReleaseKey) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                logger.warn("keystore.properties missing or incomplete: the release build is unsigned")
+            }
         }
     }
 
@@ -85,6 +142,14 @@ android {
     }
 }
 
+// When Google's plugins are loaded, their tasks skip the F-Droid variants (there is no
+// google-services.json entry for …marmaroty.foss, and nothing of Firebase is in that build)
+if (!fdroidOnly) {
+    tasks.configureEach {
+        if (name.contains("Fdroid") && (name.contains("GoogleServices") || name.contains("Crashlytics"))) enabled = false
+    }
+}
+
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     kotlinOptions {
         jvmTarget = "17"
@@ -107,30 +172,22 @@ dependencies {
     // Gson
     implementation("com.google.code.gson:gson:2.10.1")
 
-    // Retrofit
-    implementation("com.squareup.retrofit2:retrofit:2.9.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
-
-    // Firebase
-    implementation(platform("com.google.firebase:firebase-bom:32.7.0"))
-    implementation("com.google.firebase:firebase-auth-ktx")
-    implementation("com.google.firebase:firebase-firestore-ktx")
-    implementation("com.google.firebase:firebase-analytics-ktx")
-    implementation("com.google.firebase:firebase-crashlytics-ktx")
-    implementation("com.google.firebase:firebase-perf-ktx")
-    implementation("com.google.firebase:firebase-messaging-ktx")
-    implementation("com.google.android.gms:play-services-auth:20.7.0")
+    // Firebase (Play build only)
+    "playImplementation"(platform("com.google.firebase:firebase-bom:32.7.0"))
+    "playImplementation"("com.google.firebase:firebase-auth-ktx")
+    "playImplementation"("com.google.firebase:firebase-firestore-ktx")
+    "playImplementation"("com.google.firebase:firebase-analytics-ktx")
+    "playImplementation"("com.google.firebase:firebase-crashlytics-ktx")
+    "playImplementation"("com.google.firebase:firebase-perf-ktx")
+    "playImplementation"("com.google.firebase:firebase-messaging-ktx")
+    "playImplementation"(libs.recaptcha)
 
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.mongodb.driver.kotlin.coroutine)
 
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
+    "playImplementation"("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
 
-    // Konum
-    implementation("com.google.android.gms:play-services-location:21.0.1")
-
-    // Logging
-    implementation("org.slf4j:slf4j-android:1.7.36")
+    // Konum: Google's fused location in the Play build; the F-Droid build uses Android's own
+    "playImplementation"("com.google.android.gms:play-services-location:21.0.1")
 
     // Room Database
     val room_version = "2.8.4"
@@ -147,11 +204,15 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
 
-    // Google App Actions
-    implementation("androidx.core:core-google-shortcuts:1.1.0")
+    // Google App Actions (Play build only)
+    "playImplementation"("androidx.core:core-google-shortcuts:1.1.0")
 
-    // Google Play Billing
-    implementation("com.android.billingclient:billing-ktx:8.3.0")
+    // Google Play Billing (Play build only) - v8+ required: BillingClientWrapper.kt uses
+    // enableAutoServiceReconnection() and the QueryProductDetailsResult
+    // callback shape, both introduced in 8.0.0 (7.1.1 doesn't have them,
+    // which is what caused the "Unresolved reference" build errors). Also
+    // Google requires v8+ for all app updates starting Aug 31, 2026.
+    "playImplementation"("com.android.billingclient:billing-ktx:8.3.0")
 
     // Swipeable pages (Alarm Distance picker)
     implementation("androidx.viewpager2:viewpager2:1.1.0")
@@ -159,4 +220,6 @@ dependencies {
     // Video playback (Alarm Distance picker animations)
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
+
+    // Jetpack Compose was removed on 2026-10-29 with the old automation builder, its only user
 }

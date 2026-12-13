@@ -9,6 +9,7 @@ import android.widget.TextView
 import android.widget.LinearLayout
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
+import com.avtgelt.marmaroty.data.ReportRepository
 import com.avtgelt.marmaroty.data.Station
 import com.avtgelt.marmaroty.ui.station_status.StationStatusBottomSheet
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +20,20 @@ class JourneyAdapter(private var stations: List<Station>, private var targetStat
     private var nextStationName: String? = null
     private var listener: OnStationChangedListener? = null
     private var clickListener: OnStationClickListener? = null
+
+    // station name (case-insensitive) -> initials of family members currently
+    // there. Populated from FamilyRepository.getStatus() by whoever owns this
+    // adapter (JourneyTrackingActivity) - the adapter itself knows nothing
+    // about the family feature beyond "flag this row if it's in the map",
+    // same arm's-length relationship it already has with targetStations.
+    private var familyByStation: Map<String, List<String>> = emptyMap()
+
+    private val MAX_FAMILY_BADGES = 3
+
+    fun updateFamilyStations(byStation: Map<String, List<String>>) {
+        familyByStation = byStation
+        notifyDataSetChanged()
+    }
 
     interface OnStationChangedListener {
         fun onStationChanged(stationName: String)
@@ -42,6 +57,7 @@ class JourneyAdapter(private var stations: List<Station>, private var targetStat
         val line: View = view.findViewById(R.id.timelineLine)
         val transferBadgeContainer: LinearLayout = view.findViewById(R.id.transferBadgeContainer)
         val innerDot: View = view.findViewById(R.id.innerDot)
+        val familyMarkerContainer: LinearLayout = view.findViewById(R.id.familyMarkerContainer)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -54,7 +70,8 @@ class JourneyAdapter(private var stations: List<Station>, private var targetStat
         val station = stations[position]
         holder.itemView.setOnClickListener {
             val context = holder.itemView.context
-            if (context is AppCompatActivity) {
+            // Station reports (the sheet's content) aren't in the F-Droid build yet
+            if (ReportRepository.AVAILABLE && context is AppCompatActivity) {
                 StationStatusBottomSheet.newInstance(station.id, station.name)
                     .show(context.supportFragmentManager, "station_status")
             }
@@ -89,6 +106,48 @@ class JourneyAdapter(private var stations: List<Station>, private var targetStat
         }
 
         holder.transferBadgeContainer.visibility = if (hasBadges) View.VISIBLE else View.GONE
+
+        // Family members currently at this station - small round initials,
+        // same "flag the row" idea as innerDot for target stations below.
+        holder.familyMarkerContainer.removeAllViews()
+        val namesHere = familyByStation.entries.firstOrNull { it.key.equals(station.name, ignoreCase = true) }?.value.orEmpty()
+        if (namesHere.isNotEmpty()) {
+            val density = context.resources.displayMetrics.density
+            val badgeSizePx = (22 * density).toInt()
+            val gapPx = (4 * density).toInt()
+            val shown = namesHere.take(MAX_FAMILY_BADGES)
+
+            for (initial in shown) {
+                val badge = TextView(context).apply {
+                    layoutParams = LinearLayout.LayoutParams(badgeSizePx, badgeSizePx).apply { marginStart = gapPx }
+                    text = initial
+                    gravity = android.view.Gravity.CENTER
+                    setTextColor(Color.WHITE)
+                    textSize = 10f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setBackgroundResource(R.drawable.bg_circle_white)
+                    backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#E53935"))
+                }
+                holder.familyMarkerContainer.addView(badge)
+            }
+
+            val overflow = namesHere.size - shown.size
+            if (overflow > 0) {
+                val overflowText = TextView(context).apply {
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, badgeSizePx).apply { marginStart = gapPx }
+                    text = "+$overflow"
+                    gravity = android.view.Gravity.CENTER
+                    setTextColor(Color.parseColor("#E53935"))
+                    textSize = 11f
+                    typeface = Typeface.DEFAULT_BOLD
+                }
+                holder.familyMarkerContainer.addView(overflowText)
+            }
+
+            holder.familyMarkerContainer.visibility = View.VISIBLE
+        } else {
+            holder.familyMarkerContainer.visibility = View.GONE
+        }
 
         val typedArray = holder.itemView.context.obtainStyledAttributes(null, intArrayOf(android.R.attr.textColorPrimary, android.R.attr.textColorSecondary))
         val primaryTextColor = typedArray.getColor(0, 0)

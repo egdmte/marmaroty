@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="220dp"
+    android:height="150dp"
+    android:viewportWidth="220"
+    android:viewportHeight="150">
+    <!-- Bus Outline -->
+    <path
+        android:strokeColor="#585858"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 5,20 L 70,19 C 85,19 92,25 96,38 L 102,96 C 103,103 98,107 91,107 L 5,107" />
+    <path
+        android:strokeColor="#585858"
+        android:strokeWidth="1.7"
+        android:pathData="M 80,24 L 85,84 C 85,87 83,89 80,89 L 75,89" />
+    <!-- Bus Wheel Accent -->
+    <path
+        android:fillColor="#585858"
+        android:pathData="M 88,96 A 4,4 0 1,1 80,96 A 4,4 0 1,1 88,96" />
+    <!-- Location Pin Outline -->
+    <path
+        android:strokeColor="#585858"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 125,5 C 108,5 98,20 100,45 C 102,64 122,86 122,86 L 149,42 C 153,24 142,5 125,5 Z" />
+    <path
+        android:strokeColor="#585858"
+        android:strokeWidth="1.7"
+        android:pathData="M 124,19 A 9,9 0 1,1 123.9,19" />
+</vector>

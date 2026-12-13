@@ -5,7 +5,10 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
+import com.avtgelt.marmaroty.BuildConfig
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.StationChimeStore
 import java.util.LinkedList
 import java.util.Locale
 import java.util.Queue
@@ -14,29 +17,55 @@ import kotlin.math.max
 class VoiceManager(private val context: Context) {
 
     private val activePlayers = mutableListOf<MediaPlayer>()
+    private val stationChimes by lazy { StationChimeStore(context) }
     private val playbackQueue: Queue<VoiceItem> = LinkedList()
     private val handler = Handler(Looper.getMainLooper())
     private var isProcessing = false
     private var hasShownMissingSoundWarning = false
+    private val idleActions = mutableListOf<() -> Unit>()
 
-    data class VoiceItem(val resId: Int, val overlapDuration: Long)
+    // startNextAfter (ms from this item's start) replaces the overlap for the chimes, whose
+    // long release tails make "duration - overlap" depend on how the file was rendered.
+    data class VoiceItem(val resId: Int, val overlapDuration: Long, val startNextAfter: Long? = null)
 
-    fun playStart() {
-        // Reset warning flag for new journey
-        hasShownMissingSoundWarning = false
-        // Play starting announcement (basl_voc)
-        // Standard overlap 1.5s
-        val resId = getResId("basl_voc")
-        enqueue(resId, 1500L)
+    /**
+     * The user's journey chimes (rendered in FL, gain-matched to the voice recordings).
+     * A chime opens an announcement only when nothing is playing, so the start group
+     * ("welcome", "next station", name) or an arrival followed by "next station" gets one,
+     * not one per clip. All of them go through the queue, so they never talk over the voice
+     * and follow the "Sesli Bildirimler" switch.
+     */
+    private fun chimeIfIdle(name: String, startNextAfter: Long) {
+        if (!isProcessing) enqueue(getResId(name), 0L, startNextAfter)
     }
+
+    // Wrong direction: always queued, after whatever is being said
+    fun playWarning() = enqueue(getResId("sfx_journey_warning"), 1000L)
+
+    // The trip is over (final stop without the full-screen alarm)
+    fun playTripEnd() = enqueue(getResId("sfx_journey_end"), 0L)
+
+    /** Runs [action] once everything queued has been played (at once if nothing is). */
+    fun whenIdle(action: () -> Unit) {
+        if (isProcessing) idleActions += action else action()
+    }
+
+    // Starting announcement for a non-Ankara line (basl_voc, or intro_voc in English)
+    fun playStart() = playStart(null)
 
     // Overload for specific line prefixes (e.g. Ankara)
     fun playStart(lineId: String?) {
         // Reset warning flag for new journey
         hasShownMissingSoundWarning = false
+        // The voice comes in as the chime's notes release (1.4s)
+        chimeIfIdle("sfx_journey_announce", 1400L)
         // Determine start prefix
         val isAnkara = lineId != null && isAnkaraLine(lineId)
-        val prefix = if (isAnkara) "baslangic_ankara" else "basl_voc"
+        val prefix = when {
+            isAnkara -> "baslangic_ankara"
+            isEnglish() -> "intro_voc"
+            else -> "basl_voc"
+        }
         val resId = getResId(prefix)
         // Ankara/YHT starts: 200ms overlap. Others: 1500ms
         val overlap = if (isAnkara) 200L else 1500L
@@ -47,10 +76,20 @@ class VoiceManager(private val context: Context) {
         // Play "Next Station" (siradaki_voc)
         // Overlap for the station name coming after
         val isAnkara = lineId != null && isAnkaraLine(lineId)
-        val prefixName = if (isAnkara) "siradaki_ankara" else "siradaki_voc"
+        val english = !isAnkara && isEnglish()
+        val prefixName = when {
+            isAnkara -> "siradaki_ankara"
+            english -> "next_voc"
+            else -> "siradaki_voc"
+        }
         val prefixId = getResId(prefixName)
-        // Ankara announcements: 200ms overlap. Others: 2500ms
-        val overlap = if (isAnkara) 200L else 2500L
+        // Ankara announcements: 200ms overlap. Others: 2500ms. "next_voc" is shorter than
+        // "siradaki_voc", so 2400ms keeps the same ~0.1s gap before the station name.
+        val overlap = when {
+            isAnkara -> 200L
+            english -> 2400L
+            else -> 2500L
+        }
         enqueue(prefixId, overlap)
 
         // Determine sound file
@@ -74,11 +113,27 @@ class VoiceManager(private val context: Context) {
     fun playArrival(stationId: String, lineId: String?, order: Int, isFinalDestination: Boolean, stationName: String = "") {
         // "Bitiş anonsu kullanıcının kendi ineceği son durak için"
         val isAnkara = lineId != null && isAnkaraLine(lineId)
-        val prefixName = if (isAnkara) "bu_ankara" else "son_voc" // "bu_ankara" = "Bu istasyon..." as user requested. "son_voc" = "Geldiniz/Bu istasyon"
+        val prefixName = when {
+            isAnkara -> "bu_ankara" // "Bu istasyon..." as user requested
+            isEnglish() -> "end_voc" // "Please disembark"
+            else -> "son_voc" // "Geldiniz/Bu istasyon"
+        }
 
         // Ankara için: Her durak varışında "Bu istasyon..." çalsın. Varış istasyonu ayrımı yok.
         // Diğerleri için: Sadece son durakta prefix çalsın.
         val shouldPlayPrefix = if (isAnkara) true else isFinalDestination
+
+        // Final stop: the announce chime; stops on the way: the station's own chime once it is
+        // unlocked (voice 1.3s in), otherwise the small stop chime (0.7s in)
+        val stationChime = "sfx_station_chime_$order"
+        val chime = when {
+            isFinalDestination -> "sfx_journey_announce"
+            lineId == StationChimeStore.LINE_ID && stationChimes.isUnlocked(stationId) && getResId(stationChime) != 0 -> stationChime
+            else -> "sfx_journey_stop"
+        }
+        // Info, not debug: some phones (e.g. the Infinix test phone, log.tag=I) drop debug lines
+        if (BuildConfig.DEBUG) Log.i("VoiceManager", "arrival chime at $stationId: $chime")
+        chimeIfIdle(chime, when (chime) { "sfx_journey_announce" -> 1400L; stationChime -> 1300L; else -> 700L })
 
         if (shouldPlayPrefix) {
             // Play prefix
@@ -119,6 +174,14 @@ class VoiceManager(private val context: Context) {
         }
     }
 
+    // The app language (Settings) picks the user's English prefixes: intro_voc "Welcome",
+    // next_voc "Next station", end_voc "Please disembark". Station names stay Turkish, and Ankara
+    // lines keep their own Turkish set because there is no English one. Read here, not from the
+    // context's locale: the service context doesn't get the language BaseActivity applies.
+    private fun isEnglish(): Boolean =
+        context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+            .getString("language_preference", "tr") == "en"
+
     private fun isAnkaraLine(lineId: String?): Boolean {
         // Simple check for Ankara lines
         return lineId?.contains("ankara", ignoreCase = true) == true ||
@@ -150,9 +213,9 @@ class VoiceManager(private val context: Context) {
         }
     }
 
-    private fun enqueue(resId: Int, overlap: Long) {
+    private fun enqueue(resId: Int, overlap: Long, startNextAfter: Long? = null) {
         if (resId == 0) return
-        playbackQueue.add(VoiceItem(resId, overlap))
+        playbackQueue.add(VoiceItem(resId, overlap, startNextAfter))
         if (!isProcessing) {
             processQueue()
         }
@@ -162,6 +225,9 @@ class VoiceManager(private val context: Context) {
         val item = playbackQueue.poll()
         if (item == null) {
             isProcessing = false
+            val actions = idleActions.toList()
+            idleActions.clear()
+            actions.forEach { it() }
             return
         }
         isProcessing = true
@@ -206,7 +272,7 @@ class VoiceManager(private val context: Context) {
 
             // Schedule next item
             val duration = mediaPlayer.duration
-            val delay = max(0L, duration - item.overlapDuration)
+            val delay = item.startNextAfter ?: max(0L, duration - item.overlapDuration)
 
             handler.postDelayed({
                 processQueue()
@@ -221,6 +287,7 @@ class VoiceManager(private val context: Context) {
     fun release() {
         handler.removeCallbacksAndMessages(null)
         playbackQueue.clear()
+        idleActions.clear()
         isProcessing = false
         // Using toList to avoid ConcurrentModificationException while iterating and removing
         activePlayers.toList().forEach { player ->
@@ -234,5 +301,35 @@ class VoiceManager(private val context: Context) {
             }
         }
         activePlayers.clear()
+    }
+
+    companion object {
+        /**
+         * The end chime for a trip the user stopped. The service (and its queue) is destroyed
+         * right away, so this plays on its own player with the application context.
+         */
+        fun playTripEndOnce(context: Context) {
+            val app = context.applicationContext
+            if (!app.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getBoolean("pref_sound", true)) return
+            try {
+                val player = MediaPlayer()
+                // Attributes only apply when set before prepare(), so no MediaPlayer.create()
+                player.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                app.resources.openRawResourceFd(R.raw.sfx_journey_end).use {
+                    player.setDataSource(it.fileDescriptor, it.startOffset, it.length)
+                }
+                player.setOnCompletionListener { it.release() }
+                player.setOnErrorListener { mp, _, _ -> mp.release(); true }
+                player.setOnPreparedListener { it.start() }
+                player.prepareAsync()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
     }
 }

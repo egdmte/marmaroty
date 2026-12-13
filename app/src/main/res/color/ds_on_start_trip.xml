@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Seyahat başlat" text: black at 38% on the disabled pill (Figma 523:1261), #C9C9C9 when enabled -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/ds_on_start_disabled" android:state_enabled="false" />
+    <item android:color="@color/ds_on_button_secondary" />
+</selector>

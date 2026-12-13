@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Motion durations (ms). The user gave only the curves; these lengths are mine. -->
+    <integer name="ds_motion_sheet_in">420</integer>
+    <integer name="ds_motion_sheet_out">300</integer>
+    <integer name="ds_motion_page">450</integer>
+    <!-- Micro-interactions: durations given by the user with their curves -->
+    <integer name="ds_motion_list_realign">700</integer>
+    <integer name="ds_motion_list_realign_stagger">200</integer>
+    <integer name="ds_motion_digit">500</integer>
+    <integer name="ds_motion_item_add">500</integer>
+    <integer name="ds_motion_chip_scroll">500</integer>
+    <!-- 2026-10-29, user spec: attention (wrong direction; the pulse rests 1s between beats),
+         selection, and the trip panel's station-change cascade (0.1s per element, slide curve) -->
+    <integer name="ds_motion_attention">400</integer>
+    <integer name="ds_motion_attention_rest">1000</integer>
+    <integer name="ds_motion_selection">400</integer>
+    <integer name="ds_motion_station_stagger">100</integer>
+    <!-- 2026-11-10 UI proposal build -->
+    <integer name="ds_motion_press">120</integer>
+    <integer name="ds_motion_alarm_ring">1400</integer>
+    <integer name="ds_motion_slide_hint">2800</integer>
+</resources>

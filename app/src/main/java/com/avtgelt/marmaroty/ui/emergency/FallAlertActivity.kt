@@ -14,15 +14,24 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.*
-import android.telephony.SmsManager
+import android.util.Log
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import com.avtgelt.marmaroty.R
+import com.avtgelt.marmaroty.data.EmergencyContactRepository
+import com.avtgelt.marmaroty.util.applyTopSystemBarPadding
 import com.avtgelt.marmaroty.databinding.ActivityFallAlertBinding
-import com.google.android.gms.location.FusedLocationProviderClient
-import com.google.android.gms.location.LocationServices
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
+/**
+ * Internally (and now in the push notification title itself) this whole
+ * fall-detection -> alert pipeline is branded IMDAT - Ivedi Mudahale ve
+ * Dusme Algilama Teknolojisi ("imdat" also just being the Turkish word
+ * for "help!"). See buildEmergencyAlertContent() on the backend for where
+ * the name actually surfaces to contacts.
+ */
 class FallAlertActivity : AppCompatActivity(), SensorEventListener {
 
     companion object {
@@ -30,7 +39,6 @@ class FallAlertActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private lateinit var binding: ActivityFallAlertBinding
-    private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var warningTimer: CountDownTimer? = null
     private var mainCountDownTimer: CountDownTimer? = null
     private var mediaPlayer: MediaPlayer? = null
@@ -103,6 +111,7 @@ class FallAlertActivity : AppCompatActivity(), SensorEventListener {
 
         binding = ActivityFallAlertBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyTopSystemBarPadding()
 
         vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val vibratorManager = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
@@ -111,8 +120,6 @@ class FallAlertActivity : AppCompatActivity(), SensorEventListener {
             @Suppress("DEPRECATION")
             getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
         }
-
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
         setupButtons()
         startWarningPhase()
@@ -260,75 +267,51 @@ class FallAlertActivity : AppCompatActivity(), SensorEventListener {
 
     private fun callEmergency() {
         stopAll()
-        
-        val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        val contacts = prefs.getStringSet("emergency_contacts", emptySet())?.toList() ?: emptyList()
-        
-        sendSmsToContacts(contacts)
 
-        val numberToCall = if (contacts.isEmpty()) "112" else contacts.first()
+        triggerPushAlert()
 
         val intent = Intent(Intent.ACTION_CALL).apply {
-            data = Uri.parse("tel:$numberToCall")
+            data = Uri.parse("tel:112")
         }
-        
+
         if (checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
             startActivity(intent)
         } else {
             val dialIntent = Intent(Intent.ACTION_DIAL).apply {
-                data = Uri.parse("tel:$numberToCall")
+                data = Uri.parse("tel:112")
             }
             startActivity(dialIntent)
         }
         finish()
     }
 
-    private fun sendSmsToContacts(contacts: List<String>) {
-        if (contacts.isEmpty()) return
-
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            fusedLocationClient.lastLocation.addOnSuccessListener { location ->
-                val locationUrl = location?.let { "https://www.google.com/maps/search/?api=1&query=${it.latitude},${it.longitude}" }
-                val message = locationUrl?.let { getString(R.string.emergency_sms_with_location, it) } ?: getString(R.string.emergency_sms_no_location)
-                performSmsSend(contacts, message)
+    /**
+     * Fires the real IMDAT alert to every linked emergency contact through
+     * the backend push pipeline (EmergencyContactRepository.triggerAlert).
+     * Replaces the old raw-SMS send: contacts are real Avar ID accounts
+     * reachable by push now, not phone numbers, so there's no local contact
+     * list to read here anymore - the backend already knows who's linked
+     * and picks each contact's own notification detail-level preference.
+     */
+    private fun triggerPushAlert() {
+        CoroutineScope(Dispatchers.IO).launch {
+            when (val result = EmergencyContactRepository(applicationContext).triggerAlert("fall_detected")) {
+                is EmergencyContactRepository.EmergencyResult.Success -> {
+                    Log.d("FallAlertActivity", "IMDAT alert sent: ${result.data.contactsNotified}/${result.data.contactsTotal} contacts notified")
+                }
+                is EmergencyContactRepository.EmergencyResult.Error -> {
+                    Log.e("FallAlertActivity", "IMDAT alert failed: ${result.message}")
+                }
             }
-        } else {
-            performSmsSend(contacts, getString(R.string.emergency_sms_no_location))
-        }
-    }
-
-    private fun performSmsSend(contacts: List<String>, message: String) {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return
-
-        val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        val bloodGroup = prefs.getString("user_blood_group", "")
-        val medicalNotes = prefs.getString("user_medical_notes", "")
-        
-        val medicalInfo = StringBuilder()
-        if (!bloodGroup.isNullOrBlank()) medicalInfo.append("\nKan Grubu: $bloodGroup")
-        if (!medicalNotes.isNullOrBlank()) medicalInfo.append("\nNot: $medicalNotes")
-
-        val finalMessage = message + medicalInfo.toString()
-
-        try {
-            val smsManager: SmsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                getSystemService(SmsManager::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                SmsManager.getDefault()
-            }
-
-            contacts.forEach { contact ->
-                smsManager.sendTextMessage(contact, null, finalMessage, null, null)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 
     override fun onDestroy() {
         isActivityVisible = false
         stopAll()
+        // Posted by JourneyService.launchFallAlert() to get this screen over the lock screen
+        getSystemService(android.app.NotificationManager::class.java)
+            ?.cancel(com.avtgelt.marmaroty.service.JourneyService.FALL_ALERT_NOTIFICATION_ID)
         super.onDestroy()
     }
 }

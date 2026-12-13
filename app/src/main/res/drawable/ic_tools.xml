@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Nav icon, from Downloads/MainScreen/ic_tools.svg (Figma 486:165). Drawn opaque white; MainActivity tints it (unselected = white @ 44%, as in the SVG). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M22.7,19l-9.1-9.1c0.9-2.3,0.4-5-1.5-6.9c-2-2-5-2.4-7.4-1.3L9,6L6,9L1.6,4.7C0.4,7.1,0.9,10.1,2.9,12.1c1.9,1.9,4.6,2.4,6.9,1.5l9.1,9.1c0.4,0.4,1,0.4,1.4,0l2.3-2.3C23.1,20,23.1,19.4,22.7,19z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M14.7,5.8l-1.4,-1.4L4.2,13.5L5.6,14.9L14.7,5.8z" />
+    android:width="20dp" android:height="20dp"
+    android:viewportWidth="20" android:viewportHeight="20">
+    <path android:pathData="M18.75 11.7499V10.7499C18.75 9.27784 18.75 8.54174 18.4333 7.90834C18.1166 7.27486 17.5277 6.83322 16.35 5.94994C15.557 5.35521 15.1605 5.05784 14.6987 4.90389C14.2368 4.74994 13.7412 4.74994 12.75 4.74994H6.75002C5.75879 4.74994 5.26317 4.74994 4.80132 4.90389C4.33946 5.05785 3.94297 5.35522 3.14999 5.94996C1.97231 6.83323 1.38347 7.27487 1.06675 7.90834C0.75004 8.54174 0.75003 9.27774 0.75001 10.7498L0.75 11.7499V12.7499C0.75 15.5783 0.75 16.9925 1.62868 17.8712C2.50736 18.7499 3.92157 18.7499 6.75 18.7499H12.75C15.5784 18.7499 16.9926 18.7499 17.8713 17.8712C18.75 16.9925 18.75 15.5783 18.75 12.7499V11.7499ZM0.75 11.7499H18.75M13.75 9.74994V13.7499M5.75 9.74994V13.7499M6.24997 4.75V4.25C6.24997 2.84554 6.24997 2.14331 6.58703 1.63886C6.73295 1.42048 6.92045 1.23298 7.13883 1.08706C7.64328 0.75 8.3455 0.75 9.75 0.75C11.1544 0.75 11.8567 0.75 12.3611 1.08706C12.5795 1.23298 12.767 1.42048 12.9129 1.63886C13.25 2.14331 13.25 2.84554 13.25 4.25V4.75"
+        android:strokeWidth="1.5" android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>

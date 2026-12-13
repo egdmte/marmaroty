@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Header settings chip: the 34x33 chip (Figma 515:315) drawn at the top of a 48x48 touch box -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/bg_ds_chip"
+    android:insetLeft="7dp"
+    android:insetRight="7dp"
+    android:insetBottom="15dp" />

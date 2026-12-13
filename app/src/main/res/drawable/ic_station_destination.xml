@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Journey plan: 'to' and added-stop rows (Figma 523:1308), from Downloads/MainScreen/ic_station_destination.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp" android:height="26dp"
+    android:viewportWidth="26" android:viewportHeight="26">
+    <path android:pathData="M16.9301 12.1498L21.0465 14.4445C23.5154 15.8209 24.75 16.5092 24.75 17.5499C24.75 18.5908 23.5152 19.2792 21.0456 20.656L16.3101 23.2958C14.5714 24.265 13.7015 24.7499 12.75 24.7499C11.7984 24.7499 10.9289 24.2652 9.18993 23.2958L4.45464 20.6561C1.98488 19.2792 0.75 18.5908 0.75 17.5499C0.75 16.5092 1.98459 15.8209 4.45379 14.4443L8.5698 12.1498M19.0499 13.6498L12.7499 17.5498M12.7499 17.5498L6.44992 21.4498M12.7499 17.5498L6.44992 13.6498M12.7499 17.5498L19.0499 21.4498M12.75 12.7498V8.5023M12.75 8.5023V3.81835C12.75 2.10405 12.75 1.24689 13.2931 0.889187C13.8362 0.531501 14.5873 0.893923 16.0894 1.61879L16.9939 2.05533C18.9643 3.00623 19.95 3.48195 19.95 4.25477C19.95 5.0276 18.9647 5.5031 16.9944 6.45401L12.75 8.5023Z"
+        android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>
